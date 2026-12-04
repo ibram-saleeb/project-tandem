@@ -227,7 +227,7 @@ jobs:
 
       - name: Set up Android SDK Tools
         if: steps.check_keystore.outputs.has_keystore == 'true'
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Dependencies
         if: steps.check_keystore.outputs.has_keystore == 'true'
