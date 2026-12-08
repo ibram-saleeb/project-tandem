@@ -3,18 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy — Project Tandem (Household Financial Clarity)</title>
-  <meta name="description" content="Privacy Policy for Project Tandem. 100% local-first household financial clarity web & Android app. Zero data collection, zero server tracking.">
+  <title>Privacy Policy &amp; General Information Notice — Project Tandem</title>
+  <meta name="description" content="Privacy Policy and General Information Notice for Project Tandem. 100% local-first household financial clarity web &amp; Android app. Zero data collection, zero server tracking.">
+  <meta name="theme-color" content="#F6F4EF">
   <style>
     :root {
-      --bg-primary: #0B0F19;
-      --bg-card: rgba(22, 30, 49, 0.7);
-      --border-color: rgba(255, 255, 255, 0.08);
-      --text-primary: #F3F4F6;
-      --text-secondary: #9CA3AF;
-      --accent-cyan: #38BDF8;
-      --accent-green: #34D399;
-      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --bg-main: #F6F4EF;
+      --bg-card: #FFFFFF;
+      --bg-card-subtle: #F9F7F3;
+      --primary: #165B46;
+      --primary-hover: #104736;
+      --primary-light: rgba(22, 91, 70, 0.08);
+      --amber: #B45A2D;
+      --amber-soft: rgba(180, 90, 45, 0.08);
+      --text-main: #151A17;
+      --text-slate: #2E3732;
+      --text-secondary: #57615B;
+      --border-color: rgba(20, 25, 22, 0.09);
+      --shadow-card: 0 2px 10px rgba(20, 25, 22, 0.05);
+      --font-display: Georgia, 'Times New Roman', serif;
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     * {
@@ -24,67 +33,96 @@
     }
 
     body {
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      font-family: var(--font-family);
-      line-height: 1.6;
-      padding: 2rem 1rem;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.65;
+      padding: 2rem 1rem 3rem;
       min-height: 100vh;
       display: flex;
       justify-content: center;
+      -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 800px;
+      max-width: 760px;
       width: 100%;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
+      border-top: 3px solid var(--primary);
       border-radius: 16px;
-      padding: 2.5rem;
-      backdrop-filter: blur(12px);
+      padding: 2.25rem 2.25rem 2rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .top-nav {
+      margin-bottom: 1.25rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      color: var(--primary-hover);
+      text-decoration: underline;
     }
 
     .header {
       border-bottom: 1px solid var(--border-color);
       padding-bottom: 1.5rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.75rem;
     }
 
     .badge {
       display: inline-block;
-      background: rgba(52, 211, 153, 0.15);
-      color: var(--accent-green);
-      border: 1px solid rgba(52, 211, 153, 0.3);
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid rgba(22, 91, 70, 0.22);
       padding: 0.25rem 0.75rem;
       border-radius: 9999px;
-      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
       font-weight: 600;
-      margin-bottom: 1rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
     }
 
     h1 {
+      font-family: var(--font-display);
       font-size: 2rem;
-      font-weight: 700;
-      color: #FFFFFF;
-      margin-bottom: 0.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+      line-height: 1.2;
     }
 
     .subtitle {
       color: var(--text-secondary);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     h2 {
-      font-size: 1.25rem;
-      color: var(--accent-cyan);
-      margin-top: 1.8rem;
-      margin-bottom: 0.75rem;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 1.75rem;
+      margin-bottom: 0.65rem;
     }
 
     p, ul {
-      color: var(--text-secondary);
-      margin-bottom: 1rem;
-      font-size: 0.975rem;
+      color: var(--text-slate);
+      margin-bottom: 0.95rem;
+      font-size: 0.96rem;
     }
 
     ul {
@@ -92,90 +130,144 @@
     }
 
     li {
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
     }
 
     strong {
-      color: var(--text-primary);
+      color: var(--text-main);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-color);
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+      color: var(--text-main);
     }
 
     .highlight-box {
-      background: rgba(56, 189, 248, 0.08);
-      border-left: 4px solid var(--accent-cyan);
-      padding: 1rem 1.25rem;
-      border-radius: 0 8px 8px 0;
-      margin: 1.5rem 0;
+      background: var(--primary-light);
+      border-left: 3px solid var(--primary);
+      padding: 1rem 1.2rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1.25rem 0 1.5rem;
+    }
+
+    .highlight-box p:last-child,
+    .disclaimer-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .disclaimer-box {
+      background: var(--amber-soft);
+      border-left: 3px solid var(--amber);
+      padding: 1rem 1.2rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1rem 0 1.25rem;
     }
 
     .footer {
-      margin-top: 2.5rem;
-      padding-top: 1.5rem;
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
       border-top: 1px solid var(--border-color);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-secondary);
       text-align: center;
     }
 
     a {
-      color: var(--accent-cyan);
+      color: var(--primary);
       text-decoration: none;
+      font-weight: 500;
     }
 
-    a:hover {
+    a:hover,
+    a:focus-visible {
+      color: var(--primary-hover);
       text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 1rem 0.75rem 2rem;
+      }
+
+      .container {
+        padding: 1.5rem 1.25rem;
+      }
+
+      h1 {
+        font-size: 1.65rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <span class="badge">🔒 100% Local-First Architecture</span>
-      <h1>Privacy Policy</h1>
-      <p class="subtitle">Project Tandem — Household Financial Clarity | Effective Date: December 7, 2026</p>
-    </div>
+  <main class="container">
+    <nav class="top-nav" aria-label="Return to app">
+      <a class="back-link" href="/">← Back to Project Tandem</a>
+    </nav>
+
+    <header class="header">
+      <span class="badge">100% Local-First Architecture</span>
+      <h1>Privacy Policy &amp; General Information Notice</h1>
+      <p class="subtitle">Project Tandem — Household Financial Clarity | Effective Date: December 8, 2026</p>
+    </header>
 
     <div class="highlight-box">
-      <p><strong>Executive Summary:</strong> Project Tandem is designed with privacy as its primary foundation. We collect <strong>zero personal data</strong>, run zero analytics trackers, connect to zero remote databases, and transmit no financial details over the network. All calculation data remains stored 100% locally on your device.</p>
+      <p><strong>Executive Summary:</strong> Project Tandem is built local-first from the ground up. We collect <strong>zero personal data</strong>, run zero analytics trackers, connect to zero remote databases, and transmit no financial details over the network. All calculation data stays strictly on your device.</p>
     </div>
 
-    <h2>1. Data Collection & Processing</h2>
+    <h2>1. Data Collection &amp; Processing</h2>
     <p>When you use Project Tandem (via web browser or Android application):</p>
     <ul>
-      <li><strong>No Server Collection:</strong> We do not operate remote application backend servers. Your income inputs, expense line items, scenario overrides, and settings are never transmitted to us or any third party.</li>
-      <li><strong>Local Storage (`localStorage`):</strong> All household state is saved locally inside your browser's isolated local storage (`project_tandem_app_v1`). You maintain total control over your data.</li>
-      <li><strong>Client-Side Financial Engine:</strong> All FY 2026–27 ATO resident tax brackets, Medicare levy, marginal HECS/HELP repayments, and superannuation concessional cap formulas execute purely in your device's browser engine using JavaScript.</li>
-      <li><strong>User-Initiated External Links Only:</strong> External links (such as official ATO tax reference pages or opening a pre-filled GitHub issue to share optional feedback) only navigate when explicitly clicked by you; zero requests are sent automatically in the background.</li>
+      <li><strong>No Server Collection:</strong> We do not operate remote application backend servers. Your partner names, salary inputs, expense items, savings targets, and scenario models are never transmitted to us or any third party.</li>
+      <li><strong>Local Storage (<code>localStorage</code>):</strong> All household state is saved locally inside your browser's isolated storage (<code>project_tandem_app_v1</code>). You retain full ownership and control over your data.</li>
+      <li><strong>Client-Side Calculation Engine:</strong> All FY 2026–27 ATO resident tax brackets, 2% Medicare levy, marginal HECS/HELP repayment thresholds, superannuation concessional cap estimates, and state stamp duty formulas run purely on your device.</li>
+      <li><strong>User-Initiated External Links Only:</strong> External links (such as official ATO or state revenue office reference pages, or opening a pre-filled GitHub issue to share optional feedback) only navigate when explicitly clicked by you; zero background requests are sent automatically.</li>
     </ul>
 
-    <h2>2. Third-Party Services & Analytics</h2>
-    <p>Project Tandem contains <strong>no third-party tracking scripts, telemetry, or advertising software development kits (SDKs)</strong>:</p>
+    <h2>2. Third-Party Services &amp; Analytics</h2>
+    <p>Project Tandem contains <strong>no third-party tracking scripts, telemetry, or advertising SDKs</strong>:</p>
     <ul>
-      <li>No Google Analytics / Firebase Telemetry</li>
-      <li>No Facebook / Meta Pixel</li>
-      <li>No Advertising ID tracking</li>
+      <li>No Google Analytics or Firebase Telemetry</li>
+      <li>No Facebook / Meta Pixel or Advertising ID tracking</li>
+      <li>No bank account linking or Open Banking credentials</li>
       <li>No mandatory user registration or account creation</li>
     </ul>
 
-    <h2>3. Data Storage & User Control</h2>
+    <h2>3. Data Storage, Export &amp; Deletion</h2>
     <p>Because all data resides strictly on your local device:</p>
     <ul>
-      <li><strong>Exporting Data:</strong> You can export your data at any time as a CSV financial summary report or JSON backup file via the in-app <em>Backup & Export</em> tool.</li>
-      <li><strong>Deleting Data:</strong> You can erase all saved financial data at any time by clearing your browser cache or selecting <em>Reset to Sample Data / Clear Cache</em> inside the application.</li>
+      <li><strong>Exporting Data:</strong> You can export your household summary as a CSV report or a full JSON backup file at any time via the in-app <em>Backup &amp; Export</em> tool.</li>
+      <li><strong>Deleting Data:</strong> You can erase all saved financial data at any time by clearing site data / browser storage for <code>project-tandem.pages.dev</code> (or uninstalling the Android app).</li>
     </ul>
 
-    <h2>4. Children's Privacy</h2>
-    <p>Project Tandem does not knowingly collect or solicit personal information from anyone. Our application is a local calculation utility for adult household financial planning.</p>
+    <h2>4. General Information &amp; Non-Advice Disclaimer</h2>
+    <div class="disclaimer-box">
+      <p><strong>Not Personal Financial, Superannuation, Credit, or Tax Advice:</strong> Project Tandem is a general-purpose mathematical calculator and cashflow estimator provided for general information and educational clarity only.</p>
+    </div>
+    <ul>
+      <li>All tax, Medicare levy, HECS/HELP, superannuation concessional cap, stamp duty, LMI, and mortgage repayment figures are <strong>illustrative estimates only</strong> based on published FY 2026–27 statutory rates and user-entered assumptions.</li>
+      <li>Calculations do not account for individual circumstances such as tax offsets (e.g. LITO), Division 293 tax, private health insurance rebates, Medicare Levy Surcharge, Centrelink/CCS impacts, or lender-specific credit criteria.</li>
+      <li>Project Tandem is not a licensed financial adviser, credit provider, or registered tax agent. Before making financial, superannuation, property, or tax decisions, consider consulting a licensed financial adviser or registered tax agent and verifying current rules with the <a href="https://www.ato.gov.au" target="_blank" rel="noopener noreferrer">Australian Taxation Office (ATO)</a>.</li>
+    </ul>
 
-    <h2>5. Changes to This Policy</h2>
-    <p>If our privacy posture ever changes in future versions, this document will be updated immediately. However, our commitment to a local-first, zero-backend architecture remains fundamental to our mission.</p>
+    <h2>5. Children's Privacy</h2>
+    <p>Project Tandem does not knowingly collect or solicit personal information from anyone. It is a local-first household planning calculator intended for adult users.</p>
 
-    <h2>6. Contact Information</h2>
-    <p>If you have any questions or feedback regarding this Privacy Policy, please open an issue on our open-source GitHub repository:</p>
+    <h2>6. Changes to This Policy</h2>
+    <p>If our privacy posture or disclosures ever change in future versions, this page will be updated with a new effective date. Our commitment to a zero-backend, local-first architecture remains core to Project Tandem.</p>
+
+    <h2>7. Contact Information</h2>
+    <p>If you have any questions or feedback regarding this Privacy Policy or General Information Notice, please open an issue on our open-source GitHub repository:</p>
     <p><a href="https://github.com/ibram-saleeb/project-tandem" target="_blank" rel="noopener noreferrer">https://github.com/ibram-saleeb/project-tandem</a></p>
 
-    <div class="footer">
+    <footer class="footer">
       <p>© 2026 Project Tandem (Household Financial Clarity). MIT Open Source License.</p>
-    </div>
-  </div>
+    </footer>
+  </main>
 </body>
 </html>

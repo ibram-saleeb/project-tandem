@@ -4,6 +4,42 @@
 
 ---
 
+## [2026-12-08] v1.10.3 Privacy Policy Editorial Refresh & TWA Sync
+
+- **Generated At**: `2026-12-08T08:45:29.833Z`
+- **Session Tokens**: 22,043,139 total (1,888,296 input / 143,004 output / 20,011,839 cached · **91.4% cache hit**)
+- **Estimated LLM Cost**: **$5.5718 USD** (~$8.6364 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~51.5 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-neon-medium` | pro | 137 | 1,475,612 | 116,853 | 18,623,771 | $5.3410 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 65 | 412,684 | 26,151 | 1,388,068 | $0.2308 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 96 | $4.3324 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 11 | $0.2432 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 16 | $0.4477 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0144 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0214 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 11 | $0.0422 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0136 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 9 | $0.0405 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 14 | $0.3177 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0133 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0299 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 15 | $0.0501 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 1 | $0.0055 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($5.57 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+
+---
 ## [2026-12-07] v1.10.2 Neutral Calculator & Compliance Hardening
 
 - **Generated At**: `2026-12-07T13:15:35.570Z`

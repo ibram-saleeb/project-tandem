@@ -364,4 +364,34 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
     expect(fontsLinkMatch[0]).toMatch(/\bmedia=["']print["']/i);
     expect(fontsLinkMatch[0]).not.toMatch(/\bonload\s*=/i);
   });
+
+  test('INFRA-07: GET /privacy.html returns HTTP 200 with Editorial Warm Paper theme, non-advice notice, zero scripts, and clean mobile layout', async ({
+    page,
+    request
+  }) => {
+    const res = await request.get('/privacy.html');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type'] || '').toContain('text/html');
+
+    const html = await res.text();
+    expect(extractScriptTags(html)).toHaveLength(0);
+    expect(html).not.toMatch(/<script\b/i);
+    expect(html).toContain('#F6F4EF');
+    expect(html).toContain('Not Personal Financial, Superannuation, Credit, or Tax Advice');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/privacy.html');
+
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#F6F4EF');
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+
+    const backLink = page.locator('a[href="/"]');
+    await expect(backLink).toBeVisible();
+    await backLink.click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.hero-hero-number')).toBeVisible();
+  });
 });

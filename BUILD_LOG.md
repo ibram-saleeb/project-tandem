@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #050] - 2026-12-08 (v1.10.3 Privacy Policy Editorial Refresh & TWA Sync OTA)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Refreshed `public/privacy.html` to Editorial Warm Paper styling (`#F6F4EF` / `#165B46`), added Section 4 General Information & Non-Advice Disclaimer, added back link (`/`), and verified zero scripts / external requests.
+  - Synced `twa-manifest.json` (`1.10.3`, `appVersionCode: 8`), `package.json`, and `src/config/version.ts`.
+  - Added `INFRA-07` in `e2e/infra-security.spec.js` and updated `V170-01` effective date assertion.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`flash`)**: `APPROVED` — verified strict CSP compliance on `privacy.html`, valid JSON in `twa-manifest.json`, and `oxlint` 0 warnings/errors across 93 files.
+  - **Agent 3 (`flash`)**: `QA APPROVED` — 20 Vitest files / 238 unit tests passed, 68/68 Playwright E2E tests passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/`, updated `docs/FINOPS_LEDGER.md` (91.4% cache hit).
+
 ## [Build Run #049] - 2026-12-08 (v1.10.2 Neutral Calculator & Compliance Hardening OTA)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`

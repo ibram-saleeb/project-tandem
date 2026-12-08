@@ -111,11 +111,11 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
       expect(findMetaContent(metaTags, 'name', 'twitter:image')).toBe(FEATURE_GRAPHIC_URL);
     }
 
-    // Verify public/privacy.html and public/manifest.json are served and updated for v1.7.0
+    // Verify public/privacy.html and public/manifest.json are served and updated
     const privacyRes = await page.request.get('/privacy.html');
     expect(privacyRes.status()).toBe(200);
     const privacyHtml = await privacyRes.text();
-    expect(privacyHtml).toContain('December 7, 2026');
+    expect(privacyHtml).toContain('December 8, 2026');
     expect(extractScriptTags(privacyHtml)).toHaveLength(0);
 
     const manifestRes = await page.request.get('/manifest.json');

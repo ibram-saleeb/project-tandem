@@ -5,6 +5,15 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.3] - 2026-12-08
+
+### Added & Changed
+- **Editorial Privacy Policy & General Information Notice (`public/privacy.html`)**: Restyled `privacy.html` to match the Editorial Warm Paper palette (`#F6F4EF` / `#165B46`), added a prominent **Section 4: General Information & Non-Advice Disclaimer** (covering personal financial, superannuation, credit, and tax advice), added a back link to `/`, updated effective date to December 8, 2026, and kept zero scripts / zero external assets for strict CSP compliance.
+- **Android TWA Version Sync (`twa-manifest.json`, `package.json`, `src/config/version.ts`)**: Synced `appVersionName` to `1.10.3` and bumped `appVersionCode` from `7` to `8` ready for Google Play Console `.aab` packaging.
+- **Infrastructure E2E Coverage (`e2e/infra-security.spec.js`, `e2e/v170-launch-readiness.spec.js`)**: Added `INFRA-07` verifying `/privacy.html` HTTP 200, zero `<script>` tags, Editorial Warm Paper `#F6F4EF` theme, non-advice disclaimer, mobile `390×844` zero overflow, and working back navigation (68/68 Playwright E2E + 238/238 Vitest).
+
+---
+
 ## [1.10.2] - 2026-12-08
 
 ### Added & Changed
