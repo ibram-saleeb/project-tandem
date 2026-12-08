@@ -59,8 +59,8 @@ Disclaimer: All tax, superannuation, stamp duty, and mortgage figures are illust
 
 ## 3. Mandatory Play Console URL Inputs
 
-* **Privacy Policy URL**: `https://project-tandem.pages.dev/privacy.html`
-* **Website URL**: `https://project-tandem.pages.dev`
+* **Privacy Policy URL**: `https://projecttandem.app/privacy.html`
+* **Website URL**: `https://projecttandem.app`
 * **Support Email**: `ibram.tszs@gmail.com`
 
 ---

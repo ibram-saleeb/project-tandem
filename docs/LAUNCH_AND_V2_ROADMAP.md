@@ -1,7 +1,7 @@
 # Project Tandem — Launch Plan & v2.0 AI Inference Roadmap
 
 **Baseline Release**: `v1.10.4` (`main` @ `2cb7d0f`)  
-**Live Production URL**: https://project-tandem.pages.dev  
+**Live Production URL**: https://projecttandem.app (primary custom domain; Cloudflare Pages fallback `project-tandem.pages.dev`)  
 **Last Updated**: 2026-12-08
 
 ---
@@ -21,13 +21,13 @@
 ## Step-by-Step Launch Plan (v1.10.4)
 
 ### Step 1 — 2-Minute Real-Phone Smoke Test (You)
-Open https://project-tandem.pages.dev on a physical iPhone (Safari) and/or Android phone (Chrome):
+Open https://projecttandem.app on a physical iPhone (Safari) and/or Android phone (Chrome):
 - Complete the auto-opened **60-Second Onboarding Reveal** (verify mobile keyboard doesn't obscure inputs or buttons).
 - Test **Add to Home Screen / PWA Install**, then toggle Airplane Mode and reload to confirm offline Service Worker caching.
 - Export a **CSV report** and **JSON backup**, then restore the JSON backup to confirm portability.
 
-### Step 2 — Optional Custom Domain Decision (Before Public Sharing)
-- Stay on `project-tandem.pages.dev` **or** bind a custom domain in Cloudflare Pages *before* Play Store submission and Reddit/Product Hunt posts (changing domains later requires re-verifying `/.well-known/assetlinks.json` and rebuilding the Android `.aab`).
+### Step 2 — Custom Domain Bound (`projecttandem.app`) — DONE
+- Registered `projecttandem.app` on Cloudflare Registrar and bound to Cloudflare Pages (`project-tandem`), with canonical URLs, `twa-manifest.json` (`appVersionCode: 10`), `privacy.html`, and launch docs updated.
 
 ### Step 3 — Web Soft Launch (Today / This Week)
 - Share on `r/AusFinance`, `r/AusProperty`, and Product Hunt / Show HN using the refreshed copy in [`docs/LAUNCH_COPY.md`](./LAUNCH_COPY.md).
@@ -40,7 +40,7 @@ Open https://project-tandem.pages.dev on a physical iPhone (Safari) and/or Andro
    - Upload the `.aab` to the **Closed Testing** track.
    - Paste metadata and description from [`docs/PLAY_STORE_LISTING.md`](./PLAY_STORE_LISTING.md).
    - Upload graphics from `public/store-assets/` (`app-icon-512x512.png`, `feature-graphic-1024x500.png`, `screenshot-1-overview.png` through `screenshot-6-onboarding.png`).
-   - Set Privacy Policy URL to `https://project-tandem.pages.dev/privacy.html`.
+   - Set Privacy Policy URL to `https://projecttandem.app/privacy.html`.
    - Complete **Data Safety** (zero data collected/shared), **Content Rating**, and **Financial Features Declaration** (local educational calculator/estimator).
 4. Invite **12+ testers** to opt in and run the **14-day closed testing** window, then apply for Production release.
 

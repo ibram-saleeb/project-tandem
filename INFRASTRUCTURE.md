@@ -1,7 +1,7 @@
 # Infrastructure, Security & FinOps Topology
 
 **Project**: Project Tandem  
-**Hosting**: Cloudflare Pages (`project-tandem.pages.dev`)  
+**Hosting**: Cloudflare Pages (`projecttandem.app`)  
 **Distribution**: Web PWA + Android Trusted Web Activity (`app.pages.project_tandem.twa`)  
 **Backend**: Zero-backend (100% client-side `localStorage`)
 
@@ -22,7 +22,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- |
 | **Local Dev** | `npm run dev` / `.githooks` | `http://localhost:5173` | `pre-commit` (`oxlint`, `tsc --noEmit`, `vite build`), `pre-push` (+ Playwright) |
 | **PR Preview** | `pull_request` -> `main` | Cloudflare branch preview URL | `npm audit`, `oxlint`, `tsc --noEmit`, `vitest`, `vite build`, `playwright` |
-| **Production** | `push` -> `main` | `https://project-tandem.pages.dev` | Full `quality-gate` + `npm run smoke:edge` |
+| **Production** | `push` -> `main` | `https://projecttandem.app` | Full `quality-gate` + `npm run smoke:edge` |
 | **Android TWA** | `v*` tag / `workflow_dispatch` | `.aab` via Bubblewrap | `quality-gate` + Google Play upload |
 
 ---

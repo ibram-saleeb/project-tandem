@@ -18,7 +18,7 @@
 > 
 > So I built **Project Tandem** — a 100% client-side web app for Australian dual-income households:
 > 
-> 🔗 **Live App**: https://project-tandem.pages.dev  
+> 🔗 **Live App**: https://projecttandem.app  
 > 💻 **GitHub (MIT Open-Source)**: https://github.com/ibram-saleeb/project-tandem
 > 
 > ### Key Features:
@@ -44,7 +44,7 @@
 > With shifting interest rates and FY 2026–27 tax brackets in effect, calculating exact post-tax household cashflow is crucial before committing to mortgage repayments.
 > 
 > I put together **Tandem**, a free local-first household financial model designed for dual-earner couples:
-> 🔗 **Live Tool**: https://project-tandem.pages.dev
+> 🔗 **Live Tool**: https://projecttandem.app
 > 
 > You can input both partner salaries, extra incomes (rental/dividends), and joint outgoings to get:
 > - True net monthly surplus after ATO tax cuts and Medicare.

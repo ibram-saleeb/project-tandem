@@ -187,7 +187,7 @@ jobs:
 
       - name: Verify Live Edge Deployment (Smoke Check)
         if: steps.check_cf_token.outputs.has_token == 'true'
-        run: npm run smoke:edge -- --url https://project-tandem.pages.dev --retries 3
+        run: npm run smoke:edge -- --url https://projecttandem.app --retries 3
 
   build-android:
     name: Build Signed Android App Bundle (.aab)

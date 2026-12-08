@@ -213,7 +213,7 @@ async function runSingleEdgeVerification(normalizedBase, fetchImpl, timeoutMs) {
  * PWA manifest, Android assetlinks, and stamped Service Worker.
  */
 export async function verifyEdgeDeployment(
-  baseUrl = 'https://project-tandem.pages.dev',
+  baseUrl = 'https://projecttandem.app',
   fetchImpl = fetch,
   options = {}
 ) {
@@ -244,7 +244,7 @@ export async function verifyEdgeDeployment(
 
 function parseCliArgs(argv) {
   const args = {
-    url: 'https://project-tandem.pages.dev',
+    url: 'https://projecttandem.app',
     timeoutMs: DEFAULT_TIMEOUT_MS,
     retries: 0,
     help: false

@@ -1,6 +1,6 @@
 {
   "packageId": "app.pages.project_tandem.twa",
-  "host": "project-tandem.pages.dev",
+  "host": "projecttandem.app",
   "name": "Project Tandem — Household Financial Clarity",
   "launcherName": "Tandem",
   "display": "standalone",
@@ -11,18 +11,18 @@
   "backgroundColor": "#F6F4EF",
   "enableNotifications": true,
   "startUrl": "/",
-  "iconUrl": "https://project-tandem.pages.dev/icons/icon-512x512.png",
-  "maskableIconUrl": "https://project-tandem.pages.dev/icons/icon-512x512.png",
+  "iconUrl": "https://projecttandem.app/icons/icon-512x512.png",
+  "maskableIconUrl": "https://projecttandem.app/icons/icon-512x512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android-release-key.keystore",
     "alias": "my-key-alias"
   },
-  "appVersionName": "1.10.4",
-  "appVersionCode": 9,
+  "appVersionName": "1.10.5",
+  "appVersionCode": 10,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://project-tandem.pages.dev/manifest.json",
+  "webManifestUrl": "https://projecttandem.app/manifest.json",
   "fallbackType": "customtabs",
   "features": {
     "locationDelegation": {

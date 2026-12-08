@@ -14,7 +14,7 @@ export interface AboutModalProps {
   onToggleLabsAi?: (enabled: boolean) => void;
 }
 
-const APP_URL = 'https://project-tandem.pages.dev';
+const APP_URL = 'https://projecttandem.app';
 const GITHUB_REPO_URL = 'https://github.com/ibram-saleeb/project-tandem';
 
 /**

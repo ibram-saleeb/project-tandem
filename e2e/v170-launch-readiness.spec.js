@@ -8,7 +8,7 @@ import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 const ROOT_DIR = process.cwd();
 const INDEX_HTML_PATH = path.resolve(ROOT_DIR, 'index.html');
 const DIST_INDEX_HTML_PATH = path.resolve(ROOT_DIR, 'dist', 'index.html');
-const FEATURE_GRAPHIC_URL = 'https://project-tandem.pages.dev/store-assets/feature-graphic-1024x500.png';
+const FEATURE_GRAPHIC_URL = 'https://projecttandem.app/store-assets/feature-graphic-1024x500.png';
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function extractScriptTags(html) {
@@ -85,7 +85,7 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
       const metaTags = extractTagAttributes(html, 'meta');
 
       const canonical = linkTags.find((attrs) => attrs.get('rel') === 'canonical');
-      expect(canonical?.get('href')).toBe('https://project-tandem.pages.dev/');
+      expect(canonical?.get('href')).toBe('https://projecttandem.app/');
 
       const appleTouchIcon = linkTags.find((attrs) => attrs.get('rel') === 'apple-touch-icon');
       expect(appleTouchIcon?.get('sizes')).toBe('192x192');
@@ -98,7 +98,7 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
         'Project Tandem — Household Financial Clarity'
       );
       expect(findMetaContent(metaTags, 'property', 'og:description')).toContain('100% local-first');
-      expect(findMetaContent(metaTags, 'property', 'og:url')).toBe('https://project-tandem.pages.dev/');
+      expect(findMetaContent(metaTags, 'property', 'og:url')).toBe('https://projecttandem.app/');
       expect(findMetaContent(metaTags, 'property', 'og:image')).toBe(FEATURE_GRAPHIC_URL);
       expect(findMetaContent(metaTags, 'property', 'og:image:width')).toBe('1024');
       expect(findMetaContent(metaTags, 'property', 'og:image:height')).toBe('500');
@@ -204,7 +204,7 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
     await shareBtn.click();
     await expect(shareBtn).toContainText('Link Copied!');
     const copiedAppUrl = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copiedAppUrl).toBe('https://project-tandem.pages.dev');
+    expect(copiedAppUrl).toBe('https://projecttandem.app');
 
     // 3. Hand off to FeedbackModal via "Vote on Next Features"
     await aboutModal.locator('button:has-text("Vote on Next Features")').click();
@@ -431,6 +431,6 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
     await shareBtn.click();
     await expect(shareBtn).toContainText('Link Copied!');
     const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copied).toBe('https://project-tandem.pages.dev');
+    expect(copied).toBe('https://projecttandem.app');
   });
 });
