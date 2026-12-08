@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #053] - 2026-12-08 (v1.10.5 Custom Domain `projecttandem.app` + v2.0 Labs On-Device AI Preview + Repo Doc Hygiene)
+- **Branch/Trigger:** `main` (PR #8 merge `e56021d` + `v1.10.5` release `83ccc05` + doc hygiene pass)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - **PR #8 (`e56021d`) — Opt-In Local-First AI Labs**: Added `src/config/featureFlags.ts`, `src/domain/nlParserTypes.ts`, `src/domain/nlScenarioParser.ts`, `src/services/localAiAdapter.ts` (Chrome Built-in Gemini Nano + deterministic fallback), `src/features/scenarios/NlScenarioBar.tsx`, `src/features/expenses/NlExpensePasteCard.tsx`, and `AboutModal.tsx` Labs toggle (`labsAi: false` by default). Added +75 Vitest tests (`featureFlags.test.ts`, `nlScenarioParser.test.ts`, `localAiAdapter.test.ts`) and +4 Playwright E2E specs (`e2e/v200-labs-ai.spec.js`).
+  - **Custom Domain (`83ccc05`, tag `v1.10.5`)**: Bound `projecttandem.app` and `www.projecttandem.app` to Cloudflare Pages; updated canonical/OG tags, `AboutModal.tsx`, `public/privacy.html`, `twa-manifest.json` (`appVersionCode: 10`), CI smoke check, E2E specs, and launch docs. Verified all 4 live edge checks on `https://projecttandem.app`.
+  - **Repo & Documentation Hygiene**: Removed obsolete `v1.1.0` `walkthrough.md`, refreshed `README.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, `docs/CI_CD_GUIDE.md`, `docs/QUALITY_GATES.md`, `docs/LAUNCH_AND_V2_ROADMAP.md`, `docs/PLAY_STORE_LISTING.md`, `docs/ENGINEERING_STANDARDS.md`, `docs/GIT_GOVERNANCE.md`, `docs/SCOPING.md`, helper scripts, and `.agents/` rules/skills.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`inherit` / `flash`)**: `APPROVED` — hardened parser regex/ReDoS safety, async race/unmount guards in `NlScenarioBar.tsx`, domain URL integrity, and `oxlint` 0 warnings/errors across 104 files.
+  - **Agent 3 (`inherit` / `flash`)**: `QA APPROVED` — 23 Vitest files / 313 unit tests passed, 72/72 Playwright E2E tests passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/` (`$0.00/mo` runtime API spend), updated `docs/FINOPS_LEDGER.md`.
+
 ## [Build Run #052] - 2026-12-08 (v1.10.4 Auto-Open 60-Second First-Run Onboarding OTA)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`

@@ -2,7 +2,7 @@
 
 **Project**: Project Tandem  
 **Author**: CTO  
-**Last Updated**: 2026-08-16  
+**Last Updated**: 2026-12-08  
 
 ---
 
@@ -26,12 +26,12 @@ project-tandem/
 ├── docs/                        # Scoping, architectural, and quality standards
 ├── public/                      # Static web assets
 ├── src/
-│   ├── config/                  # Immutable tax & version configuration (*.ts)
-│   ├── domain/                  # Pure calculation, insights, scenarios & types (*.ts)
-│   ├── features/                # Feature-sliced React UI (overview, income, expenses, scenarios, modals)
-│   ├── services/                # Client-side JSON/CSV export & restore (*.ts)
+│   ├── config/                  # Immutable tax, stamp duty, feature flags & version config (*.ts)
+│   ├── domain/                  # Pure calculation, insights, onboarding, NL parser & types (*.ts)
+│   ├── features/                # Feature-sliced React UI (onboarding, overview, income, expenses, scenarios, modals)
+│   ├── services/                # Client-side JSON/CSV export & on-device AI adapter (*.ts)
 │   ├── state/                   # Versioned schema, pure reducer & storage hooks (*.ts)
-│   ├── styles/                  # Modular Nordic Obsidian CSS stylesheets (*.css)
+│   ├── styles/                  # Modular Editorial Warm Paper CSS stylesheets (*.css)
 │   ├── ui/                      # Shared layout & UI primitives (*.tsx)
 │   ├── utils/                   # Shared formatting & pure helper utilities (*.ts)
 │   ├── App.tsx                  # Main application container & tab/modal coordinator

@@ -9,7 +9,7 @@ const args = [
   '-y',
   '@bubblewrap/cli',
   'init',
-  '--manifest=https://project-tandem.pages.dev/manifest.json',
+  '--manifest=https://projecttandem.app/manifest.json',
   '--directory=./android-twa'
 ];
 

@@ -22,15 +22,16 @@
 
 4. **Feature-Sliced UI & Code-Split Visualizations**:
    - UI components are grouped by feature domain rather than flat lists:
-     - `src/ui/`: Shared primitives (`DesktopSidebar.tsx`, `NavTabs.tsx`, `Tooltip.tsx`, `ErrorBoundary.tsx`)
+     - `src/ui/`: Shared primitives (`DesktopSidebar.tsx`, `NavTabs.tsx`, `Tooltip.tsx`, `ErrorBoundary.tsx`, `CelebrationToast.tsx`)
+     - `src/features/onboarding/`: `OnboardingRevealModal.tsx`
      - `src/features/overview/`: `HeroDashboard.tsx`, `FinancialCopilot.tsx`
      - `src/features/income/`: `IncomeSection.tsx`, `SuperOptimizer.tsx`, `PartnerTaxBarChart.tsx`
-     - `src/features/expenses/`: `ExpenseSection.tsx`, `CashflowDonutChart.tsx`
-     - `src/features/scenarios/`: `ScenarioEngine.tsx`, `MortgageStressTester.tsx`, `PropertyPlanner.tsx`
+     - `src/features/expenses/`: `ExpenseSection.tsx`, `CashflowDonutChart.tsx`, `NlExpensePasteCard.tsx`
+     - `src/features/scenarios/`: `ScenarioEngine.tsx`, `NlScenarioBar.tsx`, `MortgageStressTester.tsx`, `PropertyPlanner.tsx`
      - `src/features/modals/`: `AboutModal.tsx`, `AssumptionsModal.tsx`, `ExportModal.tsx`, `FeedbackModal.tsx`
    - Heavy Recharts visualizations (`PartnerTaxBarChart.tsx`, `CashflowDonutChart.tsx`) load lazily inside widget-level `<ErrorBoundary>` boundaries.
 
-5. **Modular Nordic Obsidian Design System**:
+5. **Modular Editorial Warm Paper Design System**:
    - `src/index.css` imports 7 focused stylesheets from `src/styles/` in cascade order:
      1. `tokens.css` — palette variables, reset, base typography, utilities
      2. `layout.css` — app shell, desktop sidebar rail, mobile floating nav
@@ -52,6 +53,7 @@ src/
 ├── vite-env.d.ts                 # Vite client & asset module types
 ├── config/
 │   ├── atoTaxConfig.ts           # Isolated ATO FY 2026–27 tax, Super cap, Medicare Levy & HELP brackets
+│   ├── featureFlags.ts           # Opt-in Labs feature flag resolver (?labs=ai + localStorage)
 │   ├── stampDutyConfig.ts        # Isolated FY 2026–27 8-state stamp duty, LMI & APRA buffer config
 │   └── version.ts                # App version & build metadata
 ├── domain/
@@ -59,17 +61,22 @@ src/
 │   ├── calculator.ts             # Household & partner tax/cashflow math
 │   ├── categories.ts             # Fixed vs. flexible expense classification
 │   ├── insights.ts               # Bracket runway, parity & 5-yr wealth math
+│   ├── momentum.ts               # Neutral household progress milestones
 │   ├── mortgage.ts               # P&I amortization & rate hike stress math
+│   ├── nlParserTypes.ts          # Strict JSON patch types for NL scenario/expense helpers
+│   ├── nlScenarioParser.ts       # Deterministic local NL-to-JSON translator & AI validator
+│   ├── onboarding.ts             # 60-second onboarding preview & calm summary helpers
 │   ├── propertyPlanner.ts        # 8-state stamp duty, FHB concessions, LMI & deposit planner
 │   ├── scenarios.ts              # Snapshot creation, clamping & resolver
-│   └── superOptimizer.ts         # Super salary sacrifice & concessional cap optimizer
+│   └── superOptimizer.ts         # Super salary sacrifice & concessional cap estimator
 ├── state/
 │   ├── defaults.ts               # Default household & preset state fixtures
 │   ├── schema.ts                 # Schema v2 validation, backup check & migration
 │   ├── householdReducer.ts       # Pure reducer & action constants
 │   └── useHouseholdStore.ts      # localStorage-backed reducer store hook
 ├── services/
-│   └── exporter.ts               # JSON/CSV backup export & validation import
+│   ├── exporter.ts               # JSON/CSV backup export & validation import
+│   └── localAiAdapter.ts         # Chrome Built-in AI (Gemini Nano) on-device adapter + fallback
 ├── utils/
 │   ├── feedback.ts               # Roadmap options & pre-filled GitHub feedback URL builder
 │   └── formatters.ts             # Currency & percentage formatters
@@ -77,12 +84,14 @@ src/
 │   ├── DesktopSidebar.tsx        # Desktop navigation & quick actions rail
 │   ├── NavTabs.tsx               # Mobile bottom navigation pill bar
 │   ├── Tooltip.tsx               # Accessible hover/focus info bubble
-│   └── ErrorBoundary.tsx         # App & widget recovery boundaries
+│   ├── ErrorBoundary.tsx         # App & widget recovery boundaries
+│   └── CelebrationToast.tsx      # Quantified progress toast notifications
 ├── features/
+│   ├── onboarding/               # OnboardingRevealModal.tsx
 │   ├── overview/                 # HeroDashboard.tsx, FinancialCopilot.tsx
 │   ├── income/                   # IncomeSection.tsx, SuperOptimizer.tsx, PartnerTaxBarChart.tsx
-│   ├── expenses/                 # ExpenseSection.tsx, CashflowDonutChart.tsx
-│   ├── scenarios/                # ScenarioEngine.tsx, MortgageStressTester.tsx, PropertyPlanner.tsx
+│   ├── expenses/                 # ExpenseSection.tsx, CashflowDonutChart.tsx, NlExpensePasteCard.tsx
+│   ├── scenarios/                # ScenarioEngine.tsx, NlScenarioBar.tsx, MortgageStressTester.tsx, PropertyPlanner.tsx
 │   └── modals/                   # About, Assumptions, Export, Feedback
 └── styles/
     ├── tokens.css

@@ -4,6 +4,65 @@
 
 ---
 
+## [2026-12-08] v1.10.5: Full Repo & Documentation Hygiene Pass
+
+- **Generated At**: `2026-12-08T11:50:20.594Z`
+- **Session Tokens**: 68,811,536 total (4,525,321 input / 402,552 output / 63,883,663 cached · **93.4% cache hit**)
+- **Estimated LLM Cost**: **$15.3125 USD** (~$23.7343 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~60.4 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-neon-medium` | pro | 495 | 3,329,553 | 323,053 | 57,326,454 | $14.5583 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 189 | 1,195,768 | 79,499 | 6,557,209 | $0.7542 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 264 | $10.6881 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 11 | $0.2432 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 16 | $0.4477 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0144 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0214 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 11 | $0.0422 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0136 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 9 | $0.0405 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 14 | $0.3177 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0133 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0299 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 15 | $0.0501 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 4 | $0.0120 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 6 | $0.0292 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 14 | $0.0340 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0136 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 11 | $0.0451 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 20 | $0.4475 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0148 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 8 | $0.3029 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 21 | $0.4551 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 4 | $0.0147 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 10 | $0.1819 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 32 | $0.5579 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0147 |
+| Mobile Smoke Tester (browser) | inherit | 24 | $0.2475 |
+| Cloudflare Registrar Checker (browser) | inherit | 58 | $0.5205 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 10 | $0.0363 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 12 | $0.0377 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0145 |
+| Google Keep Note Saver (browser) | inherit | 17 | $0.1482 |
+| Repo & Documentation Auditor (research) | flash | 23 | $0.2005 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 11 | $0.0355 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 8 | $0.0195 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 2 | $0.0067 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($15.31 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+- High-tier ('pro') steps account for 72.4% of session steps — keep Agent 4 on 'flash' and reserve 'pro' for high-risk math/security/architecture audits.
+
+---
 ## [2026-12-08] v1.10.5: Custom Domain Migration (projecttandem.app)
 
 - **Generated At**: `2026-12-08T11:33:32.389Z`

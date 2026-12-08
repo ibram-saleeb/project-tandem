@@ -60,7 +60,7 @@ Agent 1 selects the `Model` parameter on `invoke_subagent` per task complexity a
 
 | Tier (`Model`) | Effort Profile | When Agent 1 Selects This Tier |
 | :--- | :--- | :--- |
-| `pro` | **High Effort** | ATO tax/financial calculation changes, security/auth/paywall/storage/CSP/CI logic, architectural refactors, deep diff reviews, and adversarial edge-case QA audits. |
+| `pro` | **High Effort** | ATO tax/financial calculation changes, security/storage/CSP/CI logic, architectural refactors, deep diff reviews, and adversarial edge-case QA audits. |
 | `inherit` | **Standard Effort** | Normal UI features, bugfixes, state wiring, and standard Vitest/Playwright test suites. |
 | `flash` | **Fast / Light Effort** | **Agent 4 (FinOps) default**, routine lint/hygiene checks, copy/CSS tweaks, documentation updates, and straightforward smoke tests. |
 | `flash_lite` | **Minimal Effort** | Trivial mechanical lookups, formatting verification, or simple inventory checks. |
@@ -84,7 +84,7 @@ Agent 1 selects the `Model` parameter on `invoke_subagent` per task complexity a
 ### Agent 3: QA & Test Automation Engineer
 - **Primary Objective**: Operate in an isolated fresh context to independently author comprehensive unit and end-to-end tests, hunt for edge cases missed by Agent 1, and ensure 100% test pass rate.
 - **Scope**:
-  - Unit & Integration Tests: `src/**/*.test.js` and `scripts/**/*.test.js` (using Vitest)
+  - Unit & Integration Tests: `src/**/*.test.{ts,tsx}` and `scripts/**/*.test.js` (using Vitest)
   - End-to-End Tests: `e2e/*.spec.js` (using Playwright)
   - Test Commands: `npm run test:unit`, `npm run test:e2e`, `npm test`
 - **Workflow & Rules**:

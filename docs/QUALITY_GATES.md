@@ -2,7 +2,7 @@
 
 **Project**: Project Tandem  
 **Author**: CTO & Quality Engineering  
-**Last Updated**: 2026-08-18  
+**Last Updated**: 2026-12-08  
 
 ---
 
@@ -12,18 +12,19 @@
 | :--- | :--- | :--- | :--- |
 | **Linter Errors** | 0 errors | `npm run lint` (`oxlint`) | `pre-commit` & `pre-push` Blocker |
 | **Linter Warnings** | 0 warnings | `npm run lint` (`oxlint`) | `pre-commit` & `pre-push` Blocker |
+| **TypeScript Strict Check** | 0 errors | `npm run typecheck` (`tsc --noEmit`) | `pre-commit` & `pre-push` Blocker |
 | **Production Build** | Successful build | `npm run build` (`vite build`) | `pre-commit` & `pre-push` Blocker |
-| **E2E Integration Tests** | 100% Pass Rate | `npm run test:e2e` (`playwright`) | `pre-push` Blocker |
+| **Unit & Integration Tests** | 100% Pass Rate (313 tests) | `npm run test:unit` (`vitest run`) | CI & Release Gate |
+| **E2E Integration Tests** | 100% Pass Rate (72 tests) | `npm run test:e2e` (`playwright`) | `pre-push` Blocker |
 | **Commit Message Governance** | Conventional Commits | `verify-governance.js` | Commit Enforcement |
-| **Bundle Size Budget** | $< 250\text{kB}$ JS bundle | `vite build` output check | Warning / Review |
-| **Gzip Size Budget** | $< 75\text{kB}$ gzipped JS | `vite build` output check | Warning / Review |
-| **Calculation Latency** | $< 16\text{ms}$ per recalculation | Runtime Profiling / DevTools | Warning / Optimization |
+| **Main Entry Bundle Size** | `< 450kB` raw / `< 135kB` gzipped (charts lazy-loaded) | `vite build` output check | Warning / Review |
+| **Calculation Latency** | `< 16ms` per recalculation | Runtime Profiling / DevTools | Warning / Optimization |
 
 ---
 
 ## 2. Automated Git Hooks Governance Policy
 
-For full details, see [`GIT_GOVERNANCE.md`](file:///c:/Users/ibram/OneDrive/Desktop/project-tandem/docs/GIT_GOVERNANCE.md).
+For full details, see [`GIT_GOVERNANCE.md`](./GIT_GOVERNANCE.md).
 
 All code contributions undergo automated two-stage Git hook verification:
 1. **Pre-Commit Hook (`.githooks/pre-commit`)**: Blocks commits if `oxlint` returns any errors/warnings or if `vite build` fails.

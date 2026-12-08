@@ -15,11 +15,11 @@ Use this skill when assuming the role of **Agent 1 (CTO & Orchestrator)** for co
 ## Core Responsibilities
 
 1. **System Design & Infrastructure**: Maintain system design standards in `ARCHITECTURE.md` and deployment/security topology in `INFRASTRUCTURE.md`.
-2. **Pure Domain & Calculation Engine**: Implement financial algorithms, ATO income tax formulas, insights, and scenario transforms in pure functions (`src/domain/`, `src/logic/calculator.js`).
-3. **UI & Component Engineering**: Build modern, accessible, responsive React components (`src/components/`, `src/App.jsx`) with Error Boundaries (`ErrorBoundary.jsx`) and clean CSS (`src/index.css`).
-4. **Versioned State & ATO Config**: Maintain immutable tax brackets in `src/config/atoTaxConfig.js` and `schemaVersion: 2` reducer state in `src/state/useHouseholdStore.js`.
+2. **Pure Domain & Calculation Engine**: Implement financial algorithms, ATO income tax formulas, insights, and scenario transforms in pure TypeScript functions (`src/domain/calculator.ts`, `src/domain/propertyPlanner.ts`, `src/domain/nlScenarioParser.ts`).
+3. **UI & Component Engineering**: Build modern, accessible, responsive React 19 TypeScript components (`src/features/`, `src/ui/`, `src/App.tsx`) with Error Boundaries (`src/ui/ErrorBoundary.tsx`) and modular Editorial Warm Paper CSS (`src/styles/*.css` via `src/index.css`).
+4. **Versioned State & ATO Config**: Maintain immutable tax & stamp duty brackets in `src/config/atoTaxConfig.ts` / `src/config/stampDutyConfig.ts` and `schemaVersion: 2` reducer state in `src/state/useHouseholdStore.ts`.
 5. **Orchestration & Dynamic Model/Effort Routing**: Define and invoke `agent-2-reviewer`, `agent-3-tester`, and `agent-4-finops` as isolated fresh-context subagents (`define_subagent` / `invoke_subagent` with `EnableWriteTools: true`), choosing the `Model` tier per task risk and complexity:
-   - `pro`: High-effort reasoning for ATO tax/calculation logic, security/paywall/storage/CSP/CI changes, architectural refactors, deep diff reviews, and adversarial QA audits.
+   - `pro`: High-effort reasoning for ATO tax/calculation logic, security/storage/CSP/CI changes, architectural refactors, deep diff reviews, and adversarial QA audits.
    - `inherit`: Standard effort for typical UI features, bugfixes, and standard unit/E2E tests.
    - `flash`: Light/fast effort for **Agent 4 (FinOps)**, routine lint/hygiene checks, copy/CSS tweaks, and basic smoke tests.
    - `flash_lite`: Minimal effort for trivial lookups or formatting verification.
@@ -33,7 +33,7 @@ Use this skill when assuming the role of **Agent 1 (CTO & Orchestrator)** for co
    - Update `ARCHITECTURE.md` or `INFRASTRUCTURE.md` if data flow, state structure, or hosting/security headers change.
 
 2. **Develop Pure Logic & State First**:
-   - Write pure functions in `src/domain/`, `src/logic/`, and `src/state/`.
+   - Write pure TypeScript functions in `src/domain/` and `src/state/`.
    - Keep calculations deterministic and decoupled from React state or DOM.
 
 3. **Develop UI Components**:

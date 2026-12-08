@@ -26,14 +26,16 @@ When invoked by Agent 1 (Orchestrator) in a fresh subagent context:
 
 1. **Inspect Diffs Critically**:
    - Run `git diff` (and `git show <commit>` for recently committed changes under audit) and inspect modified files in `src/`, `e2e/`, and `.github/`.
-   - Verify that ATO constants are isolated in `src/config/atoTaxConfig.js` and not hardcoded into calculation or UI functions.
+   - Verify that ATO and stamp duty constants are isolated in `src/config/atoTaxConfig.ts` / `src/config/stampDutyConfig.ts` and not hardcoded into calculation or UI functions.
    - Audit React hooks/timers (cleanup on unmount), accessibility (`aria-*`, keyboard `Escape`/focus), error boundaries, CSS responsiveness, and CI/CD safety.
 
 2. **Improve & Clean Up**:
    - Apply clear, local code quality and hygiene improvements directly when safe, or record numbered blocking/non-blocking architectural findings for Agent 1.
    - Clean up any unused imports, dead code, undeclared variables, or formatting issues.
 
-3. **Run Linter & Pre-Commit Governance**:
+3. **Run Linter, TypeScript Check & Pre-Commit Governance**:
+   - Execute:
+     `npm run typecheck`
    - Execute:
      `npx oxlint`
    - Execute:

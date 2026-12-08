@@ -2,7 +2,7 @@
 
 **Project**: Project Tandem  
 **Author**: Engineering & Governance Team  
-**Last Updated**: 2026-08-18  
+**Last Updated**: 2026-12-08  
 **Status**: Active / Enforced via `.githooks`  
 
 ---
@@ -13,9 +13,10 @@ To preserve system stability, financial calculation accuracy, and high codebase 
 
 All git commits and branch pushes must satisfy:
 1. **Zero Linter Violations**: `0 errors, 0 warnings` via `oxlint`.
-2. **Clean Production Compilation**: Success via `vite build` without build failures or broken imports.
-3. **100% End-to-End Suite Pass Rate**: All Playwright E2E integration tests passing cleanly.
-4. **Conventional Commits Standard**: Structured commit messaging for transparent change logs and semantic versioning.
+2. **Strict TypeScript Check**: `0 errors` via `npm run typecheck` (`tsc --noEmit`).
+3. **Clean Production Compilation**: Success via `vite build` without build failures or broken imports.
+4. **100% Unit & End-to-End Test Pass Rate**: All Vitest unit tests (`npm run test:unit`) and Playwright E2E integration tests (`npm run test:e2e`) passing cleanly.
+5. **Conventional Commits Standard**: Structured commit messaging for transparent change logs and semantic versioning.
 
 ---
 

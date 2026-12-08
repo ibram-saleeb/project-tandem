@@ -2,8 +2,8 @@
 
 **Project**: Project Tandem  
 **Author**: CTO & Engineering Team  
-**Status**: Active / Production Baseline  
-**Version**: 1.0.0  
+**Status**: Historical v1.0.0 Baseline *(See [`ARCHITECTURE.md`](../ARCHITECTURE.md) and [`LAUNCH_AND_V2_ROADMAP.md`](./LAUNCH_AND_V2_ROADMAP.md) for current `v1.10.5` / FY 2026–27 architecture and roadmap)*  
+**Version**: 1.0.0 (Archived Baseline)  
 
 ---
 

@@ -8,7 +8,7 @@ import fs from 'fs';
  */
 async function capturePreview() {
   const artifactDir = process.env.ARTIFACT_DIR || path.resolve(process.cwd(), 'public/store-assets');
-  const targetUrl = process.env.PREVIEW_URL || 'https://project-tandem.pages.dev';
+  const targetUrl = process.env.PREVIEW_URL || 'https://projecttandem.app';
 
   if (!fs.existsSync(artifactDir)) {
     fs.mkdirSync(artifactDir, { recursive: true });

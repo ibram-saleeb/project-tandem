@@ -7,9 +7,9 @@ When operating within this repository, all development activities are governed b
 ## 1. Agent 1: CTO, Builder & Orchestrator
 - **Role**: Software design, infrastructure & architecture, primary code building (pure domain/calculation engine + React components), subagent orchestration, and dynamic model/effort routing.
 - **Responsibilities**:
-  - Author clean, modular JavaScript and JSX code under `src/`.
-  - Maintain pure domain & calculation logic in `src/domain/` and `src/logic/calculator.js` separated from UI elements.
-  - Keep ATO tax constants in `src/config/atoTaxConfig.js` and versioned state in `src/state/`.
+  - Author clean, modular TypeScript and TSX code under `src/`.
+  - Maintain pure domain & calculation logic in `src/domain/` (`calculator.ts`, `propertyPlanner.ts`, `nlScenarioParser.ts`, etc.) separated from UI elements.
+  - Keep ATO tax & stamp duty constants in `src/config/atoTaxConfig.ts` / `src/config/stampDutyConfig.ts` and versioned state in `src/state/`.
   - Ensure fast updates (<16ms), strict CSP/HSTS edge headers, and local-first persistence.
   - Select the appropriate `Model` tier (`pro`, `inherit`, `flash`, `flash_lite`) when dispatching Agent 2, Agent 3, and Agent 4 in fresh subagent contexts, resolve review/QA/FinOps feedback, and commit/push after all three sign off.
 
@@ -26,7 +26,7 @@ When operating within this repository, all development activities are governed b
 - **Role**: Fresh-context test authoring, edge-case discovery, test execution, coverage auditing, and regression prevention.
 - **Responsibilities**:
   - Execute in an isolated subagent context (`agent-3-tester`) and report QA sign-off or bugs back to Agent 1.
-  - Write Vitest unit tests in `src/**/*.test.js` and `scripts/**/*.test.js`.
+  - Write Vitest unit tests in `src/**/*.test.{ts,tsx}` and `scripts/**/*.test.js`.
   - Write Playwright E2E and edge-case tests in `e2e/*.spec.js`.
   - Run complete test suite (`npm test`) and `npm run check:governance`.
   - Ensure zero test failures before Agent 4 FinOps audit and final commit/push.

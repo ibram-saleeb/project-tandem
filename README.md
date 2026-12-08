@@ -1,14 +1,14 @@
 # Project Tandem
 
-[![React](https://img.shields.io/badge/React-19.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![React](https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-8.0-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8.1-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![ATO Tax Compliant](https://img.shields.io/badge/ATO_Tax_Rules-FY_2026--27-008080)](https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen)]()
 
 > **Shared Clarity. Less Money Stress.**  
-> **Project Tandem** is a mobile-first household financial clarity web application designed for dual-income couples to establish their true spendable position and live stress-test "what-if" financial scenarios.
+> **Project Tandem** ([projecttandem.app](https://projecttandem.app)) is a 100% local-first household financial clarity PWA designed for Australian dual-income couples to establish their true spendable position and live stress-test "what-if" financial scenarios. Opt-in local-first Natural-Language Labs preview available at `https://projecttandem.app/?labs=ai`.
 
 ---
 
@@ -52,48 +52,62 @@ Net Cashflow (Hero)  = Combined Spendable Cashflow - Total Outgoings (Normalised
 
 ```
 project-tandem/
-├── docs/                        # Scoping, architectural, and quality standards
-│   ├── SCOPING.md              # Product vision, scope, and v1.1 roadmap
+├── docs/                        # Scoping, CI/CD, governance, launch & FinOps docs
+│   ├── CI_CD_GUIDE.md          # Cloudflare Pages OTA & Android TWA release pipeline
 │   ├── ENGINEERING_STANDARDS.md# Architecture, coding rules, and module standards
-│   └── QUALITY_GATES.md        # Quality budgets, lint targets, and release rules
-├── index.html                  # Entry point with SEO meta tags
+│   ├── FINOPS_LEDGER.md        # Persistent session & runtime cost telemetry ledger
+│   ├── GIT_GOVERNANCE.md       # Local git hooks & branch hygiene rules
+│   ├── LAUNCH_AND_V2_ROADMAP.md# Launch checklist & v2.0 local-first AI roadmap
+│   ├── LAUNCH_COPY.md          # Community launch copy (r/AusFinance, Product Hunt)
+│   ├── PLAY_STORE_LISTING.md   # Google Play Store metadata & asset checklist
+│   ├── QUALITY_GATES.md        # Quality budgets, lint targets, and release rules
+│   └── SCOPING.md              # Historical v1.0.0 baseline product scope
+├── index.html                  # Entry point with SEO, OG & Twitter Card meta tags
 ├── package.json                # Project dependencies & npm scripts
-├── ARCHITECTURE.md             # Senior engineer system architecture design
-├── BUILD_LOG.md                 # Continuous build & quality validation log
+├── ARCHITECTURE.md             # System architecture & security posture
+├── BUILD_LOG.md                # Continuous build & 4-Agent quality validation log
 ├── CHANGELOG.md                # Semantic versioning release log
+├── INFRASTRUCTURE.md           # Cloudflare Pages edge, CSP & TWA deployment spec
 ├── LICENSE                     # MIT open-source license
 ├── src/
 │   ├── main.tsx                # React 19 entry point + PWA SW registration
 │   ├── App.tsx                 # Main application shell & modal/tab coordinator
-│   ├── index.css               # Ordered stylesheet aggregator
+│   ├── index.css               # Ordered 7-stylesheet aggregator
 │   ├── config/
-│   │   ├── atoTaxConfig.ts     # Isolated ATO tax brackets & citations
+│   │   ├── atoTaxConfig.ts     # Isolated ATO FY 2026–27 tax brackets & citations
+│   │   ├── featureFlags.ts     # Opt-in Labs feature flag config (?labs=ai)
 │   │   ├── stampDutyConfig.ts  # Isolated FY 2026–27 8-state stamp duty & LMI config
 │   │   └── version.ts          # App version & build metadata
 │   ├── domain/
 │   │   ├── types.ts            # Canonical strict TypeScript domain types
-│   │   ├── calculator.ts       # Pure financial calculation engine (testable)
+│   │   ├── calculator.ts       # Pure financial calculation engine
 │   │   ├── categories.ts       # Fixed vs. flexible expense classifier
 │   │   ├── insights.ts         # Runway, parity, contextual insight & close-out math
+│   │   ├── momentum.ts         # Household progress milestones (neutral calculator)
 │   │   ├── mortgage.ts         # P&I mortgage amortization & rate hike stress math
+│   │   ├── nlParserTypes.ts    # Strict schema types for NL scenario/expense patches
+│   │   ├── nlScenarioParser.ts # Deterministic local NL-to-JSON translator & validator
+│   │   ├── onboarding.ts       # 60-second onboarding preview & summary helpers
 │   │   ├── propertyPlanner.ts  # 8-state stamp duty, FHB concessions & deposit planner
 │   │   ├── scenarios.ts        # Snapshot cloning & canonical scenario resolver
-│   │   └── superOptimizer.ts   # Super salary sacrifice & concessional cap optimizer
+│   │   └── superOptimizer.ts   # Super salary sacrifice & concessional cap estimator
 │   ├── features/
-│   │   ├── overview/           # HeroDashboard, FinancialCopilot
+│   │   ├── onboarding/         # OnboardingRevealModal (auto-open 60-second setup)
+│   │   ├── overview/           # HeroDashboard (Calm Home), FinancialCopilot
 │   │   ├── income/             # IncomeSection, SuperOptimizer, PartnerTaxBarChart
-│   │   ├── expenses/           # ExpenseSection, CashflowDonutChart
-│   │   ├── scenarios/          # ScenarioEngine, MortgageStressTester, PropertyPlanner
-│   │   └── modals/             # About, Assumptions, Export, Feedback
+│   │   ├── expenses/           # ExpenseSection, CashflowDonutChart, NlExpensePasteCard
+│   │   ├── scenarios/          # ScenarioEngine, NlScenarioBar, MortgageStressTester, PropertyPlanner
+│   │   └── modals/             # AboutModal, AssumptionsModal, ExportModal, FeedbackModal
 │   ├── services/
-│   │   └── exporter.ts         # JSON/CSV backup export & validation import
+│   │   ├── exporter.ts         # JSON/CSV backup export & validation import
+│   │   └── localAiAdapter.ts   # On-device Chrome Prompt API (Gemini Nano) + fallback
 │   ├── state/
 │   │   ├── defaults.ts         # Initial dual-income sample data state
 │   │   ├── schema.ts           # Schema v2 validation & migrations
 │   │   ├── householdReducer.ts # Pure reducer & action constants
 │   │   └── useHouseholdStore.ts# Client-side state persistence hook
-│   ├── styles/                 # Modular Nordic Obsidian CSS stylesheets
-│   ├── ui/                     # DesktopSidebar, NavTabs, Tooltip, ErrorBoundary
+│   ├── styles/                 # Modular Editorial Warm Paper CSS stylesheets
+│   ├── ui/                     # DesktopSidebar, NavTabs, Tooltip, ErrorBoundary, CelebrationToast
 │   └── utils/                  # Currency/percentage formatters & feedback builder
 ```
 
@@ -102,8 +116,8 @@ project-tandem/
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **Node.js**: `v18.0.0` or higher
-- **npm**: `v9.0.0` or higher
+- **Node.js**: `v22.0.0` or higher (matches CI/CD)
+- **npm**: `v10.0.0` or higher
 
 ### Local Installation & Running
 

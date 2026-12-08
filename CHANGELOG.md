@@ -5,6 +5,20 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.5] - 2026-12-08
+
+### Added & Changed
+- **Custom Production Domain Migration (`https://projecttandem.app`)**:
+  - Registered `projecttandem.app` on Cloudflare Registrar and bound both `projecttandem.app` and `www.projecttandem.app` to Cloudflare Pages (`project-tandem`) with automatic HTTPS/CNAME.
+  - Updated canonical/Open Graph/Twitter metadata (`index.html`), `AboutModal.tsx` share URL, `public/privacy.html`, `twa-manifest.json` (`host: "projecttandem.app"`, `appVersionName: "1.10.5"`, `appVersionCode: 10`), `scripts/smoke-check-edge.js`, `.github/workflows/ci-cd-pipeline.yml`, `e2e/v170-launch-readiness.spec.js`, and launch/store docs.
+- **v2.0 Local-First AI Inference Layer Preview (PR #8 — Default-Off Behind `labsAi` Flag)**:
+  - Added opt-in feature flag config (`src/config/featureFlags.ts`, `?labs=ai` or **About → Natural-Language Input Helper**, default `false`).
+  - Added pure deterministic NL-to-JSON Scenario & Expense parser + strict AI patch validator (`src/domain/nlParserTypes.ts`, `src/domain/nlScenarioParser.ts`, +60 Vitest tests).
+  - Added Chrome Built-in AI (`LanguageModel` / Gemini Nano) on-device adapter with automatic deterministic fallback (`src/services/localAiAdapter.ts`, +15 Vitest tests, zero external runtime APIs / `$0/mo` runtime cost).
+  - Added review-before-apply Labs UI in Scenarios (`NlScenarioBar.tsx`) and Expenses (`NlExpensePasteCard.tsx`), plus 4 Playwright E2E specs (`e2e/v200-labs-ai.spec.js`) — **313/313** Vitest + **72/72** Playwright.
+
+---
+
 ## [1.10.4] - 2026-12-08
 
 ### Added & Changed

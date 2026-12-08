@@ -80,6 +80,6 @@ Disclaimer: All tax, superannuation, stamp duty, and mortgage figures are illust
 
 | Asset | Specs | Status |
 | :--- | :--- | :--- |
-| **App Icon** | 512 x 512 px PNG (32-bit, Deep Forest Ink bookcloth) | ✅ Ready at `public/store-assets/app-icon-512x512.png` (`public/icons/icon-512x512.png` & `icon-192x192.png`, v1.8.0 refreshed) |
-| **Feature Graphic** | 1024 x 500 px PNG (Editorial Warm Paper + Open Graph) | ✅ Ready at `public/store-assets/feature-graphic-1024x500.png` (`public/screenshots/screenshot-desktop.png`, v1.8.0 refreshed) |
-| **Phone Screenshots** | 5 screenshots (`1082 x 2402` px PNG, Pixel 10 Pro / `412×915 @ 2.625x`) | ✅ Ready at `public/store-assets/screenshot-1..5.png` (Overview, Income, Spending, Scenarios, Property Planner — v1.8.0 Editorial Warm Paper refreshed) |
+| **App Icon** | 512 x 512 px PNG (32-bit, Deep Forest Ink bookcloth) | ✅ Ready at `public/store-assets/app-icon-512x512.png` (`public/icons/icon-512x512.png` & `icon-192x192.png`, v1.10.3 refreshed) |
+| **Feature Graphic** | 1024 x 500 px PNG (Editorial Warm Paper + Open Graph) | ✅ Ready at `public/store-assets/feature-graphic-1024x500.png` (`public/screenshots/screenshot-desktop.png`, v1.10.3 refreshed) |
+| **Phone Screenshots** | 6 screenshots (`1082 x 2402` px PNG, Pixel 10 Pro / `412×915 @ 2.625x`) | ✅ Ready at `public/store-assets/screenshot-1-overview.png` through `screenshot-6-onboarding.png` (Overview, Income, Spending, Scenarios, Property Planner, 60-Second Onboarding — v1.10.3 Editorial Warm Paper refreshed) |
