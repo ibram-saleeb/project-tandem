@@ -920,3 +920,143 @@
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   v2.0 Labs: Natural-Language What-If Scenario Bar
+   ========================================================================== */
+
+.nl-scenario-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid rgba(22, 91, 70, 0.2);
+  box-shadow: var(--shadow-sm);
+}
+
+.nl-scenario-form {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.nl-scenario-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-input);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nl-scenario-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 91, 70, 0.1);
+}
+
+.nl-submit-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nl-example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nl-preview-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.nl-preview-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nl-preview-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.nl-preview-engine {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.nl-preview-delta {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nl-preview-delta.positive {
+  color: var(--primary);
+}
+
+.nl-preview-delta.negative {
+  color: var(--deficit);
+}
+
+.nl-detected-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nl-detected-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+@media (max-width: 767px) {
+  .nl-scenario-input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 639px) {
+  .nl-scenario-form {
+    flex-direction: column;
+  }
+
+  .nl-submit-btn {
+    width: 100%;
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-scenario-input {
+    transition: none;
+  }
+}

@@ -4,6 +4,101 @@
 
 ---
 
+## [2026-12-08] v2.0-sandbox Phase 3-4: On-Device Chrome AI Adapter + Labs UI
+
+- **Generated At**: `2026-12-08T10:49:48.251Z`
+- **Session Tokens**: 48,157,631 total (2,958,992 input / 311,850 output / 44,886,789 cached · **93.8% cache hit**)
+- **Estimated LLM Cost**: **$11.1941 USD** (~$17.3509 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~55.2 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-neon-medium` | pro | 324 | 2,259,308 | 266,053 | 42,510,033 | $10.7984 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 115 | 699,684 | 45,797 | 2,376,756 | $0.3957 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 192 | $7.8445 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 11 | $0.2432 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 16 | $0.4477 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0144 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0214 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 11 | $0.0422 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0136 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 9 | $0.0405 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 14 | $0.3177 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0133 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0299 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 15 | $0.0501 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 4 | $0.0120 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 6 | $0.0292 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 14 | $0.0340 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0136 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 11 | $0.0451 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 20 | $0.4475 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0148 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 8 | $0.3029 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 21 | $0.4551 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 4 | $0.0147 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 10 | $0.1819 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 32 | $0.5579 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 2 | $0.0070 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($11.19 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+- High-tier ('pro') steps account for 73.8% of session steps — keep Agent 4 on 'flash' and reserve 'pro' for high-risk math/security/architecture audits.
+
+---
+## [2026-12-08] v2.0-sandbox Phase 1-2: Labs Feature Flag + Deterministic NL Parser
+
+- **Generated At**: `2026-12-08T10:20:26.923Z`
+- **Session Tokens**: 43,231,035 total (2,675,175 input / 260,786 output / 40,295,074 cached · **93.8% cache hit**)
+- **Estimated LLM Cost**: **$9.8050 USD** (~$15.1978 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~55.1 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-neon-medium` | pro | 259 | 2,004,751 | 217,109 | 37,987,518 | $9.4255 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 110 | 670,424 | 43,677 | 2,307,556 | $0.3795 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 169 | $7.2113 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 11 | $0.2432 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 16 | $0.4477 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0144 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0214 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 11 | $0.0422 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0136 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 9 | $0.0405 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 14 | $0.3177 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0133 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 7 | $0.0299 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 15 | $0.0501 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 4 | $0.0120 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 6 | $0.0292 |
+| QA & Test Automation Engineer (agent-3-tester) | flash | 14 | $0.0340 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0136 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | flash | 11 | $0.0451 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 20 | $0.4475 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 5 | $0.0148 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 8 | $0.3029 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 21 | $0.4551 |
+| FinOps & Cost Telemetry Engineer (agent-4-finops) | flash | 1 | $0.0056 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Session LLM spend ($9.81 USD) exceeded $5.00 guardrail — route routine lint/docs/smoke subagents to 'flash' or 'flash_lite'.
+- High-tier ('pro') steps account for 70.2% of session steps — keep Agent 4 on 'flash' and reserve 'pro' for high-risk math/security/architecture audits.
+
+---
 ## [2026-12-08] v1.10.4 Auto-Open 60-Second Onboarding
 
 - **Generated At**: `2026-12-08T09:41:01.504Z`

@@ -4,6 +4,7 @@ import { formatMoney } from '../../utils/formatters.ts';
 import { annualiseAmount, deannualiseToMonthly } from '../../domain/calculator.ts';
 import { EXPENSE_CATEGORIES, isFixedExpense, summariseExpensesByType } from '../../domain/categories.ts';
 import { ErrorBoundary } from '../../ui/ErrorBoundary.tsx';
+import { NlExpensePasteCard } from './NlExpensePasteCard.tsx';
 import type { Expense, ExpenseCategory, Frequency, Partner } from '../../domain/types.ts';
 
 const CashflowDonutChart = lazy(() =>
@@ -14,9 +15,15 @@ export interface ExpenseSectionProps {
   expenses?: Expense[];
   onUpdateExpenses: (updatedExpenses: Expense[]) => void;
   partners: Partner[];
+  labsAiEnabled?: boolean;
 }
 
-export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: ExpenseSectionProps) {
+export function ExpenseSection({
+  expenses = [],
+  onUpdateExpenses,
+  partners,
+  labsAiEnabled = false
+}: ExpenseSectionProps) {
   const [newLabel, setNewLabel] = useState('');
   const [newAmount, setNewAmount] = useState('');
   const [newFrequency, setNewFrequency] = useState<Frequency>('monthly');
@@ -72,6 +79,13 @@ export function ExpenseSection({ expenses = [], onUpdateExpenses, partners }: Ex
           <div className="expenses-count-tag">· {expenses.length} outgoings</div>
         </div>
       </div>
+
+      {labsAiEnabled && (
+        <NlExpensePasteCard
+          partners={partners}
+          onAddExpenses={(added) => onUpdateExpenses([...expenses, ...added])}
+        />
+      )}
 
       {/* Visual Category Breakdown Donut Chart */}
       <ErrorBoundary variant="widget" title="Chart unavailable">

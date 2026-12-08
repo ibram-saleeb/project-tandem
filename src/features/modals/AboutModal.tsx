@@ -1,11 +1,17 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Sparkles, Check, ShieldCheck, Share2, ExternalLink, X, MessageSquarePlus } from 'lucide-react';
 import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
+import {
+  detectOnDeviceAiAvailability,
+  type LocalAiAvailability
+} from '../../services/localAiAdapter.ts';
 
 export interface AboutModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenFeedback: () => void;
+  labsAiEnabled?: boolean;
+  onToggleLabsAi?: (enabled: boolean) => void;
 }
 
 const APP_URL = 'https://project-tandem.pages.dev';
@@ -14,8 +20,15 @@ const GITHUB_REPO_URL = 'https://github.com/ibram-saleeb/project-tandem';
 /**
  * Accessible Free & Local-First launch modal displaying included capabilities, privacy guarantee, and sharing actions.
  */
-export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps) {
+export function AboutModal({
+  isOpen,
+  onClose,
+  onOpenFeedback,
+  labsAiEnabled = false,
+  onToggleLabsAi
+}: AboutModalProps) {
   const [isCopied, setIsCopied] = useState(false);
+  const [aiAvailability, setAiAvailability] = useState<LocalAiAvailability>('unavailable');
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMountedRef = useRef(true);
   const isOpenRef = useRef(isOpen);
@@ -47,13 +60,22 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
 
   useEffect(() => {
     if (!isOpen) return;
+    let cancelled = false;
+    void detectOnDeviceAiAvailability().then((status) => {
+      if (!cancelled) {
+        setAiAvailability(status);
+      }
+    });
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleClose();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, handleClose]);
 
   if (!isOpen) return null;
@@ -195,6 +217,35 @@ export function AboutModal({ isOpen, onClose, onOpenFeedback }: AboutModalProps)
               ))}
             </div>
           </div>
+
+          {onToggleLabsAi && (
+            <div className="about-labs-card" role="region" aria-label="Labs preview settings">
+              <div className="about-labs-row">
+                <div>
+                  <div className="about-labs-title-row">
+                    <strong className="about-feature-title">Natural-Language Input Helper</strong>
+                    <span className="nl-labs-badge">Labs · On-Device</span>
+                  </div>
+                  <p className="about-feature-desc">
+                    Describe what-if scenarios or paste expense lists in plain English.{' '}
+                    {aiAvailability === 'available'
+                      ? 'Uses Chrome On-Device AI + local parser (zero cloud data).'
+                      : 'Uses the built-in local parser (zero cloud data).'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={labsAiEnabled}
+                  aria-label="Enable Natural-Language Input Helper (Labs)"
+                  className={`about-labs-toggle ${labsAiEnabled ? 'active' : ''}`}
+                  onClick={() => onToggleLabsAi(!labsAiEnabled)}
+                >
+                  <span className="about-labs-toggle-thumb" />
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="about-safety-note">
             <ShieldCheck size={18} className="text-emerald" aria-hidden="true" />
