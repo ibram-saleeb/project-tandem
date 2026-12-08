@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 function parseCurrency(text) {
   const cleaned = text.replace(/[^0-9-]/g, '');
@@ -176,6 +177,7 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
     const localOrigin = new URL(page.url()).origin;
 
     // Record baseline Overview monthly leftover and outgoing total before switching tabs
@@ -358,6 +360,7 @@ test.describe('Project Tandem v1.8.0 — 8-State Property Purchase & Stamp Duty 
       await page.goto('/');
       await page.evaluate(() => localStorage.clear());
       await page.reload();
+      await skipOnboardingIfOpen(page);
 
       // Record baseline monthly leftover on Month tab
       await expect(page.locator('.hero-hero-number')).toBeVisible();

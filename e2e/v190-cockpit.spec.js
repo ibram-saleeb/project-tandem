@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { closeOnboardingIfOpen } from './helpers/onboarding.js';
 
 function parseCurrency(text) {
   const cleaned = text.replace(/[^0-9-]/g, '');
@@ -28,6 +29,7 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    await closeOnboardingIfOpen(page);
 
     const localOrigin = new URL(page.url()).origin;
 
@@ -177,6 +179,7 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    await closeOnboardingIfOpen(page);
 
     const disclosureToggle = page.locator('button.calm-disclosure-toggle');
     await expect(disclosureToggle).toBeVisible();
@@ -271,6 +274,7 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    await closeOnboardingIfOpen(page);
 
     const overviewNav = page.locator('.sidebar-nav-item:has-text("Overview")');
     const quickPlay = page.locator('.quick-play-strip[aria-label="Quick play tools"]');
@@ -383,6 +387,7 @@ test.describe('Project Tandem v1.9.0 — Tactile Cockpit Redesign E2E Suite', ()
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    await closeOnboardingIfOpen(page);
 
     // 1. 3-column Quick Play strip sits on a single row with zero overflow
     const quickPlayCards = page.locator('.quick-play-strip .quick-play-card');

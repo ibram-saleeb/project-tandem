@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 test.describe('Project Tandem — Adversarial & Security Test Suite', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
   });
 
   test('ADV-01: Zero & Negative Income Boundary Defense (No NaN / Infinity)', async ({ page }) => {

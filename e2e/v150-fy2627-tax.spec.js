@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 test.describe('Project Tandem v1.5.0 FY 2026-27 Tax & Marginal HELP Suite', () => {
   test('V150-01: AssumptionsModal renders dynamic FY 2026-27 tax brackets, marginal HELP rules, and both ATO links', async ({
@@ -12,6 +13,7 @@ test.describe('Project Tandem v1.5.0 FY 2026-27 Tax & Marginal HELP Suite', () =
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-meta-btn:has-text("ATO Rates & Math")').click();
 
@@ -103,6 +105,7 @@ test.describe('Project Tandem v1.5.0 FY 2026-27 Tax & Marginal HELP Suite', () =
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-nav-item:has-text("Income")').click();
 
@@ -183,6 +186,7 @@ test.describe('Project Tandem v1.5.0 FY 2026-27 Tax & Marginal HELP Suite', () =
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     // Open AssumptionsModal via mobile tools menu and verify responsive rendering
     await page.locator('button.mobile-tools-btn').click();

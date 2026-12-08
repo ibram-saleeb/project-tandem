@@ -27,7 +27,9 @@ export default function App() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(
+    () => !appState.onboardingCompleted
+  );
   const [celebrationToast, setCelebrationToast] = useState<CelebrationToastData | null>(null);
   const toastCounterRef = useRef(0);
 

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 function parseCurrency(text) {
   const cleaned = text.replace(/[^0-9-]/g, '');
@@ -17,6 +18,7 @@ test.describe('Project Tandem v1.4.0 Mortgage Rate Hike Stress-Tester Suite', ()
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     // Record baseline monthly leftover from Overview before switching to What-if
     const baselineLeftoverText = await page.locator('.hero-hero-number').innerText();
@@ -91,6 +93,7 @@ test.describe('Project Tandem v1.4.0 Mortgage Rate Hike Stress-Tester Suite', ()
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.mobile-bottom-nav .mobile-nav-item:has-text("What-if")').click();
     await page

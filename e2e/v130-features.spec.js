@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 test.describe('Project Tandem v1.3.0 Features', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
   });
 
   test('V130-01: Verifies 5-Year Wealth Trajectory card in Financial Copilot', async ({ page }) => {

@@ -316,6 +316,22 @@ async function main() {
     await appPage.goto(serverUrl, { waitUntil: 'networkidle' });
     await appPage.evaluate(() => document.fonts.ready);
 
+    // Screenshot 6: 60-Second First-Run Onboarding Reveal (auto-opened on fresh visit)
+    const onboardingDialog = appPage.locator(
+      '[role="dialog"][aria-labelledby="onboarding-reveal-title"]'
+    );
+    await onboardingDialog.waitFor({ state: 'visible' });
+    await appPage.waitForTimeout(400);
+    await appPage.screenshot({
+      path: path.join(outDir, 'screenshot-6-onboarding.png'),
+      type: 'png'
+    });
+
+    // Dismiss onboarding to capture the clean Calm Home overview
+    await onboardingDialog.locator('.onboarding-skip-btn').click();
+    await onboardingDialog.waitFor({ state: 'hidden' });
+    await appPage.waitForTimeout(300);
+
     // Screenshot 1: Overview Tab (Month)
     const overviewShotPath = path.join(outDir, 'screenshot-1-overview.png');
     await appPage.screenshot({ path: overviewShotPath, type: 'png' });
@@ -358,19 +374,6 @@ async function main() {
     await appPage.waitForTimeout(450);
     await appPage.screenshot({
       path: path.join(outDir, 'screenshot-5-property-planner.png'),
-      type: 'png'
-    });
-
-    // Screenshot 6: 60-Second First-Run Onboarding Reveal
-    const monthTab = appPage.locator('.mobile-bottom-nav .mobile-nav-item').nth(0);
-    await monthTab.click({ force: true });
-    await appPage.locator('.onboarding-welcome-cta').click();
-    await appPage.locator('[role="dialog"][aria-labelledby="onboarding-reveal-title"]').waitFor({
-      state: 'visible'
-    });
-    await appPage.waitForTimeout(400);
-    await appPage.screenshot({
-      path: path.join(outDir, 'screenshot-6-onboarding.png'),
       type: 'png'
     });
 

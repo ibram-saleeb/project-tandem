@@ -3,6 +3,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
 import { APP_VERSION } from '../src/config/version.ts';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 const ROOT_DIR = process.cwd();
 const INDEX_HTML_PATH = path.resolve(ROOT_DIR, 'index.html');
@@ -177,6 +178,7 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
     const localOrigin = new URL(page.url()).origin;
 
     // 1. Open AboutModal from DesktopSidebar status button
@@ -323,6 +325,7 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
     const localOrigin = new URL(page.url()).origin;
 
     // Open AboutModal via mobile Tools menu
@@ -413,6 +416,7 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-status-btn').click();
     const aboutModal = page.locator('.about-modal');

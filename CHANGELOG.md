@@ -5,6 +5,16 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.4] - 2026-12-08
+
+### Added & Changed
+- **Auto-Open 60-Second First-Run Onboarding (`src/App.tsx`, `scripts/generate-play-store-assets.js`, `twa-manifest.json`)**:
+  - Updated `App.tsx` to auto-open the 3-step **60-Second Onboarding Reveal** immediately on brand-new visits (`() => !appState.onboardingCompleted`) so first-time users see a calm, focused 2-field welcome instead of the full demo dashboard.
+  - Clicking `"Skip & explore demo"` or completing onboarding persists `onboardingCompleted: true` so it never auto-opens again; pressing `Escape` or `×` closes the modal while leaving the non-blocking welcome banner available; returning users with existing `localStorage` data are never interrupted.
+  - Synced `package.json`, `src/config/version.ts`, and `twa-manifest.json` (`1.10.4` / `appVersionCode: 9`), and updated `e2e/v1100-calm-onboarding.spec.js` + shared `e2e/helpers/onboarding.js` across all 15 E2E specs (238/238 Vitest + 68/68 Playwright).
+
+---
+
 ## [1.10.3] - 2026-12-08
 
 ### Added & Changed

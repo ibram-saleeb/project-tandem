@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 function parseCurrency(text) {
   const cleaned = text.replace(/[^0-9-]/g, '');
@@ -17,6 +18,7 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     // Record baseline Overview cashflow and monthly super before applying salary sacrifice
     const baselineCashflow = parseCurrency(await page.locator('.hero-hero-number').innerText());
@@ -178,6 +180,7 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
     const whatIfSection = page.locator('section[aria-label="What-If Scenario Stress Test"]');
@@ -256,6 +259,7 @@ test.describe('Project Tandem v1.6.0 Super Optimizer & Dual-Partner Scenario Sui
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     // 1. Open AssumptionsModal via mobile tools menu and verify $32,500/yr cap + all 3 ATO links
     await page.locator('button.mobile-tools-btn').click();

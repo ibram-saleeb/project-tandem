@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 const MONTH_NAMES = [
   'January',
@@ -37,6 +38,7 @@ test.describe('Project Tandem v1.3.2 Live Overview Intelligence & Closeout Suite
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     const monthCtx = await getBrowserMonthContext(page);
 
@@ -55,6 +57,7 @@ test.describe('Project Tandem v1.3.2 Live Overview Intelligence & Closeout Suite
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     const targetInput = page.locator('input[aria-label="Monthly savings target"]');
     const ringPct = page.locator('.ring-pct-number');
@@ -97,6 +100,7 @@ test.describe('Project Tandem v1.3.2 Live Overview Intelligence & Closeout Suite
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     const baselineBufferText = await page.locator('.hero-hero-number').innerText();
     const baselineBuffer = Number(baselineBufferText.replace(/[^0-9.-]/g, ''));
@@ -135,6 +139,7 @@ test.describe('Project Tandem v1.3.2 Live Overview Intelligence & Closeout Suite
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     const monthCtx = await getBrowserMonthContext(page);
     const closeBtn = page.locator('button.btn-close-month');

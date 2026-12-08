@@ -3,6 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 const ROOT_DIR = process.cwd();
 const INDEX_HTML_PATH = path.resolve(ROOT_DIR, 'index.html');
@@ -193,6 +194,7 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
     const localOrigin = new URL(page.url()).origin;
 
     // 1. Overview tab + interactive savings adjustment
@@ -283,6 +285,7 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
 
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(baseUrl);
+      await skipOnboardingIfOpen(page);
       await expect(page.locator('.hero-hero-number')).toBeVisible();
 
       await page.locator('.sidebar-nav-item:has-text("Income")').click();

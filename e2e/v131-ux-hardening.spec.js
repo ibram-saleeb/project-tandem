@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { APP_VERSION } from '../src/config/version.ts';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-01: Mobile 4-tab navigation reaches Income and Tools menu opens all utility modals', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     // All 4 mobile bottom nav tabs should be visible
     const nav = page.locator('.mobile-bottom-nav');
@@ -55,6 +57,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-02: Desktop utility modals, AboutModal dismissal & Feedback handoff, and legacy expired-trial immunity', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     // DesktopSidebar reflects canonical APP_VERSION and exposes ATO + Feedback triggers
     await expect(page.locator(`.sidebar-meta-btn:has-text("v${APP_VERSION} · Export & backup")`)).toBeVisible();
@@ -113,6 +116,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-03: What-if Save scenario creates, switches, and deletes saved scenario pills', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
     await expect(page.locator('.saved-scenarios-strip')).toBeVisible();
@@ -147,6 +151,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-04: Zero income and zero scenario cashflow render $0 cleanly without stale fallbacks', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     // Zero out both partner salaries and remove Partner 1's extra income line
     await page.locator('.sidebar-nav-item:has-text("Income")').click();
@@ -200,6 +205,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-05: Deleting an inactive saved scenario pill preserves the currently active scenario', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
     const whatIfSection = page.locator('section[aria-label="What-If Scenario Stress Test"]');
@@ -238,6 +244,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-06: Empty/whitespace scenario name blocks save and Escape cancels inline save form', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
     const initialCount = await page.locator('.saved-scenario-pill').count();
@@ -269,6 +276,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-07: Escape key closes ExportModal, AssumptionsModal, FeedbackModal, and Month-Closed dialog', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     // ExportModal: Escape closes and clears any prior importStatus error
     await page.locator('.sidebar-meta-btn:has-text("Export")').click();
@@ -314,6 +322,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-08: Mobile Tools menu closes on Escape (restoring focus) and outside pointerdown click', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     const toolsBtn = page.locator('button.mobile-tools-btn');
     const toolsMenu = page.locator('.mobile-tools-menu');
@@ -339,6 +348,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
   test('V131-09: DesktopSidebar Free & Local-First status pill is keyboard focusable and Enter opens AboutModal', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     const statusBtn = page.locator('button.sidebar-status-btn');
     await expect(statusBtn).toBeVisible();
@@ -367,6 +377,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-meta-btn:has-text("Export")').click();
     await expect(page.locator('[role="dialog"][aria-labelledby="export-modal-title"]')).toBeVisible();

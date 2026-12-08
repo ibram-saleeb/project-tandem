@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 test.describe('Tandem — Household Financial Clarity E2E Suite', () => {
 
   test.beforeEach(async ({ page }) => {
     // Navigate to local dev server
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
   });
 
   test('Initial Hydration & App Shell Header', async ({ page }) => {

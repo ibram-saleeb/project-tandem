@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 async function readDownloadText(download) {
   const stream = await download.createReadStream();
@@ -158,6 +159,7 @@ test.describe('Project Tandem — Phase A Architecture & Resilience E2E Suite', 
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     for (const badValue of ['not-a-number', '-500', 'Infinity']) {
       await page.evaluate((val) => {
@@ -186,6 +188,7 @@ test.describe('Project Tandem — Phase A Architecture & Resilience E2E Suite', 
   test('ARCH-03: ExpenseSection displays exact "$0 / mo" and "0 outgoings" when all expenses are deleted', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-nav-item:has-text("Expenses")').click();
     await expect(page.locator('.expenses-total-amt')).toBeVisible();
@@ -295,6 +298,7 @@ test.describe('Project Tandem — Phase A Architecture & Resilience E2E Suite', 
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
+    await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-nav-item:has-text("Expenses")').click();
 

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { closeOnboardingIfOpen } from './helpers/onboarding.js';
 
 test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E Suite', () => {
   test('V181-01: Desktop (1280x800) Couple Momentum card, target badge, Next-Win CTA, Month Closed sparkle & streak, and Scenario toast with zero external requests', async ({
@@ -23,6 +24,7 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    await closeOnboardingIfOpen(page);
 
     const localOrigin = new URL(page.url()).origin;
 
@@ -172,6 +174,7 @@ test.describe('Project Tandem v1.8.1 — Engagement & Progress Celebrations E2E 
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    await closeOnboardingIfOpen(page);
 
     // Expand Calm Home progressive-disclosure drawer on mobile and verify Couple Momentum card with zero overflow
     await page.locator('button.calm-disclosure-toggle').click();

@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
 test.describe('Project Tandem v1.10.0 — Calm Home & 60-Second Onboarding E2E Suite', () => {
-  test('V1100-01: Desktop (1280x800) 3-step 60-second Onboarding Reveal flow persists names/avatars/target across reload, fires CelebrationToast, and reopens from Desktop Sidebar', async ({
+  test('V1100-01: Fresh visit auto-opens 3-step 60-second Onboarding Reveal immediately, persists names/avatars/target across reload without re-opening, fires CelebrationToast, and reopens from Desktop Sidebar', async ({
     page
   }) => {
     const pageErrors = [];
@@ -26,11 +27,8 @@ test.describe('Project Tandem v1.10.0 — Calm Home & 60-Second Onboarding E2E S
 
     const localOrigin = new URL(page.url()).origin;
 
-    // 1. Fresh state displays non-blocking 60-Second Setup banner
+    // 1. Fresh visit auto-opens 60-Second Onboarding dialog immediately without clicking anything
     const welcomeBanner = page.locator('.onboarding-welcome-banner[aria-label="60-second personal setup"]');
-    await expect(welcomeBanner).toBeVisible();
-    await welcomeBanner.locator('button.onboarding-welcome-cta:has-text("Personalise in 60s")').click();
-
     const dialog = page.locator('[role="dialog"][aria-labelledby="onboarding-reveal-title"]');
     await expect(dialog).toBeVisible();
 
@@ -87,8 +85,9 @@ test.describe('Project Tandem v1.10.0 — Calm Home & 60-Second Onboarding E2E S
     await expect(page.locator('.avatar-circle.avatar-secondary')).toHaveText('LI');
     await expect(page.locator('input[aria-label="Monthly savings target"]')).toHaveValue('2500');
 
-    // 7. Reload persists personalised names, avatars, target, and completed flag
+    // 7. Reload persists personalised names, avatars, target, and completed flag, and does NOT auto-open modal
     await page.reload();
+    await expect(dialog).toHaveCount(0);
     await expect(welcomeBanner).toHaveCount(0);
     await expect(page.locator('.sidebar-brand-sub')).toHaveText('Maya Chen & Liam');
     await expect(page.locator('.avatar-circle.avatar-primary')).toHaveText('MC');
@@ -127,7 +126,7 @@ test.describe('Project Tandem v1.10.0 — Calm Home & 60-Second Onboarding E2E S
     expect(bodyText).not.toContain('undefined');
   });
 
-  test('V1100-02: "Skip & explore demo" persists onboardingCompleted across reload, and legacy saved state without flag never shows the banner', async ({
+  test('V1100-02: Auto-opened modal supports Escape-to-banner fallback, "Skip & explore demo" persists onboardingCompleted across reload, and legacy saved state never auto-opens modal or banner', async ({
     page
   }) => {
     const pageErrors = [];
@@ -142,11 +141,28 @@ test.describe('Project Tandem v1.10.0 — Calm Home & 60-Second Onboarding E2E S
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
+    const dialog = page.locator('[role="dialog"][aria-labelledby="onboarding-reveal-title"]');
     const welcomeBanner = page.locator('.onboarding-welcome-banner[aria-label="60-second personal setup"]');
+
+    // 1. Fresh visit auto-opens the modal immediately
+    await expect(dialog).toBeVisible();
+
+    // 2. Pressing Escape closes the modal WITHOUT marking onboardingCompleted: true, revealing the welcome banner
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
     await expect(welcomeBanner).toBeVisible();
 
-    // Click Skip & explore demo
-    await welcomeBanner.locator('button.onboarding-welcome-skip:has-text("Skip & explore demo")').click();
+    const storedAfterEscape = await page.evaluate(() => {
+      const raw = localStorage.getItem('project_tandem_app_v1');
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(storedAfterEscape?.onboardingCompleted).not.toBe(true);
+
+    // 3. Reloading before completing or skipping auto-opens the modal again; click "Skip & explore demo"
+    await page.reload();
+    await expect(dialog).toBeVisible();
+    await dialog.locator('button.onboarding-skip-btn:has-text("Skip & explore demo")').click();
+    await expect(dialog).toHaveCount(0);
     await expect(welcomeBanner).toHaveCount(0);
 
     const storedAfterSkip = await page.evaluate(() => {
@@ -155,8 +171,9 @@ test.describe('Project Tandem v1.10.0 — Calm Home & 60-Second Onboarding E2E S
     });
     expect(storedAfterSkip.onboardingCompleted).toBe(true);
 
-    // Reload -> banner stays dismissed
+    // 4. Reload -> modal does NOT auto-open and banner stays dismissed
     await page.reload();
+    await expect(dialog).toHaveCount(0);
     await expect(welcomeBanner).toHaveCount(0);
 
     // Seed a legacy v2 state missing the onboardingCompleted key -> returning users must NOT see the banner
@@ -218,6 +235,7 @@ test.describe('Project Tandem v1.10.0 — Calm Home & 60-Second Onboarding E2E S
 
     await page.reload();
     await expect(page.locator('.sidebar-brand-sub')).toHaveText('Jordan & Taylor');
+    await expect(dialog).toHaveCount(0);
     await expect(welcomeBanner).toHaveCount(0);
 
     expect(pageErrors).toEqual([]);
@@ -252,6 +270,7 @@ test.describe('Project Tandem v1.10.0 — Calm Home & 60-Second Onboarding E2E S
       await page.goto('/');
       await page.evaluate(() => localStorage.clear());
       await page.reload();
+      await skipOnboardingIfOpen(page);
 
       // Layer 1: Hero Freedom Card + plain-language calm summary
       await expect(page.locator('.calm-layer-hero')).toBeVisible();

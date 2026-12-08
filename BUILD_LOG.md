@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #052] - 2026-12-08 (v1.10.4 Auto-Open 60-Second First-Run Onboarding OTA)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Updated `src/App.tsx` to lazily auto-open `OnboardingRevealModal` on fresh installs (`() => !appState.onboardingCompleted`) while preserving zero interruption for returning users (`migrateAndNormalizeAppState` defaults missing flag to `true`).
+  - Updated `scripts/generate-play-store-assets.js` and synced `package.json`, `src/config/version.ts`, and `twa-manifest.json` (`1.10.4` / `appVersionCode: 9`).
+  - Added shared `e2e/helpers/onboarding.js` (`skipOnboardingIfOpen`, `closeOnboardingIfOpen`), expanded `e2e/v1100-calm-onboarding.spec.js` for auto-open + Escape + Skip + legacy persistence paths, and aligned all 15 E2E specs.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`flash`)**: `APPROVED` — verified clean lazy `useState` init (zero flash), returning-user normalization, and `oxlint` 0 warnings/errors across 94 files.
+  - **Agent 3 (`inherit`)**: `QA APPROVED` — 20 Vitest files / 238 unit tests passed, 68/68 Playwright E2E tests passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/`, updated `docs/FINOPS_LEDGER.md` (93.1% cache hit).
+
 ## [Build Run #051] - 2026-12-08 (v1.10.3 Play Store & PWA Asset Refresh OTA)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `node scripts/generate-play-store-assets.js`, `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
