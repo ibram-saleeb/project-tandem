@@ -2,6 +2,18 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #051] - 2026-12-08 (v1.10.3 Play Store & PWA Asset Refresh OTA)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `node scripts/generate-play-store-assets.js`, `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Updated `scripts/generate-play-store-assets.js` with neutralized 1024×500 Feature Graphic copy, What-If tool-switcher navigation for Property Planner, and a new `screenshot-6-onboarding.png` capture of the 60-Second Onboarding Reveal.
+  - Regenerated all Editorial Warm Paper store & PWA PNG assets (`public/store-assets/*`, `public/screenshots/*`) and extended `V170-02` in `e2e/v170-launch-readiness.spec.js` to validate `screenshot-6-onboarding.png` (`1082×2402`).
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`flash`)**: `APPROVED` — verified all 12 PNG headers, exact dimensions, visual spot-checks, and `oxlint` 0 warnings/errors across 93 files.
+  - **Agent 3 (`flash`)**: `QA APPROVED` — 20 Vitest files / 238 unit tests passed, 68/68 Playwright E2E tests passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/`, updated `docs/FINOPS_LEDGER.md` (92.4% cache hit, increment subagents `~$0.07 USD`).
+
 ## [Build Run #050] - 2026-12-08 (v1.10.3 Privacy Policy Editorial Refresh & TWA Sync OTA)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run finops:report`

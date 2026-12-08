@@ -267,7 +267,7 @@ async function main() {
         <div class="left-col">
           <div class="badge">AU &middot; FY 2026&ndash;27 TAX, SUPER &amp; STAMP DUTY</div>
           <h1>Project Tandem</h1>
-          <p>Shared financial clarity, super optimization, and 8-state property planning for Australian couples.</p>
+          <p>Calm monthly cashflow, 60-second setup, and 8-state property planning for Australian couples.</p>
           <div class="pills">
             <div class="pill">100% Local-First</div>
             <div class="pill">Free Forever</div>
@@ -349,15 +349,28 @@ async function main() {
       type: 'png'
     });
 
-    // Screenshot 5: v1.8.0 8-State Property Purchase & Stamp Duty Planner
-    const plannerCard = appPage.locator('.property-planner-card');
-    await plannerCard.scrollIntoViewIfNeeded();
-    await appPage.evaluate(() => {
-      document.querySelector('.property-planner-card')?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    });
+    // Screenshot 5: 8-State Property Purchase & Stamp Duty Planner (via What-If tool switcher)
+    const propertyTab = appPage.locator(
+      '[role="tablist"][aria-label="What-If scenario tools"] button[role="tab"]:has-text("Property Planner")'
+    );
+    await propertyTab.click();
+    await appPage.locator('.property-planner-card').waitFor({ state: 'visible' });
     await appPage.waitForTimeout(450);
     await appPage.screenshot({
       path: path.join(outDir, 'screenshot-5-property-planner.png'),
+      type: 'png'
+    });
+
+    // Screenshot 6: 60-Second First-Run Onboarding Reveal
+    const monthTab = appPage.locator('.mobile-bottom-nav .mobile-nav-item').nth(0);
+    await monthTab.click({ force: true });
+    await appPage.locator('.onboarding-welcome-cta').click();
+    await appPage.locator('[role="dialog"][aria-labelledby="onboarding-reveal-title"]').waitFor({
+      state: 'visible'
+    });
+    await appPage.waitForTimeout(400);
+    await appPage.screenshot({
+      path: path.join(outDir, 'screenshot-6-onboarding.png'),
       type: 'png'
     });
 
@@ -367,11 +380,12 @@ async function main() {
     console.log(' - public/store-assets/app-icon-512x512.png (512x512 App Icon)');
     console.log(' - public/icons/icon-512x512.png & icon-192x192.png');
     console.log(' - public/store-assets/feature-graphic-1024x500.png (1024x500 Banner / OG Image)');
-    console.log(' - public/store-assets/screenshot-1-overview.png (1082x2402 Mobile Overview)');
+    console.log(' - public/store-assets/screenshot-1-overview.png (1082x2402 Mobile Calm Home)');
     console.log(' - public/store-assets/screenshot-2-income.png (1082x2402 Mobile Income)');
     console.log(' - public/store-assets/screenshot-3-expenses.png (1082x2402 Mobile Spending)');
     console.log(' - public/store-assets/screenshot-4-scenario.png (1082x2402 Mobile What-if)');
     console.log(' - public/store-assets/screenshot-5-property-planner.png (1082x2402 Property Planner)');
+    console.log(' - public/store-assets/screenshot-6-onboarding.png (1082x2402 60-Second Onboarding)');
   } finally {
     await browser?.close();
     await server?.close();
