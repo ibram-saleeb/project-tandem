@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useRef } from 'react';
 import { annualiseAmount, calculateHousehold } from './domain/calculator.ts';
+import { resolveFeatureFlags, setStoredFeatureFlag } from './config/featureFlags.ts';
 import { resolveActiveScenario, type ScenarioSnapshotInput } from './domain/scenarios.ts';
 import type { ActiveTab, ClosedMonthRecord, ContextualInsight, Partner } from './domain/types.ts';
 import { useHouseholdStore } from './state/useHouseholdStore.ts';
@@ -30,8 +31,14 @@ export default function App() {
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(
     () => !appState.onboardingCompleted
   );
+  const [labsAiEnabled, setLabsAiEnabled] = useState<boolean>(() => resolveFeatureFlags().labsAi);
   const [celebrationToast, setCelebrationToast] = useState<CelebrationToastData | null>(null);
   const toastCounterRef = useRef(0);
+
+  const handleToggleLabsAi = useCallback((nextEnabled: boolean) => {
+    const updated = setStoredFeatureFlag('labsAi', nextEnabled);
+    setLabsAiEnabled(updated.labsAi);
+  }, []);
 
   const showCelebration = useCallback((title: string, detail?: string) => {
     toastCounterRef.current += 1;
@@ -237,6 +244,7 @@ export default function App() {
             expenses={appState.expenses}
             onUpdateExpenses={actions.updateExpenses}
             partners={appState.partners}
+            labsAiEnabled={labsAiEnabled}
           />
         )}
 
@@ -271,6 +279,7 @@ export default function App() {
             baselineExpenses={appState.expenses}
             activeToolTab={scenarioToolTab}
             onToolTabChange={setScenarioToolTab}
+            labsAiEnabled={labsAiEnabled}
           />
         )}
       </main>
@@ -315,6 +324,8 @@ export default function App() {
           setIsAboutModalOpen(false);
           setIsFeedbackModalOpen(true);
         }}
+        labsAiEnabled={labsAiEnabled}
+        onToggleLabsAi={handleToggleLabsAi}
       />
     </div>
   );

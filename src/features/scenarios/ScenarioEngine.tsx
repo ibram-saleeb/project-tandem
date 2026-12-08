@@ -18,6 +18,7 @@ import {
   PropertyPlanner,
   type ApplyPropertyPlanPayload
 } from './PropertyPlanner.tsx';
+import { NlScenarioBar } from './NlScenarioBar.tsx';
 
 export interface ScenarioEngineData {
   baseline: HouseholdSnapshot;
@@ -41,6 +42,7 @@ export interface ScenarioEngineProps {
   baselineExpenses: Expense[];
   activeToolTab?: ScenarioToolTab;
   onToolTabChange?: (tool: ScenarioToolTab) => void;
+  labsAiEnabled?: boolean;
 }
 
 export function ScenarioEngine({
@@ -54,7 +56,8 @@ export function ScenarioEngine({
   partners,
   baselineExpenses,
   activeToolTab,
-  onToolTabChange
+  onToolTabChange,
+  labsAiEnabled = false
 }: ScenarioEngineProps) {
   const [internalTool, setInternalTool] = useState<ScenarioToolTab>('life');
   const activeTool = activeToolTab ?? internalTool;
@@ -388,6 +391,15 @@ export function ScenarioEngine({
           Mortgage +$4,200
         </button>
       </div>
+
+      {labsAiEnabled && (
+        <NlScenarioBar
+          partners={partners}
+          baselineExpenses={baselineExpenses}
+          savingsTargetMonthly={savingsTarget}
+          onApplyScenario={(name, snapshot) => onAddScenario(name, snapshot)}
+        />
+      )}
 
       {/* Main What-If Leftover Display */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.5rem' }}>
