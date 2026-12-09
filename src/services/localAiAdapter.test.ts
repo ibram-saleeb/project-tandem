@@ -37,6 +37,22 @@ describe('localAiAdapter', () => {
       expect(await detectOnDeviceAiAvailability(makeScope('no'))).toBe('unavailable');
     });
 
+    it('passes expectedInputs and expectedOutputs English IO specs to LanguageModel.availability()', async () => {
+      const availabilitySpy = vi.fn().mockResolvedValue('available');
+      const scope = {
+        LanguageModel: {
+          availability: availabilitySpy,
+          create: vi.fn()
+        }
+      };
+
+      expect(await detectOnDeviceAiAvailability(scope)).toBe('available');
+      expect(availabilitySpy).toHaveBeenCalledWith({
+        expectedInputs: [{ type: 'text', languages: ['en'] }],
+        expectedOutputs: [{ type: 'text', languages: ['en'] }]
+      });
+    });
+
     it('detects legacy ai.languageModel.capabilities() states', async () => {
       const makeLegacyScope = (available: string) => ({
         ai: {
@@ -139,9 +155,10 @@ describe('localAiAdapter', () => {
         destroy: destroySpy
       });
 
+      const availabilitySpy = vi.fn().mockResolvedValue('available');
       const scope = {
         LanguageModel: {
-          availability: vi.fn().mockResolvedValue('available'),
+          availability: availabilitySpy,
           create: createSpy
         }
       };
@@ -152,7 +169,19 @@ describe('localAiAdapter', () => {
         { scope }
       );
 
+      expect(availabilitySpy).toHaveBeenCalledWith({
+        expectedInputs: [{ type: 'text', languages: ['en'] }],
+        expectedOutputs: [{ type: 'text', languages: ['en'] }]
+      });
       expect(createSpy).toHaveBeenCalledTimes(1);
+      expect(createSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          expectedInputs: [{ type: 'text', languages: ['en'] }],
+          expectedOutputs: [{ type: 'text', languages: ['en'] }],
+          temperature: 0,
+          topK: 1
+        })
+      );
       expect(promptSpy).toHaveBeenCalledTimes(1);
       expect(destroySpy).toHaveBeenCalledTimes(1);
       expect(result.ok).toBe(true);

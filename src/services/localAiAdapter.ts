@@ -18,16 +18,34 @@ interface ChromeLanguageModelSession {
   destroy?: () => void | Promise<void>;
 }
 
+interface ChromeLanguageModelIoSpec {
+  type: 'text';
+  languages: string[];
+}
+
 interface ChromeLanguageModelApi {
-  availability?: () => Promise<string>;
+  availability?: (options?: {
+    expectedInputs?: ChromeLanguageModelIoSpec[];
+    expectedOutputs?: ChromeLanguageModelIoSpec[];
+  }) => Promise<string>;
   capabilities?: () => Promise<{ available?: string }>;
   create: (options?: {
     systemPrompt?: string;
     initialPrompts?: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
+    expectedInputs?: ChromeLanguageModelIoSpec[];
+    expectedOutputs?: ChromeLanguageModelIoSpec[];
     temperature?: number;
     topK?: number;
   }) => Promise<ChromeLanguageModelSession>;
 }
+
+const ENGLISH_IO_OPTIONS: {
+  expectedInputs: ChromeLanguageModelIoSpec[];
+  expectedOutputs: ChromeLanguageModelIoSpec[];
+} = {
+  expectedInputs: [{ type: 'text', languages: ['en'] }],
+  expectedOutputs: [{ type: 'text', languages: ['en'] }]
+};
 
 interface GlobalWithLocalAi {
   LanguageModel?: ChromeLanguageModelApi;
@@ -71,7 +89,7 @@ export async function detectOnDeviceAiAvailability(
 
   try {
     if (typeof api.availability === 'function') {
-      const status = String(await api.availability()).toLowerCase();
+      const status = String(await api.availability(ENGLISH_IO_OPTIONS)).toLowerCase();
       if (status === 'available' || status === 'readily') return 'available';
       if (status === 'downloadable' || status === 'downloading' || status === 'after-download') {
         return 'downloadable';
@@ -180,6 +198,7 @@ export async function translateScenarioWithLocalAi(
   try {
     session = await api.create({
       systemPrompt: SCENARIO_SYSTEM_PROMPT,
+      ...ENGLISH_IO_OPTIONS,
       temperature: 0,
       topK: 1
     });

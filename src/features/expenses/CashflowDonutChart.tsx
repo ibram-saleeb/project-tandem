@@ -86,7 +86,7 @@ export function CashflowDonutChart({
     }))
     .filter((item) => item.value > 0);
 
-  const totalMonthlySpend = data.reduce((sum, item) => sum + item.value, 0);
+  const totalMonthlySpend = Object.values(categoryTotals).reduce((sum, val) => sum + val, 0);
   const activeItem =
     activeCategory !== 'all'
       ? data.find((d) => d.name.toLowerCase() === activeCategory.toLowerCase()) || null
