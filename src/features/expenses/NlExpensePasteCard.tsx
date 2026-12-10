@@ -1,9 +1,14 @@
-import { useState, type FormEvent } from 'react';
-import { Sparkles, Check, X, AlertCircle, Trash2 } from 'lucide-react';
+import { useState, useMemo, useRef, useEffect, type FormEvent } from 'react';
+import { Sparkles, Check, X, AlertCircle, Trash2, Mic, MicOff } from 'lucide-react';
 import { annualiseAmount, deannualiseToMonthly } from '../../domain/calculator.ts';
 import { EXPENSE_CATEGORIES } from '../../domain/categories.ts';
 import { translateExpensePasteLocal } from '../../services/localAiAdapter.ts';
 import { formatMoney } from '../../utils/formatters.ts';
+import {
+  isVoiceInputSupported,
+  startVoiceDictation,
+  type VoiceDictationSession
+} from '../../utils/voiceInput.ts';
 import type { Expense, ExpenseCategory, Frequency, Partner } from '../../domain/types.ts';
 
 export interface NlExpensePasteCardProps {
@@ -20,6 +25,22 @@ export function NlExpensePasteCard({ partners, onAddExpenses }: NlExpensePasteCa
   const [warnings, setWarnings] = useState<string[]>([]);
   const [unmatchedLines, setUnmatchedLines] = useState<string[]>([]);
   const [hasParsed, setHasParsed] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const voiceSessionRef = useRef<VoiceDictationSession | null>(null);
+  const pasteTextRef = useRef(pasteText);
+  const voiceSupported = useMemo(() => isVoiceInputSupported(), []);
+
+  useEffect(() => {
+    pasteTextRef.current = pasteText;
+  }, [pasteText]);
+
+  useEffect(() => {
+    return () => {
+      voiceSessionRef.current?.abort();
+      voiceSessionRef.current = null;
+    };
+  }, []);
 
   const runParse = (raw: string) => {
     const trimmed = raw.trim();
@@ -64,6 +85,10 @@ export function NlExpensePasteCard({ partners, onAddExpenses }: NlExpensePasteCa
 
   const handleConfirmAdd = () => {
     if (draftExpenses.length === 0) return;
+    voiceSessionRef.current?.abort();
+    voiceSessionRef.current = null;
+    setIsListening(false);
+    setVoiceError(null);
     const stamped = draftExpenses.map((exp, idx) => ({
       ...exp,
       id: `exp_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`
@@ -77,7 +102,43 @@ export function NlExpensePasteCard({ partners, onAddExpenses }: NlExpensePasteCa
     setIsOpen(false);
   };
 
+  const handleToggleVoice = () => {
+    if (isListening) {
+      voiceSessionRef.current?.stop();
+      voiceSessionRef.current = null;
+      setIsListening(false);
+      return;
+    }
+
+    setVoiceError(null);
+    const session = startVoiceDictation({
+      lang: 'en-AU',
+      onResult: (transcript) => {
+        const current = pasteTextRef.current.trim();
+        const nextText = current ? `${current}\n${transcript}` : transcript;
+        setPasteText(nextText);
+        runParse(nextText);
+      },
+      onError: (message) => {
+        setVoiceError(message);
+      },
+      onEnd: () => {
+        voiceSessionRef.current = null;
+        setIsListening(false);
+      }
+    });
+
+    if (session) {
+      voiceSessionRef.current = session;
+      setIsListening(true);
+    }
+  };
+
   const handleClose = () => {
+    voiceSessionRef.current?.abort();
+    voiceSessionRef.current = null;
+    setIsListening(false);
+    setVoiceError(null);
     setIsOpen(false);
     setPasteText('');
     setDraftExpenses([]);
@@ -152,8 +213,29 @@ export function NlExpensePasteCard({ partners, onAddExpenses }: NlExpensePasteCa
           >
             Try example
           </button>
+          {voiceSupported && (
+            <button
+              type="button"
+              className={`nl-mic-btn ${isListening ? 'listening' : ''}`}
+              aria-label={isListening ? 'Stop voice input' : 'Speak expenses'}
+              aria-pressed={isListening}
+              onClick={handleToggleVoice}
+            >
+              {isListening ? (
+                <MicOff size={15} aria-hidden="true" />
+              ) : (
+                <Mic size={15} aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
       </form>
+
+      {voiceError && (
+        <p className="nl-voice-error" role="status">
+          {voiceError}
+        </p>
+      )}
 
       {hasParsed && draftExpenses.length > 0 && (
         <div className="nl-paste-preview" role="region" aria-label="Parsed expenses preview">

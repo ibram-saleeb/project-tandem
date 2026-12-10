@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculateHousehold } from './calculator.ts';
+import { calculateMortgageRateStress } from './mortgage.ts';
+import { calculatePropertyPurchasePlan } from './propertyPlanner.ts';
 import { addScenarioToState } from './scenarios.ts';
 import {
   inferExpenseCategory,
@@ -442,6 +444,235 @@ describe('nlScenarioParser', () => {
         calc.deltas!.combinedUsableMonthly - calc.deltas!.totalExpensesMonthly,
         2
       );
+    });
+
+    it('parses mortgage rate hike with explicit balance ("Interest rates jump 1.5% on our $750k mortgage")', () => {
+      const ctx = buildBaseContext();
+      const parsed = parseScenarioPrompt('Interest rates jump 1.5% on our $750k mortgage', ctx);
+
+      const expectedStress = calculateMortgageRateStress({
+        loanBalance: 750_000,
+        currentRatePercent: 6.25,
+        rateHikePercent: 1.5,
+        remainingYears: 25
+      });
+      const expectedShock = Math.round(expectedStress.monthlyIncrease);
+
+      expect(parsed.ok).toBe(true);
+      expect(parsed.expenseAdjustments).toHaveLength(1);
+      expect(parsed.expenseAdjustments[0]).toMatchObject({
+        label: 'Mortgage Rate Hike (+1.50%)',
+        amount: expectedShock,
+        frequency: 'monthly',
+        category: 'Housing',
+        assignedTo: 'shared',
+        mode: 'add'
+      });
+      expect(
+        parsed.warnings.some((w) => w.includes('+1.50%') && w.includes('$750,000'))
+      ).toBe(true);
+      expect(parsed.snapshot).not.toBeNull();
+    });
+
+    it('defaults mortgage rate hike balance to $650k with warning ("mortgage rate hike of 2%")', () => {
+      const ctx = buildBaseContext();
+      const parsed = parseScenarioPrompt('mortgage rate hike of 2%', ctx);
+
+      const expectedStress = calculateMortgageRateStress({
+        loanBalance: 650_000,
+        currentRatePercent: 6.25,
+        rateHikePercent: 2,
+        remainingYears: 25
+      });
+      const expectedShock = Math.round(expectedStress.monthlyIncrease);
+
+      expect(parsed.ok).toBe(true);
+      expect(parsed.expenseAdjustments).toHaveLength(1);
+      expect(parsed.expenseAdjustments[0]).toMatchObject({
+        label: 'Mortgage Rate Hike (+2.00%)',
+        amount: expectedShock,
+        frequency: 'monthly',
+        category: 'Housing',
+        mode: 'add'
+      });
+      expect(
+        parsed.warnings.some((w) => w.includes('Assumed $650,000 mortgage balance') && w.includes('+2.00%'))
+      ).toBe(true);
+    });
+
+    it('rejects mortgage rate cuts, negative rate hikes, and excessive (>10%) rate hikes without falling through', () => {
+      const ctx = buildBaseContext();
+      const invalidRatePrompts = [
+        'Interest rates drop 1.5%',
+        'Interest rates jump -1.5%',
+        'mortgage rate hike of 12%',
+        'Interest rates drop 1.5% on our $750k mortgage',
+        'Interest rates jump -1.5% on our $750k mortgage',
+        'mortgage rate hike of 12% on our $750k mortgage'
+      ];
+
+      for (const prompt of invalidRatePrompts) {
+        const res = parseScenarioPrompt(prompt, ctx);
+        expect(res.ok).toBe(false);
+        expect(res.incomePatches).toHaveLength(0);
+        expect(res.expenseAdjustments).toHaveLength(0);
+        expect(res.snapshot).toBeNull();
+      }
+    });
+
+    it('parses NSW owner-occupier property purchase with explicit deposit ("Buy a $950k house in NSW with 15% deposit")', () => {
+      const ctx = buildBaseContext();
+      const parsed = parseScenarioPrompt('Buy a $950k house in NSW with 15% deposit', ctx);
+
+      const expectedPlan = calculatePropertyPurchasePlan({
+        state: 'NSW',
+        buyerType: 'owner_occupier',
+        propertyType: 'established',
+        propertyPrice: 950_000,
+        depositPercent: 15,
+        cashSaved: 0,
+        interestRatePercent: 6.25,
+        loanTermYears: 30,
+        upfrontPurchaseCosts: 4000,
+        useFirstHomeGuarantee: false,
+        baselineNetCashflowMonthly: 0,
+        savingsTargetMonthly: ctx.savingsTargetMonthly,
+        baselineExpenses: ctx.expenses
+      });
+
+      expect(parsed.ok).toBe(true);
+      expect(parsed.expenseAdjustments).toHaveLength(1);
+      expect(parsed.expenseAdjustments[0]).toMatchObject({
+        label: 'Property Mortgage (NSW $950k)',
+        amount: Math.round(expectedPlan.monthlyRepayment),
+        frequency: 'monthly',
+        category: 'Housing',
+        assignedTo: 'shared',
+        mode: 'replace'
+      });
+      expect(parsed.warnings.some((w) => w.includes('Estimated NSW stamp duty'))).toBe(true);
+      expect(parsed.snapshot).not.toBeNull();
+    });
+
+    it('parses first home buyer purchase in QLD ("First home $750k in QLD")', () => {
+      const ctx = buildBaseContext();
+      const parsed = parseScenarioPrompt('First home $750k in QLD', ctx);
+
+      const expectedPlan = calculatePropertyPurchasePlan({
+        state: 'QLD',
+        buyerType: 'first_home',
+        propertyType: 'established',
+        propertyPrice: 750_000,
+        depositPercent: 20,
+        cashSaved: 0,
+        interestRatePercent: 6.25,
+        loanTermYears: 30,
+        upfrontPurchaseCosts: 4000,
+        useFirstHomeGuarantee: false,
+        baselineNetCashflowMonthly: 0,
+        savingsTargetMonthly: ctx.savingsTargetMonthly,
+        baselineExpenses: ctx.expenses
+      });
+
+      expect(parsed.ok).toBe(true);
+      expect(parsed.expenseAdjustments).toHaveLength(1);
+      expect(parsed.expenseAdjustments[0]).toMatchObject({
+        label: 'Property Mortgage (QLD $750k)',
+        amount: Math.round(expectedPlan.monthlyRepayment),
+        frequency: 'monthly',
+        category: 'Housing',
+        mode: 'replace'
+      });
+      expect(parsed.warnings.some((w) => w.includes('Estimated QLD stamp duty'))).toBe(true);
+      expect(parsed.warnings.some((w) => w.includes('Assumed 20% deposit'))).toBe(true);
+    });
+
+    it('parses compact $1.1m investment property in VIC with mode:add ("Buy $1.1m investment property in VIC")', () => {
+      const ctx = buildBaseContext();
+      const parsed = parseScenarioPrompt('Buy $1.1m investment property in VIC', ctx);
+
+      const expectedPlan = calculatePropertyPurchasePlan({
+        state: 'VIC',
+        buyerType: 'investor',
+        propertyType: 'established',
+        propertyPrice: 1_100_000,
+        depositPercent: 20,
+        cashSaved: 0,
+        interestRatePercent: 6.25,
+        loanTermYears: 30,
+        upfrontPurchaseCosts: 4000,
+        useFirstHomeGuarantee: false,
+        baselineNetCashflowMonthly: 0,
+        savingsTargetMonthly: ctx.savingsTargetMonthly,
+        baselineExpenses: ctx.expenses
+      });
+
+      expect(parsed.ok).toBe(true);
+      expect(parsed.expenseAdjustments).toHaveLength(1);
+      expect(parsed.expenseAdjustments[0]).toMatchObject({
+        label: 'Investment Mortgage (VIC $1.10m)',
+        amount: Math.round(expectedPlan.monthlyRepayment),
+        frequency: 'monthly',
+        category: 'Housing',
+        mode: 'add'
+      });
+      expect(parsed.warnings.some((w) => w.includes('Estimated VIC stamp duty'))).toBe(true);
+      // mode: 'add' appends a new housing expense without overwriting baseline rent
+      expect(parsed.snapshot?.expensesOverride?.length).toBe(ctx.expenses.length + 1);
+    });
+
+    it('rejects negative property prices and ignores negative deposit percentages', () => {
+      const ctx = buildBaseContext();
+
+      const negPrice = parseScenarioPrompt('Buy a -$950k house in NSW', ctx);
+      expect(negPrice.ok).toBe(false);
+      expect(negPrice.expenseAdjustments).toHaveLength(0);
+      expect(negPrice.snapshot).toBeNull();
+
+      // Negative deposit (-15%) is rejected by the deposit regex and falls back to 20% default
+      const negDeposit = parseScenarioPrompt('Buy a $950k house in NSW with -15% deposit', ctx);
+      const defaultDeposit = parseScenarioPrompt('Buy a $950k house in NSW with 20% deposit', ctx);
+      expect(negDeposit.ok).toBe(true);
+      expect(negDeposit.expenseAdjustments[0]?.amount).toBe(
+        defaultDeposit.expenseAdjustments[0]?.amount
+      );
+      expect(negDeposit.warnings.some((w) => w.includes('Assumed 20% deposit'))).toBe(true);
+    });
+
+    it('integrates AU property purchase and mortgage rate hike end-to-end with addScenarioToState and calculateHousehold', () => {
+      const ctx = buildBaseContext();
+
+      // 1. NSW Property purchase (mode: replace -> replaces baseline Housing expense)
+      const propParsed = parseScenarioPrompt('Buy a $950k house in NSW with 15% deposit', ctx);
+      expect(propParsed.ok).toBe(true);
+      const propState = addScenarioToState(
+        DEFAULT_APP_STATE,
+        propParsed.scenarioName,
+        propParsed.snapshot
+      );
+      const propCalc = calculateHousehold(propState);
+      expect(propCalc.scenario).not.toBeNull();
+      expect(propCalc.deltas).not.toBeNull();
+      expect(Number.isFinite(propCalc.scenario!.netCashflowMonthly)).toBe(true);
+      expect(Number.isFinite(propCalc.deltas!.totalExpensesMonthly)).toBe(true);
+      expect(propCalc.deltas!.combinedUsableMonthly).toBeCloseTo(0, 2);
+      expect(propCalc.deltas!.netCashflowMonthly).toBeCloseTo(
+        -propCalc.deltas!.totalExpensesMonthly,
+        2
+      );
+
+      // 2. Mortgage rate hike (mode: add -> increases monthly expenses by exact shock)
+      const hikeParsed = parseScenarioPrompt('Interest rates jump 1.5% on our $750k mortgage', ctx);
+      expect(hikeParsed.ok).toBe(true);
+      const hikeState = addScenarioToState(
+        DEFAULT_APP_STATE,
+        hikeParsed.scenarioName,
+        hikeParsed.snapshot
+      );
+      const hikeCalc = calculateHousehold(hikeState);
+      const expectedShock = hikeParsed.expenseAdjustments[0]!.amount;
+      expect(hikeCalc.deltas!.totalExpensesMonthly).toBeCloseTo(expectedShock, 2);
+      expect(hikeCalc.deltas!.netCashflowMonthly).toBeCloseTo(-expectedShock, 2);
     });
   });
 

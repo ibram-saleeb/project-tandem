@@ -1,10 +1,14 @@
 import { annualiseAmount } from './calculator.ts';
+import { calculateMortgageRateStress } from './mortgage.ts';
+import { calculatePropertyPurchasePlan } from './propertyPlanner.ts';
 import type {
   AssignedTo,
+  AustralianState,
   Expense,
   ExpenseCategory,
   Frequency,
   Partner,
+  PropertyBuyerType,
   ScenarioConfigInput,
   ScenarioIncomeOverrides
 } from './types.ts';
@@ -647,7 +651,7 @@ function parseIncomeClause(
   // Guard: ignore clauses that are clearly about expenses (e.g. "$140/day childcare for 3 days")
   const hasDollarAmount = /\$\s*\d|\b\d+(?:\.\d+)?\s*k\b/i.test(clause);
   const looksLikeExpense =
-    /\b(?:childcare|daycare|rent|mortgage|groceries|rego|insurance|utilities|bills|gym|loan|internet|petrol|fuel|dining|school)\b/i.test(
+    /\b(?:childcare|daycare|rent|mortgage|groceries|rego|insurance|utilities|bills|gym|loan|internet|petrol|fuel|dining|school|interest\s+rates?)\b/i.test(
       lower
     );
   const looksLikeSavings = /\b(?:savings?\s+(?:target|goal)|save\s+\$?\d)\b/i.test(lower);
@@ -1096,6 +1100,168 @@ function buildSnapshotFromPatches(
   };
 }
 
+function parseCompactAudAmount(clause: string): number | null {
+  const mMatch = /(?<![a-zA-Z0-9.,$-])(?:\$\s*)?(\d{1,3}(?:\.\d{1,2})?)\s*[mM](?![a-zA-Z])/.exec(
+    clause
+  );
+  if (mMatch) {
+    const val = Number(mMatch[1]) * 1_000_000;
+    if (Number.isFinite(val) && val > 0) return clampAmount(val);
+  }
+  const kMatch = /(?<![a-zA-Z0-9.,$-])(?:\$\s*)?(\d{1,4}(?:\.\d{1,2})?)\s*[kK](?![a-zA-Z])/.exec(
+    clause
+  );
+  if (kMatch) {
+    const val = Number(kMatch[1]) * 1000;
+    if (Number.isFinite(val) && val > 0) return clampAmount(val);
+  }
+  const fullMatch = /(?<![-\d.,$])\$\s*(\d{1,3}(?:,\d{3})+|\d{5,8})(?:\.\d{1,2})?/.exec(clause);
+  if (fullMatch) {
+    const val = Number(fullMatch[1].replace(/,/g, ''));
+    if (Number.isFinite(val) && val > 0) return clampAmount(val);
+  }
+  return null;
+}
+
+function isMortgageRateClause(clause: string): boolean {
+  return /\b(?:interest\s+rates?|mortgage\s+rates?|home\s+loan\s+rates?|rate\s+hike|rates?\s+(?:rise|jump|go\s+up|increase|hike))\b/i.test(
+    clause
+  );
+}
+
+function parseMortgageRateHikeClause(
+  clause: string,
+  warnings: string[]
+): NlParsedExpenseItem | null {
+  if (!isMortgageRateClause(clause)) return null;
+  const lower = clause.toLowerCase();
+
+  // Guard: do not misparse rate cuts/drops as rate hikes
+  if (
+    /\b(?:drop|drops|dropped|fall|falls|fell|cut|cuts|decrease|decreases|decreased|lower|go\s+down|goes\s+down|reduce|reduces|reduced)\b/i.test(
+      lower
+    )
+  ) {
+    return null;
+  }
+
+  const pctMatch = /(?<![-\d.])(?:\+\s*)?(\d{1,2}(?:\.\d{1,2})?)\s*%/.exec(clause);
+  if (!pctMatch) return null;
+
+  const hikePercent = Number(pctMatch[1]);
+  if (!Number.isFinite(hikePercent) || hikePercent <= 0 || hikePercent > 10) return null;
+
+  const explicitBalance = parseCompactAudAmount(clause);
+  const loanBalance = explicitBalance && explicitBalance >= 10_000 ? explicitBalance : 650_000;
+
+  const stress = calculateMortgageRateStress({
+    loanBalance,
+    currentRatePercent: 6.25,
+    rateHikePercent: hikePercent,
+    remainingYears: 25
+  });
+  const monthlyShock = Math.round(stress.monthlyIncrease);
+  if (monthlyShock <= 0) return null;
+
+  if (!explicitBalance || explicitBalance < 10_000) {
+    warnings.push(
+      `Assumed $650,000 mortgage balance at 6.25% (25 yrs) for +${hikePercent.toFixed(2)}% rate hike.`
+    );
+  } else {
+    warnings.push(
+      `Calculated +${hikePercent.toFixed(2)}% rate hike on ${formatAudCompact(loanBalance)} loan (6.25% base, 25 yrs).`
+    );
+  }
+
+  return {
+    label: `Mortgage Rate Hike (+${hikePercent.toFixed(2)}%)`,
+    amount: monthlyShock,
+    frequency: 'monthly',
+    category: 'Housing',
+    assignedTo: 'shared',
+    mode: 'add',
+    sourceText: clause
+  };
+}
+
+const AU_STATE_PATTERN = /\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b/i;
+
+function parsePropertyPurchaseClause(
+  clause: string,
+  context: NlScenarioParseContext,
+  warnings: string[]
+): NlParsedExpenseItem | null {
+  const lower = clause.toLowerCase();
+  const mentionsProperty =
+    /\b(?:buy(?:ing)?|purchase|purchasing|first\s+home|investment\s+property)\b/i.test(lower) &&
+    /\b(?:house|home|property|apartment|unit|townhouse|place|flat)\b/i.test(lower);
+  if (!mentionsProperty) return null;
+
+  const propertyPrice = parseCompactAudAmount(clause);
+  if (!propertyPrice || propertyPrice < 100_000) return null;
+
+  const stateMatch = AU_STATE_PATTERN.exec(clause);
+  const state = (stateMatch ? stateMatch[1].toUpperCase() : 'NSW') as AustralianState;
+
+  const depMatch = /(?<![-\d.])(\d{1,2})\s*%\s*(?:deposit|dep|down)\b/i.exec(clause);
+  const depositPercent = depMatch ? Math.min(80, Math.max(5, Number(depMatch[1]))) : 20;
+
+  let buyerType: PropertyBuyerType = 'owner_occupier';
+  if (/\b(?:first\s+home|fhb)\b/i.test(lower)) {
+    buyerType = 'first_home';
+  } else if (/\b(?:investment|investor)\b/i.test(lower)) {
+    buyerType = 'investor';
+  }
+
+  const plan = calculatePropertyPurchasePlan({
+    state,
+    buyerType,
+    propertyType: 'established',
+    propertyPrice,
+    depositPercent,
+    cashSaved: 0,
+    interestRatePercent: 6.25,
+    loanTermYears: 30,
+    upfrontPurchaseCosts: 4000,
+    useFirstHomeGuarantee: buyerType === 'first_home' && depositPercent < 20,
+    baselineNetCashflowMonthly: 0,
+    savingsTargetMonthly: context.savingsTargetMonthly,
+    baselineExpenses: context.expenses
+  });
+
+  const monthlyRepayment = Math.round(plan.monthlyRepayment);
+  if (monthlyRepayment <= 0) return null;
+
+  if (!stateMatch) {
+    warnings.push(`Assumed NSW stamp duty rules for ${formatAudCompact(propertyPrice)} property.`);
+  }
+  if (!depMatch) {
+    warnings.push('Assumed 20% deposit at 6.25% P&I over 30 years.');
+  }
+
+  const priceLabel =
+    propertyPrice >= 1_000_000
+      ? `$${(propertyPrice / 1_000_000).toFixed(2).replace(/\.00$/, '')}m`
+      : `$${Math.round(propertyPrice / 1000)}k`;
+
+  warnings.push(
+    `Estimated ${state} stamp duty: ${formatAudCompact(plan.stampDuty.dutyPayable)} · Total upfront cash needed: ${formatAudCompact(plan.totalUpfrontCashNeeded)} (6.25%, 30 yrs).`
+  );
+
+  return {
+    label:
+      buyerType === 'investor'
+        ? `Investment Mortgage (${state} ${priceLabel})`
+        : `Property Mortgage (${state} ${priceLabel})`,
+    amount: monthlyRepayment,
+    frequency: 'monthly',
+    category: 'Housing',
+    assignedTo: 'shared',
+    mode: buyerType === 'investor' ? 'add' : 'replace',
+    sourceText: clause
+  };
+}
+
 /**
  * Deterministic local-first Natural-Language-to-JSON translator for "What-If" scenarios.
  * Never performs advisory reasoning; produces a validated ScenarioConfigInput consumed by
@@ -1145,6 +1311,22 @@ export function parseScenarioPrompt(
     const savingsVal = parseSavingsTargetClause(clause);
     if (savingsVal !== null) {
       savingsTargetMonthly = savingsVal;
+      continue;
+    }
+
+    if (isMortgageRateClause(clause)) {
+      const rateHikeMatch = parseMortgageRateHikeClause(clause, warnings);
+      if (rateHikeMatch) {
+        expenseAdjustments.push(rateHikeMatch);
+      } else {
+        unmatchedSegments.push(clause);
+      }
+      continue;
+    }
+
+    const propertyMatch = parsePropertyPurchaseClause(clause, safeContext, warnings);
+    if (propertyMatch) {
+      expenseAdjustments.push(propertyMatch);
       continue;
     }
 

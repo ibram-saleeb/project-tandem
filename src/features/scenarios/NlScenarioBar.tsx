@@ -1,9 +1,14 @@
 import { useState, useMemo, useRef, useEffect, type FormEvent } from 'react';
-import { Sparkles, Check, X, AlertCircle } from 'lucide-react';
+import { Sparkles, Check, X, AlertCircle, Mic, MicOff } from 'lucide-react';
 import { calculateHousehold } from '../../domain/calculator.ts';
 import { addScenarioToState } from '../../domain/scenarios.ts';
 import { translateScenarioWithLocalAi } from '../../services/localAiAdapter.ts';
 import { formatMoney } from '../../utils/formatters.ts';
+import {
+  isVoiceInputSupported,
+  startVoiceDictation,
+  type VoiceDictationSession
+} from '../../utils/voiceInput.ts';
 import type { NlScenarioParseResult } from '../../domain/nlParserTypes.ts';
 import type { ScenarioSnapshotInput } from '../../domain/scenarios.ts';
 import type { Expense, Partner } from '../../domain/types.ts';
@@ -25,24 +30,29 @@ export function NlScenarioBar({
   const [isParsing, setIsParsing] = useState(false);
   const [preview, setPreview] = useState<NlScenarioParseResult | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
   const parseRequestIdRef = useRef(0);
+  const voiceSessionRef = useRef<VoiceDictationSession | null>(null);
+  const voiceSupported = useMemo(() => isVoiceInputSupported(), []);
 
   useEffect(() => {
     return () => {
       parseRequestIdRef.current += 1;
+      voiceSessionRef.current?.abort();
+      voiceSessionRef.current = null;
     };
   }, []);
 
   const p1Name = partners?.[0]?.name || 'Alex';
-  const p2Name = partners?.[1]?.name || 'Sam';
 
   const examplePrompts = useMemo(
     () => [
       `What if ${p1Name} drops to 3 days a week and childcare costs $140/day for 3 days?`,
-      `${p2Name} takes unpaid parental leave and rent goes up $80/wk`,
-      `${p1Name} gets a $15k raise and we save $3,000/mo`
+      'Interest rates jump 1.5% on our $750k mortgage',
+      'Buy a $950k house in NSW with 15% deposit'
     ],
-    [p1Name, p2Name]
+    [p1Name]
   );
 
   // Compute exact deterministic ATO delta for the previewed snapshot (zero AI math)
@@ -104,6 +114,10 @@ export function NlScenarioBar({
   const handleApply = () => {
     if (!preview?.ok || !preview.snapshot) return;
     parseRequestIdRef.current += 1;
+    voiceSessionRef.current?.abort();
+    voiceSessionRef.current = null;
+    setIsListening(false);
+    setVoiceError(null);
     onApplyScenario(preview.scenarioName, preview.snapshot);
     setIsParsing(false);
     setPromptText('');
@@ -111,8 +125,42 @@ export function NlScenarioBar({
     setHasSubmitted(false);
   };
 
+  const handleToggleVoice = () => {
+    if (isListening) {
+      voiceSessionRef.current?.stop();
+      voiceSessionRef.current = null;
+      setIsListening(false);
+      return;
+    }
+
+    setVoiceError(null);
+    const session = startVoiceDictation({
+      lang: 'en-AU',
+      onResult: (transcript) => {
+        setPromptText(transcript);
+        void runParse(transcript);
+      },
+      onError: (message) => {
+        setVoiceError(message);
+      },
+      onEnd: () => {
+        voiceSessionRef.current = null;
+        setIsListening(false);
+      }
+    });
+
+    if (session) {
+      voiceSessionRef.current = session;
+      setIsListening(true);
+    }
+  };
+
   const handleClear = () => {
     parseRequestIdRef.current += 1;
+    voiceSessionRef.current?.abort();
+    voiceSessionRef.current = null;
+    setIsListening(false);
+    setVoiceError(null);
     setIsParsing(false);
     setPromptText('');
     setPreview(null);
@@ -146,6 +194,21 @@ export function NlScenarioBar({
           onChange={(e) => setPromptText(e.target.value)}
           maxLength={600}
         />
+        {voiceSupported && (
+          <button
+            type="button"
+            className={`nl-mic-btn ${isListening ? 'listening' : ''}`}
+            aria-label={isListening ? 'Stop voice input' : 'Speak scenario'}
+            aria-pressed={isListening}
+            onClick={handleToggleVoice}
+          >
+            {isListening ? (
+              <MicOff size={15} aria-hidden="true" />
+            ) : (
+              <Mic size={15} aria-hidden="true" />
+            )}
+          </button>
+        )}
         <button
           type="submit"
           className="btn btn-primary btn-sm nl-submit-btn"
@@ -154,6 +217,12 @@ export function NlScenarioBar({
           {isParsing ? 'Parsing...' : 'Preview'}
         </button>
       </form>
+
+      {voiceError && (
+        <p className="nl-voice-error" role="status">
+          {voiceError}
+        </p>
+      )}
 
       <div className="nl-example-chips" role="group" aria-label="Example scenario prompts">
         {examplePrompts.map((example) => (

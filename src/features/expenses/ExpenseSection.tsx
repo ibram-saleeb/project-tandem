@@ -1,5 +1,5 @@
-import { useState, lazy, Suspense, type FormEvent } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { useState, useRef, useEffect, lazy, Suspense, type FormEvent } from 'react';
+import { Plus, Trash2, RotateCcw } from 'lucide-react';
 import { formatMoney } from '../../utils/formatters.ts';
 import { annualiseAmount, deannualiseToMonthly } from '../../domain/calculator.ts';
 import { EXPENSE_CATEGORIES, isFixedExpense, summariseExpensesByType } from '../../domain/categories.ts';
@@ -30,6 +30,43 @@ export function ExpenseSection({
   const [newCategory, setNewCategory] = useState<ExpenseCategory>('Living');
   const newAssignedTo = 'shared';
   const [activeFilter, setActiveFilter] = useState('all');
+  const [lastPastedIds, setLastPastedIds] = useState<string[]>([]);
+  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (undoTimerRef.current) {
+        clearTimeout(undoTimerRef.current);
+        undoTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleBulkPasteAdd = (added: Expense[]) => {
+    if (!added.length) return;
+    onUpdateExpenses([...expenses, ...added]);
+    setLastPastedIds(added.map((e) => e.id));
+    if (undoTimerRef.current) {
+      clearTimeout(undoTimerRef.current);
+    }
+    undoTimerRef.current = setTimeout(() => {
+      setLastPastedIds([]);
+      undoTimerRef.current = null;
+    }, 8000);
+  };
+
+  const activePastedIds = lastPastedIds.filter((id) => expenses.some((exp) => exp.id === id));
+
+  const handleUndoBulkPaste = () => {
+    if (activePastedIds.length === 0) return;
+    const idSet = new Set(activePastedIds);
+    onUpdateExpenses(expenses.filter((exp) => !idSet.has(exp.id)));
+    setLastPastedIds([]);
+    if (undoTimerRef.current) {
+      clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+  };
 
   const p1Name = partners?.[0]?.name || 'Alex';
   const p2Name = partners?.[1]?.name || 'Sam';
@@ -57,6 +94,14 @@ export function ExpenseSection({
 
   const handleDeleteExpense = (id: string) => {
     onUpdateExpenses(expenses.filter((exp) => exp.id !== id));
+    if (lastPastedIds.includes(id)) {
+      const remaining = lastPastedIds.filter((pastedId) => pastedId !== id);
+      setLastPastedIds(remaining);
+      if (remaining.length === 0 && undoTimerRef.current) {
+        clearTimeout(undoTimerRef.current);
+        undoTimerRef.current = null;
+      }
+    }
   };
 
   const { totalMonthly: totalMonthlyOutgoings } = summariseExpensesByType(expenses);
@@ -83,8 +128,25 @@ export function ExpenseSection({
       {labsAiEnabled && (
         <NlExpensePasteCard
           partners={partners}
-          onAddExpenses={(added) => onUpdateExpenses([...expenses, ...added])}
+          onAddExpenses={handleBulkPasteAdd}
         />
+      )}
+
+      {activePastedIds.length > 0 && (
+        <div className="nl-undo-banner" role="status" aria-live="polite">
+          <span>
+            Added {activePastedIds.length}{' '}
+            {activePastedIds.length === 1 ? 'expense' : 'expenses'} via Quick Paste.
+          </span>
+          <button
+            type="button"
+            className="nl-undo-btn"
+            onClick={handleUndoBulkPaste}
+          >
+            <RotateCcw size={13} aria-hidden="true" />
+            <span>Undo</span>
+          </button>
+        </div>
       )}
 
       {/* Visual Category Breakdown Donut Chart */}

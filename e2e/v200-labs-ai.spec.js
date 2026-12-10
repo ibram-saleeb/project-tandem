@@ -270,4 +270,182 @@ test.describe('Project Tandem v2.0.0 — On-Device Natural-Language Labs E2E Sui
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('V200-05: Quick Paste Expenses 1-tap Undo banner reverts newly added expenses cleanly', async ({
+    page
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?labs=ai');
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/?labs=ai');
+    await skipOnboardingIfOpen(page);
+
+    await page.locator('.sidebar-nav-item:has-text("Expenses")').click();
+    const countTag = page.locator('.expenses-count-tag');
+    await expect(countTag).toBeVisible();
+    const initialCount = parseOutgoingCount(await countTag.textContent());
+    expect(initialCount).toBeGreaterThan(0);
+
+    await page.locator('.nl-paste-trigger-btn').click();
+    const pasteCard = page.locator('.nl-paste-card');
+    await expect(pasteCard).toBeVisible();
+
+    await pasteCard
+      .locator('#nl-expense-paste-textarea')
+      .fill('Coffee beans $45/mo, Streaming $25/mo');
+    await pasteCard.locator('button:has-text("Parse List")').click();
+    await expect(pasteCard.locator('.nl-paste-row')).toHaveCount(2);
+
+    await pasteCard.locator('button:has-text("Add 2 Expenses")').click();
+    await expect(pasteCard).toHaveCount(0);
+
+    await expect
+      .poll(async () => parseOutgoingCount(await countTag.textContent()))
+      .toBe(initialCount + 2);
+
+    const undoBanner = page.locator('.nl-undo-banner');
+    await expect(undoBanner).toBeVisible();
+    await expect(undoBanner).toContainText('Added 2 expenses via Quick Paste.');
+
+    await undoBanner.locator('button.nl-undo-btn:has-text("Undo")').click();
+    await expect(undoBanner).toHaveCount(0);
+
+    await expect
+      .poll(async () => parseOutgoingCount(await countTag.textContent()))
+      .toBe(initialCount);
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('V200-06: Mortgage Rate Hike and NSW Property Purchase prompts preview and apply cleanly', async ({
+    page
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?labs=ai');
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/?labs=ai');
+    await skipOnboardingIfOpen(page);
+
+    await page.locator('.sidebar-nav-item:has-text("What-if")').click();
+    const scenarioCard = page.locator('.nl-scenario-card');
+    await expect(scenarioCard).toBeVisible();
+
+    // 1. Mortgage Rate Hike prompt
+    await scenarioCard
+      .locator('#nl-scenario-input')
+      .fill('Interest rates jump 1.5% on our $750k mortgage');
+    await scenarioCard.locator('button.nl-submit-btn').click();
+
+    const previewBox = scenarioCard.locator('.nl-preview-box');
+    await expect(previewBox).toBeVisible();
+    await expect(previewBox.locator('.nl-detected-chip')).toContainText([
+      'Mortgage Rate Hike (+1.50%)'
+    ]);
+    await expect(previewBox.locator('.nl-warning-list')).toContainText('$750,000');
+
+    await previewBox.locator('button:has-text("Add Scenario")').click();
+    const activePillAfterHike = page.locator('.saved-scenario-pill.active .saved-scenario-select');
+    await expect(activePillAfterHike).toHaveAttribute('aria-pressed', 'true');
+    await expect(activePillAfterHike).toContainText(/Mortgage Rate Hike/i);
+
+    // 2. NSW Property Purchase prompt
+    await scenarioCard
+      .locator('#nl-scenario-input')
+      .fill('Buy a $950k house in NSW with 15% deposit');
+    await scenarioCard.locator('button.nl-submit-btn').click();
+
+    await expect(previewBox).toBeVisible();
+    await expect(previewBox.locator('.nl-detected-chip')).toContainText([
+      'Property Mortgage (NSW $950k)'
+    ]);
+    await expect(previewBox.locator('.nl-warning-list')).toContainText('Estimated NSW stamp duty');
+
+    await previewBox.locator('button:has-text("Add Scenario")').click();
+    const activePillAfterProp = page.locator('.saved-scenario-pill.active .saved-scenario-select');
+    await expect(activePillAfterProp).toHaveAttribute('aria-pressed', 'true');
+    await expect(activePillAfterProp).toContainText(/Property Mortgage/i);
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('V200-07: Mocked window.SpeechRecognition renders 1-tap Mic button, populates dictated scenario, and triggers preview', async ({
+    page
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.addInitScript(() => {
+      window.__lastVoiceLang = null;
+      window.SpeechRecognition = class MockSpeechRecognition {
+        constructor() {
+          this.lang = '';
+          this.continuous = false;
+          this.interimResults = false;
+          this.maxAlternatives = 1;
+          this.onresult = null;
+          this.onerror = null;
+          this.onend = null;
+        }
+
+        start() {
+          window.__lastVoiceLang = this.lang;
+          setTimeout(() => {
+            if (typeof this.onresult === 'function') {
+              this.onresult({
+                results: [
+                  {
+                    0: { transcript: 'Interest rates jump 1.5% on our $750k mortgage' },
+                    isFinal: true
+                  }
+                ]
+              });
+            }
+            if (typeof this.onend === 'function') {
+              this.onend();
+            }
+          }, 20);
+        }
+
+        stop() {
+          if (typeof this.onend === 'function') {
+            this.onend();
+          }
+        }
+
+        abort() {}
+      };
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?labs=ai');
+    await skipOnboardingIfOpen(page);
+
+    await page.locator('.sidebar-nav-item:has-text("What-if")').click();
+    const scenarioCard = page.locator('.nl-scenario-card');
+    await expect(scenarioCard).toBeVisible();
+
+    const micBtn = scenarioCard.locator('button.nl-mic-btn[aria-label="Speak scenario"]');
+    await expect(micBtn).toBeVisible();
+    await micBtn.click();
+
+    await expect(scenarioCard.locator('#nl-scenario-input')).toHaveValue(
+      'Interest rates jump 1.5% on our $750k mortgage'
+    );
+    const previewBox = scenarioCard.locator('.nl-preview-box');
+    await expect(previewBox).toBeVisible();
+    await expect(previewBox.locator('.nl-detected-chip')).toContainText([
+      'Mortgage Rate Hike (+1.50%)'
+    ]);
+
+    const usedLang = await page.evaluate(() => window.__lastVoiceLang);
+    expect(usedLang).toBe('en-AU');
+
+    expect(pageErrors).toEqual([]);
+  });
 });

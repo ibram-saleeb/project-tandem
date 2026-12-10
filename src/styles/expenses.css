@@ -551,3 +551,43 @@
     font-size: 16px;
   }
 }
+
+.nl-undo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(22, 91, 70, 0.07);
+  border: 1px solid rgba(22, 91, 70, 0.22);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.nl-undo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 91, 70, 0.35);
+  background: var(--bg-card);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nl-undo-btn:hover {
+  background: rgba(22, 91, 70, 0.1);
+}
+
+.nl-undo-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
