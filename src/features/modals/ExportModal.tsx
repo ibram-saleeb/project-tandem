@@ -1,5 +1,21 @@
 import { useState, useRef, useEffect, useCallback, type ChangeEvent } from 'react';
-import { X, Download, Upload, FileText, FileCode, Printer, CheckCircle, AlertCircle } from 'lucide-react';
+import {
+  X,
+  Download,
+  Upload,
+  FileText,
+  FileCode,
+  Printer,
+  CheckCircle,
+  AlertCircle,
+  ExternalLink
+} from 'lucide-react';
+import {
+  canShowWebStripeCheckout,
+  hasProFeatureAccess,
+  PRO_BILLING_CONFIG
+} from '../../config/proBillingConfig.ts';
+import type { ProEntitlement } from '../../state/proEntitlement.ts';
 import {
   exportStateToJson,
   exportStateToCsv,
@@ -18,6 +34,8 @@ export interface ExportModalProps {
   appState: AppState;
   calculatedData: HouseholdCalculationResult;
   onImportState: (newState: AppState) => void;
+  showWebProCheckout?: boolean;
+  proEntitlement?: ProEntitlement;
 }
 
 export function ExportModal({
@@ -25,7 +43,9 @@ export function ExportModal({
   onClose,
   appState,
   calculatedData,
-  onImportState
+  onImportState,
+  showWebProCheckout = false,
+  proEntitlement
 }: ExportModalProps) {
   const [importStatus, setImportStatus] = useState<ImportStatus | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -94,6 +114,14 @@ export function ExportModal({
     e.target.value = '';
   };
 
+  const webCheckoutActive = canShowWebStripeCheckout({
+    proCheckoutEnabled: showWebProCheckout
+  });
+  const isPdfPrintUnlocked = hasProFeatureAccess({
+    proCheckoutEnabled: showWebProCheckout,
+    isPro: Boolean(proEntitlement?.isPro)
+  });
+
   return (
     <div className="modal-overlay" onClick={handleClose}>
       <div
@@ -156,14 +184,31 @@ export function ExportModal({
             <div className="export-card-header">
               <Printer className="icon-md text-primary" aria-hidden="true" />
               <h4>1-Page PDF / Print Summary</h4>
+              {webCheckoutActive && (
+                <span className="about-pro-price-pill">
+                  {proEntitlement?.isPro ? 'Lifetime Pro' : PRO_BILLING_CONFIG.priceLabel}
+                </span>
+              )}
             </div>
             <p className="export-card-desc">
               Clean A4 household snapshot of take-home pay, ATO tax &amp; super, expense breakdown,
               and active What-If scenario — ideal for money dates or mortgage broker meetings.
             </p>
-            <button type="button" className="btn btn-secondary btn-block" onClick={handlePrintPdf}>
-              <Printer className="icon-sm" aria-hidden="true" /> Print / Save as PDF
-            </button>
+            {isPdfPrintUnlocked ? (
+              <button type="button" className="btn btn-secondary btn-block" onClick={handlePrintPdf}>
+                <Printer className="icon-sm" aria-hidden="true" /> Print / Save as PDF
+              </button>
+            ) : (
+              <a
+                href={PRO_BILLING_CONFIG.stripePaymentLinkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-block"
+              >
+                <span>Unlock 1-Page PDF Summary ({PRO_BILLING_CONFIG.priceLabel})</span>
+                <ExternalLink className="icon-sm" aria-hidden="true" />
+              </a>
+            )}
           </div>
 
           <hr className="export-divider" />

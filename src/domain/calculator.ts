@@ -122,7 +122,11 @@ export function calculateHecsHelpRepayment(
 export function calculatePartnerPosition(
   partner: Partial<Partner> | null | undefined,
   salaryOverride: number | string | null = null,
-  salaryPercentOverride = 100
+  salaryPercentOverride = 100,
+  taxOverrides?: {
+    salarySacrificeAnnual?: number | null;
+    hasHecsHelpDebt?: boolean | null;
+  } | null
 ): PartnerPosition | null {
   if (!partner) return null;
 
@@ -144,13 +148,26 @@ export function calculatePartnerPosition(
     extraIncomesAnnual += annualiseAmount(item.amount, item.frequency);
   });
 
+  const rawSacrifice: unknown = taxOverrides?.salarySacrificeAnnual;
+  const parsedSacrifice =
+    typeof rawSacrifice === 'number'
+      ? rawSacrifice
+      : typeof rawSacrifice === 'string' && rawSacrifice.trim() !== ''
+        ? Number(rawSacrifice)
+        : Number.NaN;
+  const hasSacrificeOverride = Number.isFinite(parsedSacrifice);
   const salarySacrificeAnnual = Math.max(
     0,
-    annualiseAmount(partner.salarySacrificeAmount || 0, partner.salarySacrificeFrequency || 'monthly')
+    hasSacrificeOverride
+      ? parsedSacrifice
+      : annualiseAmount(partner.salarySacrificeAmount || 0, partner.salarySacrificeFrequency || 'monthly')
   );
   const rawDeductions = Number(partner.taxDeductionsAnnual);
   const taxDeductionsAnnual = Number.isFinite(rawDeductions) ? Math.max(0, rawDeductions) : 0;
-  const hasHecsHelpDebt = Boolean(partner.hasHecsHelpDebt);
+  const hasHecsHelpDebt =
+    typeof taxOverrides?.hasHecsHelpDebt === 'boolean'
+      ? taxOverrides.hasHecsHelpDebt
+      : Boolean(partner.hasHecsHelpDebt);
 
   let superGuaranteeAnnual = 0;
   if (partner.superMode === 'fixed') {
@@ -300,11 +317,23 @@ export function calculateHousehold(state: LegacyAppStateInput = {}): HouseholdCa
     incomeOverrides: {
       p1: {
         salary: raw.incomeOverrides?.p1?.salary ?? null,
-        salaryPercent: raw.incomeOverrides?.p1?.salaryPercent ?? 100
+        salaryPercent: raw.incomeOverrides?.p1?.salaryPercent ?? 100,
+        ...(raw.incomeOverrides?.p1?.salarySacrificeAnnual !== undefined
+          ? { salarySacrificeAnnual: raw.incomeOverrides.p1.salarySacrificeAnnual }
+          : {}),
+        ...(raw.incomeOverrides?.p1?.hasHecsHelpDebt !== undefined
+          ? { hasHecsHelpDebt: raw.incomeOverrides.p1.hasHecsHelpDebt }
+          : {})
       },
       p2: {
         salary: raw.incomeOverrides?.p2?.salary ?? null,
-        salaryPercent: raw.incomeOverrides?.p2?.salaryPercent ?? 100
+        salaryPercent: raw.incomeOverrides?.p2?.salaryPercent ?? 100,
+        ...(raw.incomeOverrides?.p2?.salarySacrificeAnnual !== undefined
+          ? { salarySacrificeAnnual: raw.incomeOverrides.p2.salarySacrificeAnnual }
+          : {}),
+        ...(raw.incomeOverrides?.p2?.hasHecsHelpDebt !== undefined
+          ? { hasHecsHelpDebt: raw.incomeOverrides.p2.hasHecsHelpDebt }
+          : {})
       }
     },
     expensesOverride: Array.isArray(raw.expensesOverride)
@@ -332,12 +361,20 @@ export function calculateHousehold(state: LegacyAppStateInput = {}): HouseholdCa
     const p1Scenario = calculatePartnerPosition(
       partners[0],
       scenarioIncomeOverrides.p1?.salary,
-      scenarioIncomeOverrides.p1?.salaryPercent
+      scenarioIncomeOverrides.p1?.salaryPercent,
+      {
+        salarySacrificeAnnual: scenarioIncomeOverrides.p1?.salarySacrificeAnnual,
+        hasHecsHelpDebt: scenarioIncomeOverrides.p1?.hasHecsHelpDebt
+      }
     );
     const p2Scenario = calculatePartnerPosition(
       partners[1],
       scenarioIncomeOverrides.p2?.salary,
-      scenarioIncomeOverrides.p2?.salaryPercent
+      scenarioIncomeOverrides.p2?.salaryPercent,
+      {
+        salarySacrificeAnnual: scenarioIncomeOverrides.p2?.salarySacrificeAnnual,
+        hasHecsHelpDebt: scenarioIncomeOverrides.p2?.hasHecsHelpDebt
+      }
     );
 
     const scenarioCombinedUsableMonthly =

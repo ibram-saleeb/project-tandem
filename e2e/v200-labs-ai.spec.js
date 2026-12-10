@@ -448,4 +448,50 @@ test.describe('Project Tandem v2.0.0 — On-Device Natural-Language Labs E2E Sui
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('V200-08: Super Salary Sacrifice + HECS/HELP NL chip previews ATO tax/super/HECS impact and applies cleanly', async ({
+    page
+  }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?labs=ai');
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/?labs=ai');
+    await skipOnboardingIfOpen(page);
+
+    await page.locator('.sidebar-nav-item:has-text("What-if")').click();
+    const scenarioCard = page.locator('.nl-scenario-card');
+    await expect(scenarioCard).toBeVisible();
+
+    await expect(scenarioCard.locator('.nl-example-chip')).toHaveCount(4);
+    const superHecsChip = scenarioCard.locator(
+      '.nl-example-chip:has-text("Alex salary sacrifices $10k to super and pays off HECS")'
+    );
+    await expect(superHecsChip).toBeVisible();
+    await superHecsChip.click();
+
+    await expect(scenarioCard.locator('#nl-scenario-input')).toHaveValue(
+      'Alex salary sacrifices $10k to super and pays off HECS'
+    );
+
+    const previewBox = scenarioCard.locator('.nl-preview-box');
+    await expect(previewBox).toBeVisible();
+    await expect(previewBox.locator('.nl-detected-chip')).toHaveCount(1);
+    await expect(previewBox.locator('.nl-detected-chip')).toContainText(
+      '$10,000/yr super sacrifice'
+    );
+    await expect(previewBox.locator('.nl-detected-chip')).toContainText('HECS/HELP paid off');
+    await expect(previewBox.locator('.nl-warning-list')).toHaveCount(0);
+    await expect(previewBox.locator('.nl-preview-delta')).toContainText('/mo');
+
+    await previewBox.locator('button:has-text("Add Scenario")').click();
+
+    const activePill = page.locator('.saved-scenario-pill.active .saved-scenario-select');
+    await expect(activePill).toHaveAttribute('aria-pressed', 'true');
+    await expect(activePill).toContainText(/Alex: \$10,000\/yr super sacrifice/i);
+
+    expect(pageErrors).toEqual([]);
+  });
 });

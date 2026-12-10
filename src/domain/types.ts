@@ -52,6 +52,8 @@ export interface Expense {
 export interface ScenarioIncomeOverride {
   salary: number | null;
   salaryPercent: number;
+  salarySacrificeAnnual?: number | null;
+  hasHecsHelpDebt?: boolean | null;
 }
 
 export interface ScenarioIncomeOverrides {

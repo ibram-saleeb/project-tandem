@@ -1,7 +1,11 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { annualiseAmount, calculateHousehold } from './domain/calculator.ts';
 import { resolveFeatureFlags, setStoredFeatureFlag } from './config/featureFlags.ts';
-import { canShowWebStripeCheckout, isAndroidTwaContext } from './config/proBillingConfig.ts';
+import {
+  canShowWebStripeCheckout,
+  hasProFeatureAccess,
+  isAndroidTwaContext
+} from './config/proBillingConfig.ts';
 import {
   activateProEntitlement,
   buildCleanUrlWithoutProParam,
@@ -66,6 +70,15 @@ export default function App() {
     () => canShowWebStripeCheckout({ proCheckoutEnabled: initialFlags.proCheckout }),
     [initialFlags.proCheckout]
   );
+  const canUseProFeatures = useMemo(
+    () =>
+      hasProFeatureAccess({
+        proCheckoutEnabled: initialFlags.proCheckout,
+        isPro: proEntitlement.isPro
+      }),
+    [initialFlags.proCheckout, proEntitlement.isPro]
+  );
+  const effectiveLabsAiEnabled = labsAiEnabled && canUseProFeatures;
   const [celebrationToast, setCelebrationToast] = useState<CelebrationToastData | null>(() =>
     proBootstrap.justActivated
       ? {
@@ -294,7 +307,7 @@ export default function App() {
             expenses={appState.expenses}
             onUpdateExpenses={actions.updateExpenses}
             partners={appState.partners}
-            labsAiEnabled={labsAiEnabled}
+            labsAiEnabled={effectiveLabsAiEnabled}
           />
         )}
 
@@ -329,7 +342,9 @@ export default function App() {
             baselineExpenses={appState.expenses}
             activeToolTab={scenarioToolTab}
             onToolTabChange={setScenarioToolTab}
-            labsAiEnabled={labsAiEnabled}
+            labsAiEnabled={effectiveLabsAiEnabled}
+            showWebProCheckout={showWebProCheckout}
+            proEntitlement={proEntitlement}
           />
         )}
       </main>
@@ -355,6 +370,8 @@ export default function App() {
         appState={appState}
         calculatedData={calculatedData}
         onImportState={actions.importState}
+        showWebProCheckout={showWebProCheckout}
+        proEntitlement={proEntitlement}
       />
 
       <AssumptionsModal
@@ -374,7 +391,7 @@ export default function App() {
           setIsAboutModalOpen(false);
           setIsFeedbackModalOpen(true);
         }}
-        labsAiEnabled={labsAiEnabled}
+        labsAiEnabled={effectiveLabsAiEnabled}
         onToggleLabsAi={handleToggleLabsAi}
         showWebProCheckout={showWebProCheckout}
         proEntitlement={proEntitlement}

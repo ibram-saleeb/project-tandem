@@ -9,6 +9,8 @@ export interface ProBillingConfig {
   includedHighlights: readonly string[];
 }
 
+export const FREE_SCENARIO_LIMIT = 2;
+
 export const PRO_BILLING_CONFIG: Readonly<ProBillingConfig> = Object.freeze({
   productName: 'Project Tandem — Lifetime Pro',
   priceLabel: 'A$19.99 one-time',
@@ -19,9 +21,9 @@ export const PRO_BILLING_CONFIG: Readonly<ProBillingConfig> = Object.freeze({
   supportEmail: 'support@projecttandem.app',
   includedHighlights: Object.freeze([
     'One-time payment — no monthly subscription',
-    'Unlimited side-by-side What-If scenarios & 8-State Property Planner',
-    '1-Page Printable / PDF Household Clarity Summary & CSV exports',
-    'On-device Natural-Language AI input helpers (zero cloud tracking)'
+    '1-Page Printable / PDF Household Clarity Summary',
+    'On-device Natural-Language AI & en-AU voice input helpers (zero cloud tracking)',
+    'Unlimited saved What-If scenarios (Free includes 2 scenarios)'
   ])
 });
 
@@ -61,4 +63,21 @@ export function canShowWebStripeCheckout(options: {
   if (!options.proCheckoutEnabled) return false;
   if (isAndroidTwaContext(options.scope)) return false;
   return true;
+}
+
+/**
+ * Determines whether Pro-tier capabilities (such as 1-Page PDF Summary, On-Device Labs AI,
+ * and unlimited saved scenarios) are unlocked.
+ * Remains 100% unlocked whenever Web Stripe checkout is disabled OR inside Android TWA
+ * (guaranteeing Google Play Billing compliance and zero paywall for Play Store testers).
+ */
+export function hasProFeatureAccess(options: {
+  proCheckoutEnabled: boolean;
+  isPro: boolean;
+  scope?: PlatformDetectionScope;
+}): boolean {
+  if (!canShowWebStripeCheckout({ proCheckoutEnabled: options.proCheckoutEnabled, scope: options.scope })) {
+    return true;
+  }
+  return Boolean(options.isPro);
 }

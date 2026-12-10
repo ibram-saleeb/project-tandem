@@ -1,3 +1,4 @@
+import { ATO_TAX_CONFIG } from '../config/atoTaxConfig.ts';
 import { annualiseAmount } from './calculator.ts';
 import { calculateMortgageRateStress } from './mortgage.ts';
 import { calculatePropertyPurchasePlan } from './propertyPlanner.ts';
@@ -592,12 +593,17 @@ function splitScenarioClauses(text: string): string[] {
 
 function resolvePartnerKeys(
   clause: string,
-  partners: Partner[]
-): { keys: Array<'p1' | 'p2'>; defaulted: boolean } {
+  partners: Partner[],
+  fallbackKeys?: Array<'p1' | 'p2'> | null
+): { keys: Array<'p1' | 'p2'>; defaulted: boolean; explicit: boolean } {
   const lower = clause.toLowerCase();
 
   if (/\b(?:both|we\s+both|both\s+of\s+us|both\s+partners)\b/i.test(lower)) {
-    return { keys: partners.length >= 2 ? ['p1', 'p2'] : ['p1'], defaulted: false };
+    return {
+      keys: partners.length >= 2 ? ['p1', 'p2'] : ['p1'],
+      defaulted: false,
+      explicit: true
+    };
   }
 
   const matched: Array<'p1' | 'p2'> = [];
@@ -626,10 +632,14 @@ function resolvePartnerKeys(
   }
 
   if (matched.length > 0) {
-    return { keys: matched, defaulted: false };
+    return { keys: matched, defaulted: false, explicit: true };
   }
 
-  return { keys: ['p1'], defaulted: true };
+  if (fallbackKeys && fallbackKeys.length > 0) {
+    return { keys: [...fallbackKeys], defaulted: false, explicit: false };
+  }
+
+  return { keys: ['p1'], defaulted: true, explicit: false };
 }
 
 function getPartnerAnnualSalary(partner: Partner | undefined): number {
@@ -644,14 +654,15 @@ function getPartnerByKey(partners: Partner[], key: 'p1' | 'p2'): Partner | undef
 function parseIncomeClause(
   clause: string,
   partners: Partner[],
-  warnings: string[]
+  warnings: string[],
+  fallbackKeys?: Array<'p1' | 'p2'> | null
 ): NlPartnerIncomePatch[] | null {
   const lower = clause.toLowerCase();
 
   // Guard: ignore clauses that are clearly about expenses (e.g. "$140/day childcare for 3 days")
   const hasDollarAmount = /\$\s*\d|\b\d+(?:\.\d+)?\s*k\b/i.test(clause);
   const looksLikeExpense =
-    /\b(?:childcare|daycare|rent|mortgage|groceries|rego|insurance|utilities|bills|gym|loan|internet|petrol|fuel|dining|school|interest\s+rates?)\b/i.test(
+    /\b(?:childcare|daycare|rent|mortgage|groceries|rego|insurance|utilities|bills|gym|loan|internet|petrol|fuel|dining|school|repayments?|interest\s+rates?)\b/i.test(
       lower
     );
   const looksLikeSavings = /\b(?:savings?\s+(?:target|goal)|save\s+\$?\d)\b/i.test(lower);
@@ -659,7 +670,7 @@ function parseIncomeClause(
     return null;
   }
 
-  const { keys, defaulted } = resolvePartnerKeys(clause, partners);
+  const { keys, defaulted } = resolvePartnerKeys(clause, partners, fallbackKeys);
 
   // 1. Unpaid parental leave / half pay / stops working / sabbatical / 0 income
   if (
@@ -1082,7 +1093,13 @@ function buildSnapshotFromPatches(
   for (const patch of incomePatches) {
     incomeOverrides[patch.partnerKey] = {
       salary: patch.salary,
-      salaryPercent: patch.salaryPercent
+      salaryPercent: patch.salaryPercent,
+      ...(patch.salarySacrificeAnnual !== undefined
+        ? { salarySacrificeAnnual: patch.salarySacrificeAnnual }
+        : {}),
+      ...(patch.hasHecsHelpDebt !== undefined
+        ? { hasHecsHelpDebt: patch.hasHecsHelpDebt }
+        : {})
     };
   }
 
@@ -1098,6 +1115,161 @@ function buildSnapshotFromPatches(
     expensesOverride,
     savingsTargetMonthly: savingsTargetMonthly ?? context.savingsTargetMonthly
   };
+}
+
+function mergePartnerIncomePatch(
+  map: Map<'p1' | 'p2', NlPartnerIncomePatch>,
+  incoming: NlPartnerIncomePatch
+): void {
+  const existing = map.get(incoming.partnerKey);
+  if (!existing) {
+    map.set(incoming.partnerKey, incoming);
+    return;
+  }
+
+  const mergedSalary = incoming.salary !== null ? incoming.salary : existing.salary;
+  const mergedPercent =
+    incoming.salary !== null
+      ? 100
+      : incoming.salaryPercent !== 100
+        ? incoming.salaryPercent
+        : existing.salaryPercent;
+
+  map.set(incoming.partnerKey, {
+    partnerKey: existing.partnerKey,
+    partnerName: existing.partnerName,
+    salary: mergedSalary,
+    salaryPercent: mergedPercent,
+    salarySacrificeAnnual:
+      incoming.salarySacrificeAnnual !== undefined
+        ? incoming.salarySacrificeAnnual
+        : existing.salarySacrificeAnnual,
+    hasHecsHelpDebt:
+      incoming.hasHecsHelpDebt !== undefined ? incoming.hasHecsHelpDebt : existing.hasHecsHelpDebt,
+    summary: `${existing.summary} · ${incoming.summary.replace(
+      new RegExp(`^${escapeRegExp(existing.partnerName)}:\\s*`, 'i'),
+      ''
+    )}`
+  });
+}
+
+function isSuperSacrificeClause(clause: string): boolean {
+  return /\b(?:salary\s+sacrific(?:e|es|ing|ed)|sal\s*sac|pre-?tax\s+super|extra\s+super|into\s+super|to\s+super|super\s+sacrific(?:e|es|ing|ed)|super\s+contribution)\b/i.test(
+    clause
+  );
+}
+
+function parseSuperSacrificeClause(
+  clause: string,
+  partners: Partner[],
+  warnings: string[],
+  fallbackKeys?: Array<'p1' | 'p2'> | null
+): NlPartnerIncomePatch[] | null {
+  if (!isSuperSacrificeClause(clause)) return null;
+  // Reject unary negative amounts (e.g., "-$10k", "-500/mo") while allowing separator hyphens (" - $500")
+  if (/(?<![\d.,$a-zA-Z])-(?=\$|\d)/.test(clause)) return null;
+
+  const lower = clause.toLowerCase();
+  const { keys, defaulted } = resolvePartnerKeys(clause, partners, fallbackKeys);
+
+  const isZero =
+    /\b(?:stop|stops|stopped|remove|removes|removed|no|zero|clear|clears|cleared|pause|pauses|paused|cancel|cancels|cancelled|canceled|end|ends|ended)\s+(?:salary\s+sacrific(?:e|es|ing|ed)|sal\s*sac|pre-?tax\s+super|extra\s+super|super\s+sacrific(?:e|es|ing|ed)|super\s+contributions?)\b/i.test(
+      lower
+    ) ||
+    /\b(?:salary\s+sacrific(?:e|es|ing)|sal\s*sac|pre-?tax\s+super|super\s+sacrific(?:e|es|ing)|super\s+contributions?|super)\s+(?:to\s+|at\s+)?\$?\s*0(?:\.0+)?\b/i.test(
+      lower
+    ) ||
+    /(?<![\d.,$-])\$?\s*0(?:\.0+)?\s+(?:into|to)\s+super\b/i.test(lower);
+
+  let annualAmount: number | null = null;
+  if (isZero) {
+    annualAmount = 0;
+  } else {
+    const token = extractAmountAndFrequency(clause);
+    if (!token || token.amount <= 0) return null;
+    annualAmount = clampAmount(annualiseAmount(token.amount, token.frequency ?? 'annual'));
+  }
+
+  if (defaulted && partners[0]?.name) {
+    warnings.push(`No partner named in "${clause}"; applied to ${partners[0].name}.`);
+  }
+
+  if (annualAmount > ATO_TAX_CONFIG.superConcessionalCapAnnual) {
+    warnings.push(
+      `Salary sacrifice of ${formatAudCompact(annualAmount)}/yr exceeds the ${ATO_TAX_CONFIG.financialYearLabel} ${formatAudCompact(ATO_TAX_CONFIG.superConcessionalCapAnnual)} concessional super cap (excluding employer SG).`
+    );
+  }
+
+  return keys.map((key) => {
+    const partner = getPartnerByKey(partners, key);
+    const name = partner?.name || (key === 'p1' ? 'Partner 1' : 'Partner 2');
+    return {
+      partnerKey: key,
+      partnerName: name,
+      salary: null,
+      salaryPercent: 100,
+      salarySacrificeAnnual: annualAmount,
+      summary:
+        annualAmount === 0
+          ? `${name}: $0/yr salary sacrifice`
+          : `${name}: ${formatAudCompact(annualAmount)}/yr super sacrifice`
+    };
+  });
+}
+
+function isHecsToggleClause(clause: string): boolean {
+  return /\b(?:hecs|help\s+debt|hecs\s*\/\s*help|student\s+debt|study\s+loan)\b/i.test(clause);
+}
+
+function parseHecsToggleClause(
+  clause: string,
+  partners: Partner[],
+  warnings: string[],
+  fallbackKeys?: Array<'p1' | 'p2'> | null
+): NlPartnerIncomePatch[] | null {
+  if (!isHecsToggleClause(clause)) return null;
+  const lower = clause.toLowerCase();
+
+  // Do not hijack explicit dollar or frequency expense clauses (e.g., "HECS voluntary repayment $500/mo" or "500/mo")
+  const clauseWithoutPartnerTokens = clause.replace(/\b(?:partner\s*[12]|p[12])\b/gi, ' ');
+  const hasExplicitExpenseAmount =
+    /\$\s*\d|\b\d+(?:\.\d+)?\s*k\b/i.test(clause) ||
+    /(?<![a-zA-Z\d])\d[\d,]*(?:\.\d+)?\s*(?:\/\s*|p\/\s*|per\s+|a\s+)(?:d|day|days|daily|w|wk|wks|week|weeks|weekly|fn|f\/n|fortnight|fortnights|fortnightly|m|mo|mos|mth|mths|month|months|monthly|q|qtr|quarter|quarterly|y|yr|yrs|year|years|yearly|annual|annually|pa|p\.a\.?)\b/i.test(
+      clauseWithoutPartnerTokens
+    );
+  if (hasExplicitExpenseAmount) {
+    return null;
+  }
+
+  const turnsOff =
+    /\b(?:pay(?:s|ed|ing)?\s+off|paid\s+off|clear(?:s|ed|ing)?|no\s+(?:more\s+|longer\s+(?:has|have|on)\s+)?|without|remove(?:s|d)?|finish(?:es|ed)?|zero|turn(?:s)?\s+off|disable(?:s|d)?|(?:doesn['']?t|does\s+not|don['']?t|do\s+not|not)\s+(?:have|has)|(?:is|are)\s+off)\b/i.test(
+      lower
+    );
+  const turnsOn =
+    /\b(?:has|have|with|add(?:s|ed)?|turn(?:s)?\s+on|enable(?:s|d)?|starts?|includes?|with\s+a)\b/i.test(
+      lower
+    );
+
+  if (!turnsOff && !turnsOn) return null;
+
+  const hasHecsHelpDebt = !turnsOff;
+  const { keys, defaulted } = resolvePartnerKeys(clause, partners, fallbackKeys);
+  if (defaulted && partners[0]?.name) {
+    warnings.push(`No partner named in "${clause}"; applied to ${partners[0].name}.`);
+  }
+
+  return keys.map((key) => {
+    const partner = getPartnerByKey(partners, key);
+    const name = partner?.name || (key === 'p1' ? 'Partner 1' : 'Partner 2');
+    return {
+      partnerKey: key,
+      partnerName: name,
+      salary: null,
+      salaryPercent: 100,
+      hasHecsHelpDebt,
+      summary: hasHecsHelpDebt ? `${name}: HECS/HELP enabled` : `${name}: HECS/HELP paid off`
+    };
+  });
 }
 
 function parseCompactAudAmount(clause: string): number | null {
@@ -1305,6 +1477,7 @@ export function parseScenarioPrompt(
   const incomePatchMap = new Map<'p1' | 'p2', NlPartnerIncomePatch>();
   const expenseAdjustments: NlParsedExpenseItem[] = [];
   let savingsTargetMonthly: number | null = null;
+  let lastPartnerKeys: Array<'p1' | 'p2'> | null = null;
   const unmatchedSegments: string[] = [];
 
   for (const clause of clauses) {
@@ -1330,10 +1503,38 @@ export function parseScenarioPrompt(
       continue;
     }
 
-    const incomeMatches = parseIncomeClause(clause, partners, warnings);
+    if (isSuperSacrificeClause(clause)) {
+      const superMatches = parseSuperSacrificeClause(clause, partners, warnings, lastPartnerKeys);
+      if (superMatches && superMatches.length > 0) {
+        const clausePartners = resolvePartnerKeys(clause, partners);
+        if (clausePartners.explicit) lastPartnerKeys = clausePartners.keys;
+        for (const patch of superMatches) {
+          mergePartnerIncomePatch(incomePatchMap, patch);
+        }
+      } else {
+        unmatchedSegments.push(clause);
+      }
+      continue;
+    }
+
+    if (isHecsToggleClause(clause)) {
+      const hecsMatches = parseHecsToggleClause(clause, partners, warnings, lastPartnerKeys);
+      if (hecsMatches && hecsMatches.length > 0) {
+        const clausePartners = resolvePartnerKeys(clause, partners);
+        if (clausePartners.explicit) lastPartnerKeys = clausePartners.keys;
+        for (const patch of hecsMatches) {
+          mergePartnerIncomePatch(incomePatchMap, patch);
+        }
+        continue;
+      }
+    }
+
+    const incomeMatches = parseIncomeClause(clause, partners, warnings, lastPartnerKeys);
     if (incomeMatches && incomeMatches.length > 0) {
+      const clausePartners = resolvePartnerKeys(clause, partners);
+      if (clausePartners.explicit) lastPartnerKeys = clausePartners.keys;
       for (const patch of incomeMatches) {
-        incomePatchMap.set(patch.partnerKey, patch);
+        mergePartnerIncomePatch(incomePatchMap, patch);
       }
       continue;
     }
@@ -1442,16 +1643,43 @@ export function validateRawScenarioPatch(
           ? Math.min(MAX_SALARY_PERCENT, Math.max(0, Math.round(parsedPct)))
           : 100;
 
-      const summary =
-        salary !== null
-          ? `${partnerName}: ${formatAudCompact(salary)}/yr salary`
-          : `${partnerName}: ${salaryPercent}% FTE`;
+      const parsedSacrifice = toStrictFiniteNumber(candidate.salarySacrificeAnnual);
+      const salarySacrificeAnnual =
+        parsedSacrifice !== null && parsedSacrifice >= 0 ? clampAmount(parsedSacrifice) : undefined;
+      const hasHecsHelpDebt =
+        typeof candidate.hasHecsHelpDebt === 'boolean' ? candidate.hasHecsHelpDebt : undefined;
+
+      if (
+        salarySacrificeAnnual !== undefined &&
+        salarySacrificeAnnual > ATO_TAX_CONFIG.superConcessionalCapAnnual
+      ) {
+        warnings.push(
+          `Salary sacrifice of ${formatAudCompact(salarySacrificeAnnual)}/yr exceeds the ${ATO_TAX_CONFIG.financialYearLabel} ${formatAudCompact(ATO_TAX_CONFIG.superConcessionalCapAnnual)} concessional super cap (excluding employer SG).`
+        );
+      }
+
+      const summaryParts: string[] = [];
+      if (salary !== null) {
+        summaryParts.push(`${formatAudCompact(salary)}/yr salary`);
+      } else if (salaryPercent !== 100 || (salarySacrificeAnnual === undefined && hasHecsHelpDebt === undefined)) {
+        summaryParts.push(`${salaryPercent}% FTE`);
+      }
+      if (salarySacrificeAnnual !== undefined) {
+        summaryParts.push(`${formatAudCompact(salarySacrificeAnnual)}/yr super sacrifice`);
+      }
+      if (hasHecsHelpDebt !== undefined) {
+        summaryParts.push(hasHecsHelpDebt ? 'HECS/HELP enabled' : 'HECS/HELP paid off');
+      }
+
+      const summary = `${partnerName}: ${summaryParts.join(' · ')}`;
 
       incomePatchMap.set(partnerKey, {
         partnerKey,
         partnerName,
         salary,
         salaryPercent,
+        ...(salarySacrificeAnnual !== undefined ? { salarySacrificeAnnual } : {}),
+        ...(hasHecsHelpDebt !== undefined ? { hasHecsHelpDebt } : {}),
         summary
       });
     }

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import type { LegacyAppStateInput, Partner } from './types.ts';
 import {
   annualiseAmount,
   deannualiseToMonthly,
@@ -646,6 +647,226 @@ describe('Calculator â€” Mathematical & Financial Unit Tests', () => {
 
       // Percentage override of Infinity falls back safely to 100% of salary
       expect(cases[3]!.primarySalaryAnnual).toBe(100000);
+    });
+  });
+
+  describe('ATO Scenario Tax Overrides (salarySacrificeAnnual & hasHecsHelpDebt)', () => {
+    it('applies salarySacrificeAnnual override to cut taxable income & tax, boost super, and add back reportable super for HECS income', () => {
+      const state: LegacyAppStateInput = {
+        partners: [
+          {
+            id: 'p1',
+            name: 'Alex',
+            salary: 120000,
+            salaryFrequency: 'annual',
+            superMode: 'rate',
+            superRate: 12,
+            hasHecsHelpDebt: true,
+            salarySacrificeAmount: 0,
+            salarySacrificeFrequency: 'monthly',
+            taxDeductionsAnnual: 0,
+            extraIncomes: []
+          },
+          {
+            id: 'p2',
+            name: 'Sam',
+            salary: 85000,
+            salaryFrequency: 'annual',
+            hasHecsHelpDebt: false,
+            salarySacrificeAmount: 0,
+            extraIncomes: []
+          }
+        ],
+        expenses: [
+          { id: 'x1', label: 'Rent', amount: 3000, frequency: 'monthly', assignedTo: 'shared' }
+        ],
+        savingsTargetMonthly: 1000,
+        scenarioMode: true,
+        activeScenarioId: 'scen-sac',
+        scenarios: [
+          {
+            id: 'scen-sac',
+            name: 'Alex $10k Super Sacrifice',
+            incomeOverrides: {
+              p1: { salary: null, salaryPercent: 100, salarySacrificeAnnual: 10000 },
+              p2: { salary: null, salaryPercent: 100 }
+            },
+            expensesOverride: null,
+            savingsTargetMonthly: 1000
+          }
+        ]
+      };
+
+      const res = calculateHousehold(state);
+      const p1Base = res.baseline.p1!;
+      const p1Scen = res.scenario!.p1!;
+
+      // Taxable income & income tax drop when $10k is salary-sacrificed
+      expect(p1Base.salarySacrificeAnnual).toBe(0);
+      expect(p1Base.taxableIncomeAnnual).toBe(120000);
+      expect(p1Scen.salarySacrificeAnnual).toBe(10000);
+      expect(p1Scen.taxableIncomeAnnual).toBe(110000);
+      expect(p1Scen.totalTaxAnnual).toBeLessThan(p1Base.totalTaxAnnual);
+      expect(p1Scen.incomeTaxAnnual).toBeLessThan(p1Base.incomeTaxAnnual);
+
+      // Total household super monthly increases by $10k * (1 - 15% concessional tax) / 12
+      expect(res.deltas!.totalSuperMonthly).toBeGreaterThan(0);
+      expect(res.deltas!.totalSuperMonthly).toBeCloseTo((10000 * 0.85) / 12, 4);
+
+      // ATO HECS repayment income = taxableIncome ($110k) + reportable super ($10k) = $120k (unchanged!)
+      const expectedHecs = calculateHecsHelpRepayment(120000).repaymentAnnual;
+      expect(p1Base.hecsRepaymentAnnual).toBeCloseTo(expectedHecs, 4);
+      expect(p1Scen.hecsRepaymentAnnual).toBeCloseTo(expectedHecs, 4);
+    });
+
+    it('overrides an existing baseline salary sacrifice down to $0 when scenario sets salarySacrificeAnnual: 0', () => {
+      const state: LegacyAppStateInput = {
+        partners: [
+          {
+            id: 'p1',
+            name: 'Alex',
+            salary: 120000,
+            salaryFrequency: 'annual',
+            salarySacrificeAmount: 500,
+            salarySacrificeFrequency: 'monthly', // $6,000/yr baseline
+            hasHecsHelpDebt: false,
+            extraIncomes: []
+          },
+          { id: 'p2', name: 'Sam', salary: 80000, salaryFrequency: 'annual', extraIncomes: [] }
+        ],
+        expenses: [],
+        savingsTargetMonthly: 0,
+        scenarioMode: true,
+        activeScenarioId: 'scen-stop-sac',
+        scenarios: [
+          {
+            id: 'scen-stop-sac',
+            name: 'Stop Super Sacrifice',
+            incomeOverrides: {
+              p1: { salary: null, salaryPercent: 100, salarySacrificeAnnual: 0 },
+              p2: { salary: null, salaryPercent: 100 }
+            },
+            expensesOverride: null
+          }
+        ]
+      };
+
+      const res = calculateHousehold(state);
+      expect(res.baseline.p1!.salarySacrificeAnnual).toBe(6000);
+      expect(res.baseline.p1!.taxableIncomeAnnual).toBe(114000);
+      expect(res.scenario!.p1!.salarySacrificeAnnual).toBe(0);
+      expect(res.scenario!.p1!.taxableIncomeAnnual).toBe(120000);
+      expect(res.deltas!.totalSuperMonthly).toBeLessThan(0);
+    });
+
+    it('toggles hasHecsHelpDebt off (false -> $0 repayment, higher spendable) and on (true -> ATO marginal repayment)', () => {
+      const state: LegacyAppStateInput = {
+        partners: [
+          {
+            id: 'p1',
+            name: 'Alex',
+            salary: 120000,
+            salaryFrequency: 'annual',
+            hasHecsHelpDebt: false,
+            extraIncomes: []
+          },
+          {
+            id: 'p2',
+            name: 'Sam',
+            salary: 95000,
+            salaryFrequency: 'annual',
+            hasHecsHelpDebt: true,
+            extraIncomes: []
+          }
+        ],
+        expenses: [],
+        savingsTargetMonthly: 0,
+        scenarioMode: true,
+        activeScenarioId: 'scen-hecs-flip',
+        scenarios: [
+          {
+            id: 'scen-hecs-flip',
+            name: 'Flip HECS Flags',
+            incomeOverrides: {
+              p1: { salary: null, salaryPercent: 100, hasHecsHelpDebt: true },
+              p2: { salary: null, salaryPercent: 100, hasHecsHelpDebt: false }
+            },
+            expensesOverride: null
+          }
+        ]
+      };
+
+      const res = calculateHousehold(state);
+      const p1Base = res.baseline.p1!;
+      const p1Scen = res.scenario!.p1!;
+      const p2Base = res.baseline.p2!;
+      const p2Scen = res.scenario!.p2!;
+
+      // Alex: HECS toggled ON -> marginal repayment assessed & spendable reduced
+      const expectedP1Hecs = calculateHecsHelpRepayment(120000).repaymentAnnual;
+      expect(p1Base.hasHecsHelpDebt).toBe(false);
+      expect(p1Base.hecsRepaymentAnnual).toBe(0);
+      expect(p1Scen.hasHecsHelpDebt).toBe(true);
+      expect(p1Scen.hecsRepaymentAnnual).toBeCloseTo(expectedP1Hecs, 4);
+      expect(p1Scen.spendableIncomeAnnual).toBeCloseTo(
+        p1Base.spendableIncomeAnnual - expectedP1Hecs,
+        4
+      );
+
+      // Sam: HECS toggled OFF -> $0 repayment & higher spendable income
+      const expectedP2BaseHecs = calculateHecsHelpRepayment(95000).repaymentAnnual;
+      expect(p2Base.hasHecsHelpDebt).toBe(true);
+      expect(p2Base.hecsRepaymentAnnual).toBeCloseTo(expectedP2BaseHecs, 4);
+      expect(p2Scen.hasHecsHelpDebt).toBe(false);
+      expect(p2Scen.hecsRepaymentAnnual).toBe(0);
+      expect(p2Scen.hecsRepaymentMonthly).toBe(0);
+      expect(p2Scen.spendableIncomeAnnual).toBeGreaterThan(p2Base.spendableIncomeAnnual);
+      expect(p2Scen.spendableIncomeAnnual).toBeCloseTo(
+        p2Base.spendableIncomeAnnual + expectedP2BaseHecs,
+        4
+      );
+    });
+
+    it('guards empty strings, whitespace, NaN, negative numbers, undefined, and null on scenario tax overrides', () => {
+      const partnerWithBaselineSacrifice: Partial<Partner> = {
+        id: 'p1',
+        name: 'Alex',
+        salary: 110000,
+        salaryFrequency: 'annual',
+        salarySacrificeAmount: 500,
+        salarySacrificeFrequency: 'monthly', // $6,000/yr baseline
+        hasHecsHelpDebt: true,
+        extraIncomes: []
+      };
+
+      const baseline = calculatePartnerPosition(partnerWithBaselineSacrifice)!;
+
+      // Blank, whitespace, NaN, undefined, and null should NOT overwrite baseline or yield NaN
+      for (const malformedSacrifice of ['', '   ', Number.NaN, undefined, null] as unknown[]) {
+        const pos = calculatePartnerPosition(partnerWithBaselineSacrifice, null, 100, {
+          salarySacrificeAnnual: malformedSacrifice as number | null | undefined,
+          hasHecsHelpDebt: null
+        })!;
+
+        expect(pos.salarySacrificeAnnual).toBe(6000);
+        expect(pos.taxableIncomeAnnual).toBe(baseline.taxableIncomeAnnual);
+        expect(pos.hasHecsHelpDebt).toBe(true);
+        expect(pos.hecsRepaymentAnnual).toBeCloseTo(baseline.hecsRepaymentAnnual, 4);
+        expect(Number.isFinite(pos.spendableIncomeMonthly)).toBe(true);
+        expect(Number.isFinite(pos.superMonthly)).toBe(true);
+      }
+
+      // Negative salarySacrificeAnnual clamps safely to $0 (never negative super or inflated taxable income)
+      const negPos = calculatePartnerPosition(partnerWithBaselineSacrifice, null, 100, {
+        salarySacrificeAnnual: -5000,
+        hasHecsHelpDebt: 'false' as unknown as boolean
+      })!;
+
+      expect(negPos.salarySacrificeAnnual).toBe(0);
+      expect(negPos.taxableIncomeAnnual).toBe(110000);
+      // Non-boolean 'false' string must fall back to partner boolean (true), not coerce blindly
+      expect(negPos.hasHecsHelpDebt).toBe(true);
+      expect(Number.isFinite(negPos.spendableIncomeMonthly)).toBe(true);
     });
   });
 });

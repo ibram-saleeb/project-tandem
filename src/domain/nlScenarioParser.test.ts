@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ATO_TAX_CONFIG } from '../config/atoTaxConfig.ts';
 import { calculateHousehold } from './calculator.ts';
 import { calculateMortgageRateStress } from './mortgage.ts';
 import { calculatePropertyPurchasePlan } from './propertyPlanner.ts';
@@ -674,6 +675,170 @@ describe('nlScenarioParser', () => {
       expect(hikeCalc.deltas!.totalExpensesMonthly).toBeCloseTo(expectedShock, 2);
       expect(hikeCalc.deltas!.netCashflowMonthly).toBeCloseTo(-expectedShock, 2);
     });
+
+    it('parses super salary sacrifice prompts (annual, monthly, stop/$0, and both partners)', () => {
+      const ctx = buildBaseContext();
+
+      const alexSac = parseScenarioPrompt('Alex salary sacrifices $10k to super', ctx);
+      expect(alexSac.ok).toBe(true);
+      expect(alexSac.confidence).toBe('high');
+      expect(alexSac.warnings).toEqual([]);
+      expect(alexSac.incomePatches).toEqual([
+        {
+          partnerKey: 'p1',
+          partnerName: 'Alex',
+          salary: null,
+          salaryPercent: 100,
+          salarySacrificeAnnual: 10000,
+          summary: 'Alex: $10,000/yr super sacrifice'
+        }
+      ]);
+      expect(alexSac.snapshot?.incomeOverrides?.p1?.salarySacrificeAnnual).toBe(10000);
+
+      const samMonthly = parseScenarioPrompt('Sam puts $500/mo into super', ctx);
+      expect(samMonthly.ok).toBe(true);
+      expect(samMonthly.confidence).toBe('high');
+      expect(samMonthly.incomePatches).toHaveLength(1);
+      expect(samMonthly.incomePatches[0]).toMatchObject({
+        partnerKey: 'p2',
+        partnerName: 'Sam',
+        salarySacrificeAnnual: 6000
+      });
+      expect(samMonthly.snapshot?.incomeOverrides?.p2?.salarySacrificeAnnual).toBe(6000);
+
+      const stopSac = parseScenarioPrompt('Alex stops salary sacrifice', ctx);
+      expect(stopSac.ok).toBe(true);
+      expect(stopSac.confidence).toBe('high');
+      expect(stopSac.incomePatches[0]).toMatchObject({
+        partnerKey: 'p1',
+        salarySacrificeAnnual: 0,
+        summary: 'Alex: $0/yr salary sacrifice'
+      });
+      expect(stopSac.snapshot?.incomeOverrides?.p1?.salarySacrificeAnnual).toBe(0);
+
+      const bothSac = parseScenarioPrompt('both salary sacrifice $5k', ctx);
+      expect(bothSac.ok).toBe(true);
+      expect(bothSac.confidence).toBe('high');
+      expect(bothSac.incomePatches).toHaveLength(2);
+      expect(bothSac.incomePatches.map((p) => [p.partnerKey, p.salarySacrificeAnnual])).toEqual([
+        ['p1', 5000],
+        ['p2', 5000]
+      ]);
+    });
+
+    it('emits concessional cap warning only when sacrifice exceeds ATO_TAX_CONFIG.superConcessionalCapAnnual', () => {
+      const ctx = buildBaseContext();
+      const cap = ATO_TAX_CONFIG.superConcessionalCapAnnual;
+
+      const atCap = parseScenarioPrompt(`Alex salary sacrifices $${cap} to super`, ctx);
+      expect(atCap.ok).toBe(true);
+      expect(atCap.warnings).toEqual([]);
+      expect(atCap.confidence).toBe('high');
+
+      const overCapAmount = cap + 2500;
+      const overCap = parseScenarioPrompt(`Alex salary sacrifices $${overCapAmount} to super`, ctx);
+      expect(overCap.ok).toBe(true);
+      expect(overCap.confidence).toBe('medium');
+      expect(overCap.incomePatches[0]?.salarySacrificeAnnual).toBe(overCapAmount);
+      expect(
+        overCap.warnings.some((w) => w.includes('concessional super cap') && w.includes(`$${cap.toLocaleString('en-AU')}`))
+      ).toBe(true);
+    });
+
+    it('parses HECS/HELP toggles and inherits partner across multi-clause super + HECS prompts', () => {
+      const ctx = buildBaseContext();
+
+      const alexPaysOff = parseScenarioPrompt('Alex pays off HECS', ctx);
+      expect(alexPaysOff.ok).toBe(true);
+      expect(alexPaysOff.confidence).toBe('high');
+      expect(alexPaysOff.incomePatches[0]).toMatchObject({
+        partnerKey: 'p1',
+        hasHecsHelpDebt: false,
+        summary: 'Alex: HECS/HELP paid off'
+      });
+
+      const alexNoHecs = parseScenarioPrompt("Alex doesn't have HECS", ctx);
+      expect(alexNoHecs.ok).toBe(true);
+      expect(alexNoHecs.incomePatches[0]).toMatchObject({
+        partnerKey: 'p1',
+        hasHecsHelpDebt: false
+      });
+
+      const samHasHecs = parseScenarioPrompt('Sam has HECS debt', ctx);
+      expect(samHasHecs.ok).toBe(true);
+      expect(samHasHecs.incomePatches[0]).toMatchObject({
+        partnerKey: 'p2',
+        hasHecsHelpDebt: true,
+        summary: 'Sam: HECS/HELP enabled'
+      });
+
+      // Multi-clause partner inheritance: second clause ("pays off HECS") inherits Sam (p2) cleanly
+      const multi = parseScenarioPrompt('Sam salary sacrifices $10k to super and pays off HECS', ctx);
+      expect(multi.ok).toBe(true);
+      expect(multi.confidence).toBe('high');
+      expect(multi.warnings).toEqual([]);
+      expect(multi.unmatchedSegments).toEqual([]);
+      expect(multi.incomePatches).toHaveLength(1);
+      expect(multi.incomePatches[0]).toMatchObject({
+        partnerKey: 'p2',
+        partnerName: 'Sam',
+        salary: null,
+        salaryPercent: 100,
+        salarySacrificeAnnual: 10000,
+        hasHecsHelpDebt: false
+      });
+      expect(multi.snapshot?.incomeOverrides?.p2).toEqual({
+        salary: null,
+        salaryPercent: 100,
+        salarySacrificeAnnual: 10000,
+        hasHecsHelpDebt: false
+      });
+      expect(multi.snapshot?.incomeOverrides?.p1).toEqual({
+        salary: null,
+        salaryPercent: 100
+      });
+
+      // Verify end-to-end ATO math when applying multi-clause snapshot
+      const nextState = addScenarioToState(DEFAULT_APP_STATE, multi.scenarioName, multi.snapshot);
+      const calc = calculateHousehold(nextState);
+      expect(calc.scenario!.p2!.salarySacrificeAnnual).toBe(10000);
+      expect(calc.scenario!.p2!.hasHecsHelpDebt).toBe(false);
+      expect(calc.scenario!.p2!.hecsRepaymentAnnual).toBe(0);
+      expect(calc.deltas!.totalSuperMonthly).toBeCloseTo((10000 * 0.85) / 12, 4);
+    });
+
+    it('rejects unary negative super amounts and parses HECS voluntary repayments as expenses rather than HECS toggles', () => {
+      const ctx = buildBaseContext();
+
+      const negSuperDollar = parseScenarioPrompt('Sam puts -$500/mo into super', ctx);
+      expect(negSuperDollar.ok).toBe(false);
+      expect(negSuperDollar.incomePatches).toEqual([]);
+      expect(negSuperDollar.expenseAdjustments).toEqual([]);
+      expect(negSuperDollar.snapshot).toBeNull();
+
+      const negSuperBare = parseScenarioPrompt('Alex salary sacrifices -500/mo to super', ctx);
+      expect(negSuperBare.ok).toBe(false);
+      expect(negSuperBare.snapshot).toBeNull();
+
+      for (const prompt of [
+        'Add HECS voluntary repayment $500/mo',
+        'Add HECS voluntary repayment 500/mo'
+      ]) {
+        const res = parseScenarioPrompt(prompt, ctx);
+        expect(res.ok).toBe(true);
+        expect(res.incomePatches).toEqual([]);
+        expect(res.expenseAdjustments).toHaveLength(1);
+        expect(res.expenseAdjustments[0]).toMatchObject({
+          label: 'HECS Voluntary Repayment',
+          amount: 500,
+          frequency: 'monthly',
+          category: 'Debt',
+          mode: 'add'
+        });
+        expect('hasHecsHelpDebt' in (res.snapshot?.incomeOverrides?.p1 || {})).toBe(false);
+        expect('hasHecsHelpDebt' in (res.snapshot?.incomeOverrides?.p2 || {})).toBe(false);
+      }
+    });
   });
 
   describe('validateRawScenarioPatch', () => {
@@ -786,6 +951,90 @@ describe('nlScenarioParser', () => {
       });
       // Boolean savingsTargetMonthly rejected (not coerced to 1)
       expect(result.savingsTargetMonthly).toBeNull();
+    });
+
+    it('validates salarySacrificeAnnual and hasHecsHelpDebt on AI JSON patches and warns over ATO concessional cap', () => {
+      const ctx = buildBaseContext();
+      const cap = ATO_TAX_CONFIG.superConcessionalCapAnnual;
+
+      const atCapPatch = validateRawScenarioPatch(
+        {
+          scenarioName: 'Super & HECS AI Plan',
+          incomePatches: [
+            {
+              partnerKey: 'p2',
+              salary: null,
+              salaryPercent: 100,
+              salarySacrificeAnnual: cap,
+              hasHecsHelpDebt: false
+            }
+          ]
+        },
+        ctx
+      );
+
+      expect(atCapPatch.ok).toBe(true);
+      expect(atCapPatch.warnings).toEqual([]);
+      expect(atCapPatch.confidence).toBe('high');
+      expect(atCapPatch.incomePatches[0]).toMatchObject({
+        partnerKey: 'p2',
+        salarySacrificeAnnual: cap,
+        hasHecsHelpDebt: false
+      });
+      expect(atCapPatch.snapshot?.incomeOverrides?.p2).toEqual({
+        salary: null,
+        salaryPercent: 100,
+        salarySacrificeAnnual: cap,
+        hasHecsHelpDebt: false
+      });
+
+      const overCapPatch = validateRawScenarioPatch(
+        {
+          scenarioName: 'Over Cap Plan',
+          incomePatches: [
+            {
+              partnerKey: 'p1',
+              salary: null,
+              salaryPercent: 100,
+              salarySacrificeAnnual: cap + 5000,
+              hasHecsHelpDebt: true
+            }
+          ]
+        },
+        ctx
+      );
+
+      expect(overCapPatch.ok).toBe(true);
+      expect(overCapPatch.confidence).toBe('high');
+      expect(
+        overCapPatch.warnings.some(
+          (w) => w.includes('concessional super cap') && w.includes(`$${cap.toLocaleString('en-AU')}`)
+        )
+      ).toBe(true);
+
+      // Malformed negative / boolean / string tax override fields are rejected cleanly
+      const malformedPatch = validateRawScenarioPatch(
+        {
+          scenarioName: 'Sanitized Tax Overrides',
+          incomePatches: [
+            {
+              partnerKey: 'p1',
+              salary: 120000,
+              salaryPercent: 100,
+              salarySacrificeAnnual: -1000 as never,
+              hasHecsHelpDebt: 'false' as never
+            }
+          ]
+        },
+        ctx
+      );
+
+      expect(malformedPatch.ok).toBe(true);
+      expect(malformedPatch.warnings).toEqual([]);
+      expect(malformedPatch.snapshot?.incomeOverrides?.p1).toEqual({
+        salary: 120000,
+        salaryPercent: 100
+      });
     });
   });
 });

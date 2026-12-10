@@ -50,7 +50,8 @@ export function NlScenarioBar({
     () => [
       `What if ${p1Name} drops to 3 days a week and childcare costs $140/day for 3 days?`,
       'Interest rates jump 1.5% on our $750k mortgage',
-      'Buy a $950k house in NSW with 15% deposit'
+      'Buy a $950k house in NSW with 15% deposit',
+      `${p1Name} salary sacrifices $10k to super and pays off HECS`
     ],
     [p1Name]
   );

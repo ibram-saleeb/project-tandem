@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   canShowWebStripeCheckout,
+  FREE_SCENARIO_LIMIT,
+  hasProFeatureAccess,
   isAndroidTwaContext,
   PRO_BILLING_CONFIG
 } from './proBillingConfig.ts';
@@ -19,7 +21,8 @@ describe('proBillingConfig', () => {
       );
       expect(PRO_BILLING_CONFIG.isTestMode).toBe(true);
       expect(PRO_BILLING_CONFIG.supportEmail).toBe('support@projecttandem.app');
-      expect(PRO_BILLING_CONFIG.includedHighlights.length).toBeGreaterThanOrEqual(3);
+      expect(PRO_BILLING_CONFIG.includedHighlights.length).toBeGreaterThanOrEqual(4);
+      expect(FREE_SCENARIO_LIMIT).toBe(2);
     });
   });
 
@@ -98,6 +101,80 @@ describe('proBillingConfig', () => {
       expect(
         canShowWebStripeCheckout({
           proCheckoutEnabled: true,
+          scope: { referrer: 'https://projecttandem.app/' }
+        })
+      ).toBe(true);
+    });
+  });
+
+  describe('hasProFeatureAccess', () => {
+    it('returns true by default when proCheckoutEnabled is false regardless of isPro', () => {
+      expect(
+        hasProFeatureAccess({
+          proCheckoutEnabled: false,
+          isPro: false,
+          scope: { referrer: '' }
+        })
+      ).toBe(true);
+
+      expect(
+        hasProFeatureAccess({
+          proCheckoutEnabled: false,
+          isPro: true,
+          scope: { referrer: 'https://projecttandem.app/' }
+        })
+      ).toBe(true);
+    });
+
+    it('returns true inside Android TWA even when proCheckoutEnabled is true and isPro is false', () => {
+      expect(
+        hasProFeatureAccess({
+          proCheckoutEnabled: true,
+          isPro: false,
+          scope: { referrer: 'android-app://app.pages.project_tandem.twa' }
+        })
+      ).toBe(true);
+
+      expect(
+        hasProFeatureAccess({
+          proCheckoutEnabled: true,
+          isPro: false,
+          scope: { referrer: 'ANDROID-APP://APP.PAGES.PROJECT_TANDEM.TWA' }
+        })
+      ).toBe(true);
+    });
+
+    it('returns false on standard web when proCheckoutEnabled is true and isPro is false', () => {
+      expect(
+        hasProFeatureAccess({
+          proCheckoutEnabled: true,
+          isPro: false,
+          scope: { referrer: '' }
+        })
+      ).toBe(false);
+
+      expect(
+        hasProFeatureAccess({
+          proCheckoutEnabled: true,
+          isPro: false,
+          scope: { referrer: 'https://projecttandem.app/' }
+        })
+      ).toBe(false);
+    });
+
+    it('returns true on standard web when proCheckoutEnabled is true and isPro is true', () => {
+      expect(
+        hasProFeatureAccess({
+          proCheckoutEnabled: true,
+          isPro: true,
+          scope: { referrer: '' }
+        })
+      ).toBe(true);
+
+      expect(
+        hasProFeatureAccess({
+          proCheckoutEnabled: true,
+          isPro: true,
           scope: { referrer: 'https://projecttandem.app/' }
         })
       ).toBe(true);

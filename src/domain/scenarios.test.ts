@@ -112,6 +112,59 @@ describe('domain/scenarios â€” Canonical Scenario Lifecycle & Isolation', (
       const explicitZeroExpenses = createScenarioSnapshot('Zero Exp', { expensesOverride: [] });
       expect(explicitZeroExpenses.expensesOverride).toEqual([]);
     });
+
+    it('preserves valid salarySacrificeAnnual and hasHecsHelpDebt overrides while sanitizing malformed values', () => {
+      const valid = createScenarioSnapshot('Super & HECS', {
+        incomeOverrides: {
+          p1: { salary: null, salaryPercent: 100, salarySacrificeAnnual: 0, hasHecsHelpDebt: false },
+          p2: { salary: 95000, salaryPercent: 100, salarySacrificeAnnual: 12000, hasHecsHelpDebt: true }
+        }
+      });
+
+      expect(valid.incomeOverrides.p1).toEqual({
+        salary: null,
+        salaryPercent: 100,
+        salarySacrificeAnnual: 0,
+        hasHecsHelpDebt: false
+      });
+      expect(valid.incomeOverrides.p2).toEqual({
+        salary: 95000,
+        salaryPercent: 100,
+        salarySacrificeAnnual: 12000,
+        hasHecsHelpDebt: true
+      });
+
+      const malformedCases: Array<unknown> = ['', '   ', Number.NaN, undefined, null];
+      for (const bad of malformedCases) {
+        const sanitized = createScenarioSnapshot('Malformed Tax Overrides', {
+          incomeOverrides: {
+            p1: {
+              salary: bad as never,
+              salaryPercent: 100,
+              salarySacrificeAnnual: bad as never,
+              hasHecsHelpDebt: bad as never
+            },
+            p2: {
+              salary: null,
+              salaryPercent: 100,
+              salarySacrificeAnnual: -5000,
+              hasHecsHelpDebt: 'false' as never
+            }
+          }
+        });
+
+        expect(sanitized.incomeOverrides.p1).toEqual({ salary: null, salaryPercent: 100 });
+        expect('salarySacrificeAnnual' in sanitized.incomeOverrides.p1).toBe(false);
+        expect('hasHecsHelpDebt' in sanitized.incomeOverrides.p1).toBe(false);
+
+        expect(sanitized.incomeOverrides.p2).toEqual({
+          salary: null,
+          salaryPercent: 100,
+          salarySacrificeAnnual: 0
+        });
+        expect('hasHecsHelpDebt' in sanitized.incomeOverrides.p2).toBe(false);
+      }
+    });
   });
 
   describe('updateActiveScenarioInState', () => {

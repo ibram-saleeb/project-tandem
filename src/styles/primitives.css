@@ -419,6 +419,7 @@
 .export-card-header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1256,7 +1257,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
   text-decoration: none;
+}
+
+.about-labs-row .about-pro-cta {
+  align-self: center;
 }
 
 .about-pro-active-note {

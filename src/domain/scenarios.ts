@@ -14,9 +14,21 @@ function toNonNegativeNumber(value: unknown, fallback = 0): number {
 }
 
 function normalizeSalaryOverride(value: unknown): number | null {
-  if (value === null || value === undefined || value === '') return null;
-  const num = Number(value);
-  return Number.isFinite(num) ? Math.max(0, num) : null;
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? Math.max(0, value) : null;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    return Number.isFinite(num) ? Math.max(0, num) : null;
+  }
+  return null;
+}
+
+function normalizeOptionalBoolean(value: unknown): boolean | undefined {
+  return typeof value === 'boolean' ? value : undefined;
 }
 
 function cloneIncomeOverrides(
@@ -25,14 +37,23 @@ function cloneIncomeOverrides(
     p2?: Partial<ScenarioIncomeOverrides['p2']>;
   }> | null
 ): ScenarioIncomeOverrides {
+  const p1Sacrifice = normalizeSalaryOverride(overrides?.p1?.salarySacrificeAnnual);
+  const p1Hecs = normalizeOptionalBoolean(overrides?.p1?.hasHecsHelpDebt);
+  const p2Sacrifice = normalizeSalaryOverride(overrides?.p2?.salarySacrificeAnnual);
+  const p2Hecs = normalizeOptionalBoolean(overrides?.p2?.hasHecsHelpDebt);
+
   return {
     p1: {
       salary: normalizeSalaryOverride(overrides?.p1?.salary),
-      salaryPercent: toNonNegativeNumber(overrides?.p1?.salaryPercent, 100)
+      salaryPercent: toNonNegativeNumber(overrides?.p1?.salaryPercent, 100),
+      ...(p1Sacrifice !== null ? { salarySacrificeAnnual: p1Sacrifice } : {}),
+      ...(p1Hecs !== undefined ? { hasHecsHelpDebt: p1Hecs } : {})
     },
     p2: {
       salary: normalizeSalaryOverride(overrides?.p2?.salary),
-      salaryPercent: toNonNegativeNumber(overrides?.p2?.salaryPercent, 100)
+      salaryPercent: toNonNegativeNumber(overrides?.p2?.salaryPercent, 100),
+      ...(p2Sacrifice !== null ? { salarySacrificeAnnual: p2Sacrifice } : {}),
+      ...(p2Hecs !== undefined ? { hasHecsHelpDebt: p2Hecs } : {})
     }
   };
 }

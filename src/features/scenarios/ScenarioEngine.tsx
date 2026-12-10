@@ -1,4 +1,10 @@
 import { useState, useEffect, useRef, type ChangeEvent, type FormEvent } from 'react';
+import {
+  FREE_SCENARIO_LIMIT,
+  PRO_BILLING_CONFIG,
+  hasProFeatureAccess
+} from '../../config/proBillingConfig.ts';
+import type { ProEntitlement } from '../../state/proEntitlement.ts';
 import { formatMoney } from '../../utils/formatters.ts';
 import { buildPropertyScenarioExpenses } from '../../domain/propertyPlanner.ts';
 import type { ScenarioSnapshotInput } from '../../domain/scenarios.ts';
@@ -43,6 +49,8 @@ export interface ScenarioEngineProps {
   activeToolTab?: ScenarioToolTab;
   onToolTabChange?: (tool: ScenarioToolTab) => void;
   labsAiEnabled?: boolean;
+  showWebProCheckout?: boolean;
+  proEntitlement?: ProEntitlement;
 }
 
 export function ScenarioEngine({
@@ -57,7 +65,9 @@ export function ScenarioEngine({
   baselineExpenses,
   activeToolTab,
   onToolTabChange,
-  labsAiEnabled = false
+  labsAiEnabled = false,
+  showWebProCheckout = false,
+  proEntitlement
 }: ScenarioEngineProps) {
   const [internalTool, setInternalTool] = useState<ScenarioToolTab>('life');
   const activeTool = activeToolTab ?? internalTool;
@@ -85,6 +95,11 @@ export function ScenarioEngine({
   const otherPartnerName = targetPartner === 'p1' ? p2Name : p1Name;
 
   const multiScenarios = scenarioData?.multiScenarios || [];
+  const scenarioLimitReached =
+    !hasProFeatureAccess({
+      proCheckoutEnabled: showWebProCheckout,
+      isPro: Boolean(proEntitlement?.isPro)
+    }) && multiScenarios.length >= FREE_SCENARIO_LIMIT;
   const activeScenarioId = scenarioData?.activeScenarioId;
   const activeCalc =
     multiScenarios.find((s) => s.id === activeScenarioId) || multiScenarios[0] || null;
@@ -199,6 +214,7 @@ export function ScenarioEngine({
 
   const handleConfirmSave = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (scenarioLimitReached) return;
     const trimmed = saveNameInput.trim();
     if (!trimmed) return;
     onAddScenario?.(trimmed, {
@@ -536,16 +552,27 @@ export function ScenarioEngine({
         >
           Reset
         </button>
-        <button
-          type="button"
-          className="btn btn-primary scenario-save-btn"
-          onClick={openSaveForm}
-        >
-          {justSaved ? 'Saved ✓' : 'Save scenario'}
-        </button>
+        {scenarioLimitReached ? (
+          <a
+            href={PRO_BILLING_CONFIG.stripePaymentLinkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary scenario-save-btn"
+          >
+            Unlock Unlimited Scenarios ({PRO_BILLING_CONFIG.priceLabel})
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-primary scenario-save-btn"
+            onClick={openSaveForm}
+          >
+            {justSaved ? 'Saved ✓' : 'Save scenario'}
+          </button>
+        )}
       </div>
 
-          {isNamingSave && (
+          {isNamingSave && !scenarioLimitReached && (
             <form onSubmit={handleConfirmSave} className="scenario-save-form">
               <input
                 type="text"

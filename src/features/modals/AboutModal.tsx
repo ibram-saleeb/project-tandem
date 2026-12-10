@@ -1,7 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Sparkles, Check, ShieldCheck, Share2, ExternalLink, X, MessageSquarePlus } from 'lucide-react';
 import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
-import { PRO_BILLING_CONFIG } from '../../config/proBillingConfig.ts';
+import {
+  PRO_BILLING_CONFIG,
+  canShowWebStripeCheckout,
+  hasProFeatureAccess
+} from '../../config/proBillingConfig.ts';
 import type { ProEntitlement } from '../../state/proEntitlement.ts';
 import {
   detectOnDeviceAiAvailability,
@@ -115,6 +119,14 @@ export function AboutModal({
     copyAppLink();
   };
 
+  const effectiveShowWebProCheckout = canShowWebStripeCheckout({
+    proCheckoutEnabled: showWebProCheckout
+  });
+  const canUseProFeatures = hasProFeatureAccess({
+    proCheckoutEnabled: showWebProCheckout,
+    isPro: Boolean(proEntitlement?.isPro)
+  });
+
   const capFormatted = ATO_TAX_CONFIG.superConcessionalCapAnnual.toLocaleString('en-AU');
 
   const includedFeatures = [
@@ -224,7 +236,7 @@ export function AboutModal({
             </div>
           </div>
 
-          {showWebProCheckout && (
+          {effectiveShowWebProCheckout && (
             <div className="about-pro-card" role="region" aria-label="Lifetime Pro web upgrade">
               <div className="about-pro-header">
                 <div className="about-labs-title-row">
@@ -240,8 +252,9 @@ export function AboutModal({
 
               {proEntitlement?.isPro ? (
                 <p className="about-pro-active-note">
-                  Lifetime Pro is active on this device. Need help? Contact{' '}
-                  <strong>{PRO_BILLING_CONFIG.supportEmail}</strong>.
+                  Lifetime Pro is active on this device. Switching devices or cleared browser
+                  storage? Email <strong>{PRO_BILLING_CONFIG.supportEmail}</strong> with your
+                  Stripe receipt for a free re-activation link.
                 </p>
               ) : (
                 <>
@@ -259,6 +272,11 @@ export function AboutModal({
                     <span>Unlock Lifetime Pro ({PRO_BILLING_CONFIG.priceLabel})</span>
                     <ExternalLink size={14} aria-hidden="true" />
                   </a>
+                  <p className="about-pro-active-note">
+                    Core ATO calculator, 2 saved scenarios, Property Planner &amp; JSON/CSV backups
+                    stay free forever. Need to restore Pro on another device? Email{' '}
+                    <strong>{PRO_BILLING_CONFIG.supportEmail}</strong> with your Stripe receipt.
+                  </p>
                 </>
               )}
             </div>
@@ -270,7 +288,11 @@ export function AboutModal({
                 <div>
                   <div className="about-labs-title-row">
                     <strong className="about-feature-title">Natural-Language Input Helper</strong>
-                    <span className="nl-labs-badge">Labs · On-Device</span>
+                    <span className="nl-labs-badge">
+                      {effectiveShowWebProCheckout && !canUseProFeatures
+                        ? 'Lifetime Pro'
+                        : 'Labs · On-Device'}
+                    </span>
                   </div>
                   <p className="about-feature-desc">
                     Describe what-if scenarios or paste expense lists in plain English.{' '}
@@ -279,16 +301,29 @@ export function AboutModal({
                       : 'Uses the built-in local parser (zero cloud data).'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={labsAiEnabled}
-                  aria-label="Enable Natural-Language Input Helper (Labs)"
-                  className={`about-labs-toggle ${labsAiEnabled ? 'active' : ''}`}
-                  onClick={() => onToggleLabsAi(!labsAiEnabled)}
-                >
-                  <span className="about-labs-toggle-thumb" />
-                </button>
+                {effectiveShowWebProCheckout && !canUseProFeatures ? (
+                  <a
+                    href={PRO_BILLING_CONFIG.stripePaymentLinkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary btn-sm about-pro-cta"
+                    aria-label={`Unlock Natural-Language Input Helper with Lifetime Pro (${PRO_BILLING_CONFIG.priceLabel})`}
+                  >
+                    <span>Unlock</span>
+                    <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={labsAiEnabled}
+                    aria-label="Enable Natural-Language Input Helper (Labs)"
+                    className={`about-labs-toggle ${labsAiEnabled ? 'active' : ''}`}
+                    onClick={() => onToggleLabsAi(!labsAiEnabled)}
+                  >
+                    <span className="about-labs-toggle-thumb" />
+                  </button>
+                )}
               </div>
             </div>
           )}

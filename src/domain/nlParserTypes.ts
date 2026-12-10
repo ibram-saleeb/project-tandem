@@ -28,6 +28,8 @@ export interface NlPartnerIncomePatch {
   partnerName: string;
   salary: number | null;
   salaryPercent: number;
+  salarySacrificeAnnual?: number | null;
+  hasHecsHelpDebt?: boolean | null;
   summary: string;
 }
 

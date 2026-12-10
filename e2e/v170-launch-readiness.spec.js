@@ -8,7 +8,7 @@ import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 const ROOT_DIR = process.cwd();
 const INDEX_HTML_PATH = path.resolve(ROOT_DIR, 'index.html');
 const DIST_INDEX_HTML_PATH = path.resolve(ROOT_DIR, 'dist', 'index.html');
-const FEATURE_GRAPHIC_URL = 'https://projecttandem.app/store-assets/feature-graphic-1024x500.png';
+const OG_CARD_URL = 'https://projecttandem.app/og-card.png';
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function extractScriptTags(html) {
@@ -99,9 +99,12 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
       );
       expect(findMetaContent(metaTags, 'property', 'og:description')).toContain('100% local-first');
       expect(findMetaContent(metaTags, 'property', 'og:url')).toBe('https://projecttandem.app/');
-      expect(findMetaContent(metaTags, 'property', 'og:image')).toBe(FEATURE_GRAPHIC_URL);
-      expect(findMetaContent(metaTags, 'property', 'og:image:width')).toBe('1024');
-      expect(findMetaContent(metaTags, 'property', 'og:image:height')).toBe('500');
+      expect(findMetaContent(metaTags, 'property', 'og:image')).toBe(OG_CARD_URL);
+      expect(findMetaContent(metaTags, 'property', 'og:image:width')).toBe('1200');
+      expect(findMetaContent(metaTags, 'property', 'og:image:height')).toBe('630');
+      expect(findMetaContent(metaTags, 'property', 'og:image:alt')).toBe(
+        'Project Tandem — Household Financial Clarity for Australian Couples'
+      );
 
       // Twitter Card metadata
       expect(findMetaContent(metaTags, 'name', 'twitter:card')).toBe('summary_large_image');
@@ -109,7 +112,7 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
         'Project Tandem — Household Financial Clarity'
       );
       expect(findMetaContent(metaTags, 'name', 'twitter:description')).toContain('100% local-first');
-      expect(findMetaContent(metaTags, 'name', 'twitter:image')).toBe(FEATURE_GRAPHIC_URL);
+      expect(findMetaContent(metaTags, 'name', 'twitter:image')).toBe(OG_CARD_URL);
     }
 
     // Verify public/privacy.html and public/manifest.json are served and updated
@@ -126,8 +129,9 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
     expect(manifest.screenshots.some((s) => s.src === '/screenshots/screenshot-desktop.png' && s.sizes === '1024x500')).toBe(true);
   });
 
-  test('V170-02: Store assets, PWA screenshots, and touch icons exist, are non-empty, and match valid PNG signatures & dimensions', () => {
+  test('V170-02: Store assets, OG card, PWA screenshots, and touch icons exist, are non-empty, and match valid PNG signatures & dimensions', () => {
     const expectedAssets = [
+      { relPath: 'public/og-card.png', width: 1200, height: 630 },
       { relPath: 'public/store-assets/app-icon-512x512.png', width: 512, height: 512 },
       { relPath: 'public/store-assets/feature-graphic-1024x500.png', width: 1024, height: 500 },
       { relPath: 'public/store-assets/screenshot-1-overview.png', width: 1082, height: 2402 },

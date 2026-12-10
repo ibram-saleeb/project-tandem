@@ -155,6 +155,10 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
 
       expect(rootHeaders.get('x-frame-options')).toBe('DENY');
       expect(rootHeaders.get('x-content-type-options')).toBe('nosniff');
+      expect(rootHeaders.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+      expect(rootHeaders.get('permissions-policy')).toBe(
+        'camera=(), microphone=(self), geolocation=()'
+      );
 
       const csp = rootHeaders.get('content-security-policy') || '';
       const directives = parseCspDirectives(csp);
@@ -350,7 +354,7 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
     }
   });
 
-  test('INFRA-06: GET /robots.txt returns HTTP 200 non-HTML directives and index.html loads non-blocking Google Fonts without inline onload', async ({ request }) => {
+  test('INFRA-06: GET /robots.txt, /sitemap.xml, and /og-card.png return valid SEO assets and index.html loads non-blocking Google Fonts without inline onload', async ({ request }) => {
     const robotsRes = await request.get('/robots.txt');
     expect(robotsRes.status()).toBe(200);
     const robotsContentType = robotsRes.headers()['content-type'] || '';
@@ -359,7 +363,25 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
     const robotsBody = await robotsRes.text();
     expect(robotsBody).toContain('User-agent: *');
     expect(robotsBody).toContain('Allow: /');
+    expect(robotsBody).toContain('Sitemap: https://projecttandem.app/sitemap.xml');
     expect(robotsBody).not.toMatch(/<!doctype\s+html|<html/i);
+
+    const sitemapRes = await request.get('/sitemap.xml');
+    expect(sitemapRes.status()).toBe(200);
+    const sitemapBody = await sitemapRes.text();
+    expect(sitemapBody).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(sitemapBody).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(sitemapBody).toContain('<loc>https://projecttandem.app/</loc>');
+    expect(sitemapBody).toContain('<loc>https://projecttandem.app/privacy.html</loc>');
+
+    const ogCardRes = await request.get('/og-card.png');
+    expect(ogCardRes.status()).toBe(200);
+    expect(ogCardRes.headers()['content-type'] || '').toContain('image/png');
+    const ogBuf = await ogCardRes.body();
+    expect(ogBuf.length).toBeGreaterThan(1000);
+    expect(ogBuf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
+    expect(ogBuf.readUInt32BE(16)).toBe(1200);
+    expect(ogBuf.readUInt32BE(20)).toBe(630);
 
     const indexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
     const fontsLinkMatch = indexHtml.match(/<link\b[^>]*\bid=["']google-fonts-stylesheet["'][^>]*>/i);
