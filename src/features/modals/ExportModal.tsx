@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, type ChangeEvent } from 'react';
-import { X, Download, Upload, FileText, FileCode, CheckCircle, AlertCircle } from 'lucide-react';
+import { X, Download, Upload, FileText, FileCode, Printer, CheckCircle, AlertCircle } from 'lucide-react';
 import {
   exportStateToJson,
   exportStateToCsv,
@@ -54,6 +54,12 @@ export function ExportModal({
 
   const handleDownloadCsv = () => {
     exportStateToCsv(appState, calculatedData);
+  };
+
+  const handlePrintPdf = () => {
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+    }
   };
 
   const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
@@ -144,6 +150,20 @@ export function ExportModal({
                 <Download className="icon-sm" /> Download CSV Report
               </button>
             </div>
+          </div>
+
+          <div className="export-card export-print-card">
+            <div className="export-card-header">
+              <Printer className="icon-md text-primary" aria-hidden="true" />
+              <h4>1-Page PDF / Print Summary</h4>
+            </div>
+            <p className="export-card-desc">
+              Clean A4 household snapshot of take-home pay, ATO tax &amp; super, expense breakdown,
+              and active What-If scenario — ideal for money dates or mortgage broker meetings.
+            </p>
+            <button type="button" className="btn btn-secondary btn-block" onClick={handlePrintPdf}>
+              <Printer className="icon-sm" aria-hidden="true" /> Print / Save as PDF
+            </button>
           </div>
 
           <hr className="export-divider" />

@@ -97,6 +97,52 @@ test.describe('Tandem — Household Financial Clarity E2E Suite', () => {
     // Verify modal appears
     await expect(page.locator('.modal-content')).toBeVisible();
   });
+
+  test('1-Page Printable / PDF Household Clarity Summary & Print Media Layout', async ({ page }) => {
+    // Verify print sheet is hidden on screen media
+    const printReport = page.locator('.print-only-report');
+    await expect(printReport).toBeHidden();
+    await expect(printReport).toHaveCSS('display', 'none');
+
+    // Open Backup, Export & Restore modal
+    await page.click('.sidebar-meta-btn:has-text("Export")');
+    await expect(page.locator('.modal-title')).toContainText('Backup, Export & Restore');
+
+    // Verify 1-Page PDF / Print Summary section and button are visible
+    await expect(page.getByRole('heading', { name: '1-Page PDF / Print Summary' })).toBeVisible();
+    const printBtn = page.getByRole('button', { name: 'Print / Save as PDF' });
+    await expect(printBtn).toBeVisible();
+
+    // Stub window.print and click Print / Save as PDF
+    await page.evaluate(() => {
+      window.__printCallCount = 0;
+      window.print = () => {
+        window.__printCallCount += 1;
+      };
+    });
+    await printBtn.click();
+    const printCalls = await page.evaluate(() => window.__printCallCount);
+    expect(printCalls).toBe(1);
+
+    // Emulate print media and verify A4 summary sheet is shown while main shell is hidden
+    await page.emulateMedia({ media: 'print' });
+    await expect(printReport).toBeVisible();
+    await expect(page.locator('.main-content-layout')).toBeHidden();
+    await expect(page.locator('.print-report-title')).toContainText(
+      'Project Tandem — Household Clarity Summary'
+    );
+    await expect(
+      printReport.getByRole('heading', { name: /Partner Income, Tax & Super Breakdown/i })
+    ).toBeVisible();
+    await expect(printReport.locator('table.print-table').first()).toContainText('Alex');
+    await expect(printReport.locator('table.print-table').first()).toContainText('Sam');
+    await expect(
+      printReport.getByRole('heading', { name: /Monthly Expense Breakdown/i })
+    ).toBeVisible();
+    await expect(printReport.locator('.print-report-footer')).toContainText(
+      /general information, not personal financial/i
+    );
+  });
 });
 
 

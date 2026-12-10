@@ -16,6 +16,7 @@ import { ExpenseSection } from './features/expenses/ExpenseSection.tsx';
 import { ScenarioEngine, type ScenarioToolTab } from './features/scenarios/ScenarioEngine.tsx';
 import { AssumptionsModal } from './features/modals/AssumptionsModal.tsx';
 import { ExportModal } from './features/modals/ExportModal.tsx';
+import { HouseholdSummaryPrintSheet } from './features/modals/HouseholdSummaryPrintSheet.tsx';
 import FeedbackModal from './features/modals/FeedbackModal.tsx';
 import { AboutModal } from './features/modals/AboutModal.tsx';
 
@@ -327,6 +328,9 @@ export default function App() {
         labsAiEnabled={labsAiEnabled}
         onToggleLabsAi={handleToggleLabsAi}
       />
+
+      {/* Dedicated 1-Page A4 Print / PDF Summary Sheet (hidden on screen) */}
+      <HouseholdSummaryPrintSheet appState={appState} calculatedData={calculatedData} />
     </div>
   );
 }
