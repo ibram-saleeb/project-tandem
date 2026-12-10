@@ -1,6 +1,14 @@
-import { useState, useMemo, useCallback, useRef } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { annualiseAmount, calculateHousehold } from './domain/calculator.ts';
 import { resolveFeatureFlags, setStoredFeatureFlag } from './config/featureFlags.ts';
+import { canShowWebStripeCheckout, isAndroidTwaContext } from './config/proBillingConfig.ts';
+import {
+  activateProEntitlement,
+  buildCleanUrlWithoutProParam,
+  detectProActivationFromSearch,
+  readProEntitlement,
+  type ProEntitlement
+} from './state/proEntitlement.ts';
 import { resolveActiveScenario, type ScenarioSnapshotInput } from './domain/scenarios.ts';
 import type { ActiveTab, ClosedMonthRecord, ContextualInsight, Partner } from './domain/types.ts';
 import { useHouseholdStore } from './state/useHouseholdStore.ts';
@@ -32,9 +40,42 @@ export default function App() {
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(
     () => !appState.onboardingCompleted
   );
-  const [labsAiEnabled, setLabsAiEnabled] = useState<boolean>(() => resolveFeatureFlags().labsAi);
-  const [celebrationToast, setCelebrationToast] = useState<CelebrationToastData | null>(null);
-  const toastCounterRef = useRef(0);
+  const [initialFlags] = useState(() => resolveFeatureFlags());
+  const [labsAiEnabled, setLabsAiEnabled] = useState<boolean>(initialFlags.labsAi);
+  const [proBootstrap] = useState<{
+    entitlement: ProEntitlement;
+    justActivated: boolean;
+  }>(() => {
+    if (
+      typeof window !== 'undefined' &&
+      !isAndroidTwaContext() &&
+      detectProActivationFromSearch(window.location.search)
+    ) {
+      return {
+        entitlement: activateProEntitlement('stripe_web'),
+        justActivated: true
+      };
+    }
+    return {
+      entitlement: readProEntitlement(),
+      justActivated: false
+    };
+  });
+  const proEntitlement = proBootstrap.entitlement;
+  const showWebProCheckout = useMemo(
+    () => canShowWebStripeCheckout({ proCheckoutEnabled: initialFlags.proCheckout }),
+    [initialFlags.proCheckout]
+  );
+  const [celebrationToast, setCelebrationToast] = useState<CelebrationToastData | null>(() =>
+    proBootstrap.justActivated
+      ? {
+          id: 1,
+          title: 'Lifetime Pro unlocked',
+          detail: 'Thank you for supporting Project Tandem on web.'
+        }
+      : null
+  );
+  const toastCounterRef = useRef(proBootstrap.justActivated ? 1 : 0);
 
   const handleToggleLabsAi = useCallback((nextEnabled: boolean) => {
     const updated = setStoredFeatureFlag('labsAi', nextEnabled);
@@ -49,6 +90,14 @@ export default function App() {
   const dismissCelebration = useCallback(() => {
     setCelebrationToast(null);
   }, []);
+
+  useEffect(() => {
+    if (!proBootstrap.justActivated || typeof window === 'undefined') return;
+    const cleanUrl = buildCleanUrlWithoutProParam(window.location.href);
+    if (cleanUrl && window.history?.replaceState) {
+      window.history.replaceState(null, '', cleanUrl);
+    }
+  }, [proBootstrap.justActivated]);
 
   // Recalculate household calculations live on every state change
   const calculatedData = useMemo(() => {
@@ -327,6 +376,8 @@ export default function App() {
         }}
         labsAiEnabled={labsAiEnabled}
         onToggleLabsAi={handleToggleLabsAi}
+        showWebProCheckout={showWebProCheckout}
+        proEntitlement={proEntitlement}
       />
 
       {/* Dedicated 1-Page A4 Print / PDF Summary Sheet (hidden on screen) */}

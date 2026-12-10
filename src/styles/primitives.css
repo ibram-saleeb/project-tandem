@@ -1210,6 +1210,62 @@
   border: 1px solid var(--border-color);
 }
 
+.about-pro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(22, 91, 70, 0.05);
+  border: 1px solid rgba(22, 91, 70, 0.24);
+}
+
+.about-pro-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.about-pro-price-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.about-pro-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.about-pro-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.about-pro-active-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--primary);
+  line-height: 1.45;
+}
+
 .about-labs-row {
   display: flex;
   align-items: center;

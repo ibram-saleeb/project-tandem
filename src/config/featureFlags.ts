@@ -1,13 +1,15 @@
-export type FeatureFlagKey = 'labsAi';
+export type FeatureFlagKey = 'labsAi' | 'proCheckout';
 
 export interface FeatureFlags {
   labsAi: boolean;
+  proCheckout: boolean;
 }
 
 export const FEATURE_FLAGS_STORAGE_KEY = 'project_tandem_feature_flags_v1';
 
 export const DEFAULT_FEATURE_FLAGS: Readonly<FeatureFlags> = Object.freeze({
-  labsAi: false
+  labsAi: false,
+  proCheckout: false
 });
 
 export interface FeatureFlagReadOptions {
@@ -71,6 +73,9 @@ function readStoredFlags(storage: Pick<Storage, 'getItem'> | null): Partial<Feat
     if (typeof candidate.labsAi === 'boolean') {
       result.labsAi = candidate.labsAi;
     }
+    if (typeof candidate.proCheckout === 'boolean') {
+      result.proCheckout = candidate.proCheckout;
+    }
     return result;
   } catch {
     return {};
@@ -95,6 +100,7 @@ export function resolveFeatureFlags(options: FeatureFlagReadOptions = {}): Featu
         : '';
 
   let queryLabsAi: boolean | null = null;
+  let queryProCheckout: boolean | null = null;
   if (search) {
     try {
       const params = new URLSearchParams(search);
@@ -106,8 +112,15 @@ export function resolveFeatureFlags(options: FeatureFlagReadOptions = {}): Featu
           .filter(Boolean);
         if (tokens.includes('ai')) {
           queryLabsAi = true;
-        } else {
-          queryLabsAi = parseQueryBoolean(labsParam);
+        }
+        if (tokens.includes('pro')) {
+          queryProCheckout = true;
+        }
+        if (!tokens.includes('ai') && !tokens.includes('pro')) {
+          const parsedBool = parseQueryBoolean(labsParam);
+          if (parsedBool !== null) {
+            queryLabsAi = parsedBool;
+          }
         }
       }
       const explicitAi = params.get('labsAi');
@@ -117,13 +130,21 @@ export function resolveFeatureFlags(options: FeatureFlagReadOptions = {}): Featu
           queryLabsAi = parsed;
         }
       }
+      const explicitPro = params.get('proCheckout');
+      if (explicitPro !== null) {
+        const parsed = parseQueryBoolean(explicitPro);
+        if (parsed !== null) {
+          queryProCheckout = parsed;
+        }
+      }
     } catch {
       // Ignore malformed query strings
     }
   }
 
   return {
-    labsAi: queryLabsAi ?? stored.labsAi ?? DEFAULT_FEATURE_FLAGS.labsAi
+    labsAi: queryLabsAi ?? stored.labsAi ?? DEFAULT_FEATURE_FLAGS.labsAi,
+    proCheckout: queryProCheckout ?? stored.proCheckout ?? DEFAULT_FEATURE_FLAGS.proCheckout
   };
 }
 

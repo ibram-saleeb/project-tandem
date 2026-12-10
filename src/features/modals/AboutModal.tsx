@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Sparkles, Check, ShieldCheck, Share2, ExternalLink, X, MessageSquarePlus } from 'lucide-react';
 import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
+import { PRO_BILLING_CONFIG } from '../../config/proBillingConfig.ts';
+import type { ProEntitlement } from '../../state/proEntitlement.ts';
 import {
   detectOnDeviceAiAvailability,
   type LocalAiAvailability
@@ -12,6 +14,8 @@ export interface AboutModalProps {
   onOpenFeedback: () => void;
   labsAiEnabled?: boolean;
   onToggleLabsAi?: (enabled: boolean) => void;
+  showWebProCheckout?: boolean;
+  proEntitlement?: ProEntitlement;
 }
 
 const APP_URL = 'https://projecttandem.app';
@@ -25,7 +29,9 @@ export function AboutModal({
   onClose,
   onOpenFeedback,
   labsAiEnabled = false,
-  onToggleLabsAi
+  onToggleLabsAi,
+  showWebProCheckout = false,
+  proEntitlement
 }: AboutModalProps) {
   const [isCopied, setIsCopied] = useState(false);
   const [aiAvailability, setAiAvailability] = useState<LocalAiAvailability>('unavailable');
@@ -217,6 +223,46 @@ export function AboutModal({
               ))}
             </div>
           </div>
+
+          {showWebProCheckout && (
+            <div className="about-pro-card" role="region" aria-label="Lifetime Pro web upgrade">
+              <div className="about-pro-header">
+                <div className="about-labs-title-row">
+                  <strong className="about-feature-title">{PRO_BILLING_CONFIG.productName}</strong>
+                  <span className="about-pro-price-pill">
+                    {proEntitlement?.isPro ? 'Unlocked' : PRO_BILLING_CONFIG.priceLabel}
+                  </span>
+                  {PRO_BILLING_CONFIG.isTestMode && !proEntitlement?.isPro && (
+                    <span className="nl-labs-badge">Stripe Test Mode</span>
+                  )}
+                </div>
+              </div>
+
+              {proEntitlement?.isPro ? (
+                <p className="about-pro-active-note">
+                  Lifetime Pro is active on this device. Need help? Contact{' '}
+                  <strong>{PRO_BILLING_CONFIG.supportEmail}</strong>.
+                </p>
+              ) : (
+                <>
+                  <ul className="about-pro-list">
+                    {PRO_BILLING_CONFIG.includedHighlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <a
+                    href={PRO_BILLING_CONFIG.stripePaymentLinkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary btn-sm about-pro-cta"
+                  >
+                    <span>Unlock Lifetime Pro ({PRO_BILLING_CONFIG.priceLabel})</span>
+                    <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                </>
+              )}
+            </div>
+          )}
 
           {onToggleLabsAi && (
             <div className="about-labs-card" role="region" aria-label="Labs preview settings">

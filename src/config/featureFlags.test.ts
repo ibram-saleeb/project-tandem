@@ -39,13 +39,15 @@ function createThrowingStorage() {
 
 describe('featureFlags', () => {
   describe('defaults', () => {
-    it('defaults labsAi to false when no storage or query params are provided', () => {
+    it('defaults labsAi and proCheckout to false when no storage or query params are provided', () => {
       expect(DEFAULT_FEATURE_FLAGS.labsAi).toBe(false);
+      expect(DEFAULT_FEATURE_FLAGS.proCheckout).toBe(false);
       expect(Object.isFrozen(DEFAULT_FEATURE_FLAGS)).toBe(true);
 
       const flags = resolveFeatureFlags({ search: '', storage: null });
-      expect(flags).toEqual({ labsAi: false });
+      expect(flags).toEqual({ labsAi: false, proCheckout: false });
       expect(isFeatureEnabled('labsAi', { search: '', storage: null })).toBe(false);
+      expect(isFeatureEnabled('proCheckout', { search: '', storage: null })).toBe(false);
     });
   });
 
@@ -82,20 +84,42 @@ describe('featureFlags', () => {
       expect(resolveFeatureFlags({ search: '?labsAi=maybe', storage }).labsAi).toBe(true);
     });
 
+    it.each([
+      ['?labs=pro', { labsAi: false, proCheckout: true }],
+      ['?labs=ai,pro', { labsAi: true, proCheckout: true }],
+      ['?labs=pro, AI ', { labsAi: true, proCheckout: true }],
+      ['?proCheckout=1', { labsAi: false, proCheckout: true }],
+      ['?proCheckout=true', { labsAi: false, proCheckout: true }],
+      ['?proCheckout=on', { labsAi: false, proCheckout: true }],
+      ['?proCheckout=0', { labsAi: false, proCheckout: false }],
+      ['?proCheckout=false', { labsAi: false, proCheckout: false }],
+      ['?proCheckout=off', { labsAi: false, proCheckout: false }],
+      ['?labs=pro&proCheckout=0', { labsAi: false, proCheckout: false }],
+      ['?labs=0&proCheckout=1', { labsAi: false, proCheckout: true }]
+    ])('resolves %s to %o', (search, expected) => {
+      const flags = resolveFeatureFlags({ search, storage: null });
+      expect(flags).toEqual(expected);
+      expect(isFeatureEnabled('proCheckout', { search, storage: null })).toBe(expected.proCheckout);
+    });
+
     it('gives URL query overrides strict precedence over localStorage', () => {
       const enabledStorage = createMemoryStorage({
-        [FEATURE_FLAGS_STORAGE_KEY]: JSON.stringify({ labsAi: true })
+        [FEATURE_FLAGS_STORAGE_KEY]: JSON.stringify({ labsAi: true, proCheckout: true })
       });
       expect(resolveFeatureFlags({ search: '?labs=0', storage: enabledStorage }).labsAi).toBe(false);
       expect(resolveFeatureFlags({ search: '?labs=off', storage: enabledStorage }).labsAi).toBe(false);
       expect(resolveFeatureFlags({ search: '?labsAi=false', storage: enabledStorage }).labsAi).toBe(false);
+      expect(resolveFeatureFlags({ search: '?proCheckout=0', storage: enabledStorage }).proCheckout).toBe(false);
+      expect(resolveFeatureFlags({ search: '?proCheckout=false', storage: enabledStorage }).proCheckout).toBe(false);
 
       const disabledStorage = createMemoryStorage({
-        [FEATURE_FLAGS_STORAGE_KEY]: JSON.stringify({ labsAi: false })
+        [FEATURE_FLAGS_STORAGE_KEY]: JSON.stringify({ labsAi: false, proCheckout: false })
       });
       expect(resolveFeatureFlags({ search: '?labs=ai', storage: disabledStorage }).labsAi).toBe(true);
       expect(resolveFeatureFlags({ search: '?labs=1', storage: disabledStorage }).labsAi).toBe(true);
       expect(resolveFeatureFlags({ search: '?labs=foo,ai', storage: disabledStorage }).labsAi).toBe(true);
+      expect(resolveFeatureFlags({ search: '?labs=pro', storage: disabledStorage }).proCheckout).toBe(true);
+      expect(resolveFeatureFlags({ search: '?proCheckout=1', storage: disabledStorage }).proCheckout).toBe(true);
     });
   });
 
@@ -104,52 +128,99 @@ describe('featureFlags', () => {
       const storage = createMemoryStorage();
 
       const enabled = setStoredFeatureFlag('labsAi', true, { storage });
-      expect(enabled).toEqual({ labsAi: true });
-      expect(storage.getItem(FEATURE_FLAGS_STORAGE_KEY)).toBe(JSON.stringify({ labsAi: true }));
-      expect(resolveFeatureFlags({ search: '', storage }).labsAi).toBe(true);
+      expect(enabled).toEqual({ labsAi: true, proCheckout: false });
+      expect(storage.getItem(FEATURE_FLAGS_STORAGE_KEY)).toBe(
+        JSON.stringify({ labsAi: true, proCheckout: false })
+      );
+      expect(resolveFeatureFlags({ search: '', storage })).toEqual({
+        labsAi: true,
+        proCheckout: false
+      });
+
+      const bothEnabled = setStoredFeatureFlag('proCheckout', true, { storage });
+      expect(bothEnabled).toEqual({ labsAi: true, proCheckout: true });
+      expect(resolveFeatureFlags({ search: '', storage })).toEqual({
+        labsAi: true,
+        proCheckout: true
+      });
 
       const disabled = setStoredFeatureFlag('labsAi', false, { storage });
-      expect(disabled).toEqual({ labsAi: false });
-      expect(resolveFeatureFlags({ search: '', storage }).labsAi).toBe(false);
+      expect(disabled).toEqual({ labsAi: false, proCheckout: true });
+      expect(resolveFeatureFlags({ search: '', storage })).toEqual({
+        labsAi: false,
+        proCheckout: true
+      });
 
       setStoredFeatureFlag('labsAi', true, { storage });
       clearStoredFeatureFlags({ storage });
       expect(storage.getItem(FEATURE_FLAGS_STORAGE_KEY)).toBeNull();
-      expect(resolveFeatureFlags({ search: '', storage }).labsAi).toBe(false);
+      expect(resolveFeatureFlags({ search: '', storage })).toEqual({
+        labsAi: false,
+        proCheckout: false
+      });
     });
 
     it('recovers cleanly from malformed or non-boolean JSON in localStorage', () => {
       const badJson = createMemoryStorage({
         [FEATURE_FLAGS_STORAGE_KEY]: '{not valid json'
       });
-      expect(resolveFeatureFlags({ search: '', storage: badJson }).labsAi).toBe(false);
+      expect(resolveFeatureFlags({ search: '', storage: badJson })).toEqual({
+        labsAi: false,
+        proCheckout: false
+      });
 
       const nullJson = createMemoryStorage({
         [FEATURE_FLAGS_STORAGE_KEY]: 'null'
       });
-      expect(resolveFeatureFlags({ search: '', storage: nullJson }).labsAi).toBe(false);
+      expect(resolveFeatureFlags({ search: '', storage: nullJson })).toEqual({
+        labsAi: false,
+        proCheckout: false
+      });
 
       const wrongType = createMemoryStorage({
-        [FEATURE_FLAGS_STORAGE_KEY]: JSON.stringify({ labsAi: 'true' })
+        [FEATURE_FLAGS_STORAGE_KEY]: JSON.stringify({ labsAi: 'true', proCheckout: '1' })
       });
-      expect(resolveFeatureFlags({ search: '', storage: wrongType }).labsAi).toBe(false);
+      expect(resolveFeatureFlags({ search: '', storage: wrongType })).toEqual({
+        labsAi: false,
+        proCheckout: false
+      });
     });
 
     it('handles throwing localStorage (private browsing / quota errors) without crashing', () => {
       const throwingStorage = createThrowingStorage();
 
       expect(() => resolveFeatureFlags({ search: '', storage: throwingStorage })).not.toThrow();
-      expect(resolveFeatureFlags({ search: '', storage: throwingStorage })).toEqual({ labsAi: false });
-      expect(resolveFeatureFlags({ search: '?labs=ai', storage: throwingStorage })).toEqual({ labsAi: true });
+      expect(resolveFeatureFlags({ search: '', storage: throwingStorage })).toEqual({
+        labsAi: false,
+        proCheckout: false
+      });
+      expect(resolveFeatureFlags({ search: '?labs=ai', storage: throwingStorage })).toEqual({
+        labsAi: true,
+        proCheckout: false
+      });
+      expect(resolveFeatureFlags({ search: '?labs=pro', storage: throwingStorage })).toEqual({
+        labsAi: false,
+        proCheckout: true
+      });
 
       expect(() => setStoredFeatureFlag('labsAi', true, { storage: throwingStorage })).not.toThrow();
-      expect(setStoredFeatureFlag('labsAi', true, { storage: throwingStorage })).toEqual({ labsAi: true });
+      expect(setStoredFeatureFlag('labsAi', true, { storage: throwingStorage })).toEqual({
+        labsAi: true,
+        proCheckout: false
+      });
 
       expect(() => clearStoredFeatureFlags({ storage: throwingStorage })).not.toThrow();
     });
 
     it('handles null storage gracefully on write and clear', () => {
-      expect(setStoredFeatureFlag('labsAi', true, { storage: null })).toEqual({ labsAi: true });
+      expect(setStoredFeatureFlag('labsAi', true, { storage: null })).toEqual({
+        labsAi: true,
+        proCheckout: false
+      });
+      expect(setStoredFeatureFlag('proCheckout', true, { storage: null })).toEqual({
+        labsAi: false,
+        proCheckout: true
+      });
       expect(() => clearStoredFeatureFlags({ storage: null })).not.toThrow();
     });
   });
