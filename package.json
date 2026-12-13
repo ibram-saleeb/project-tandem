@@ -24,7 +24,7 @@
     "build:twa": "npx -y @bubblewrap/cli build --manifest=twa-manifest.json"
   },
   "dependencies": {
-    "lucide-react": "^1.27.0",
+    "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.10.1"
