@@ -41,7 +41,7 @@ git push origin main
 ```
 
 ### What Happens Automatically:
-1. **Lint, Typecheck & Test Suite**: Runs `oxlint`, `tsc --noEmit`, Vitest unit tests (313 tests), and Playwright E2E tests (72 tests).
+1. **Lint, Typecheck & Test Suite**: Runs `oxlint`, `tsc --noEmit`, Vitest unit tests (401 tests), and Playwright E2E tests (82 tests).
 2. **Web Production Bundle**: Compiles optimized production bundle (`dist/`).
 3. **Cloudflare Deployment & Edge Smoke Check**: Pushes production build directly to [`projecttandem.app`](https://projecttandem.app) (with `project-tandem.pages.dev` fallback) and runs `npm run smoke:edge -- --url https://projecttandem.app --retries 3`.
 4. **Live on Phones**: Users receive the update instantly the next time they open the app. **Zero Google Play review wait time**.
@@ -92,4 +92,4 @@ Configure these secrets in **[GitHub Secrets Settings](https://github.com/ibram-
 
 - **GitHub Action Workflow Runs**: [`github.com/ibram-saleeb/project-tandem/actions`](https://github.com/ibram-saleeb/project-tandem/actions)
 - **Live Production App**: [`projecttandem.app`](https://projecttandem.app) (Pages fallback: `project-tandem.pages.dev`)
-- **Google Play Internal Testing Track**: Google Play Console $\rightarrow$ Project Tandem $\rightarrow$ Testing $\rightarrow$ Internal testing
+- **Google Play Closed Testing Track**: Google Play Console $\rightarrow$ Project Tandem $\rightarrow$ Testing $\rightarrow$ Closed testing (`Alpha`, `v1.10.5 (10)`)

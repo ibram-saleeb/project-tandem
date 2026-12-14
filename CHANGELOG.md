@@ -5,6 +5,27 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
+
+### Added
+- **Deeper Australian Natural-Language Scenarios & `en-AU` Voice Input (`?labs=ai`, Default-Off)**:
+  - Extended `src/domain/calculator.ts`, `src/domain/scenarios.ts`, and `src/domain/types.ts` with optional scenario tax overrides (`salarySacrificeAnnual`, `hasHecsHelpDebt`), preserving ATO reportable-super HECS repayment income (`taxableIncome + salarySacrificeAnnual`).
+  - Extended `src/domain/nlScenarioParser.ts` with deterministic **Mortgage Rate Hike**, **8-State AU Property Purchase**, **Super Salary Sacrifice**, and **HECS/HELP** clauses plus multi-clause partner inheritance (`"Sam salary sacrifices $10k to super and pays off HECS"`).
+  - Added zero-dependency `en-AU` Web Speech API dictation (`src/utils/voiceInput.ts`) wired into `NlScenarioBar.tsx` and `NlExpensePasteCard.tsx`, plus a 1-tap 8-second **Undo Banner** for Quick Paste Expenses in `ExpenseSection.tsx`.
+- **1-Page Printable / PDF Household Clarity Summary (`src/domain/summaryReport.ts`, `src/features/modals/HouseholdSummaryPrintSheet.tsx`, `ExportModal.tsx`)**:
+  - Added a clean A4 `@media print` household snapshot summarizing take-home pay, ATO tax & super, expense breakdown, and active What-If scenario (100% client-side, zero cloud upload).
+- **Web-Only Lifetime Pro (A\$19.99) Power Outputs & AI Pack Plumbing (`?labs=pro`, Default-Off)**:
+  - Added `src/config/proBillingConfig.ts` (`FREE_SCENARIO_LIMIT = 2`, `isAndroidTwaContext`, `canShowWebStripeCheckout`, `hasProFeatureAccess`) and `src/state/proEntitlement.ts` (`?pro=activated` local persistence + URL cleanup).
+  - Wired Web-only Pro gating across `ExportModal.tsx` (1-Page PDF Summary), `AboutModal.tsx` (On-Device AI Labs + `support@projecttandem.app` receipt-restore note), and `ScenarioEngine.tsx` (unlimited saved scenarios beyond 2 free), while strictly hiding Stripe and keeping 100% of features unlocked inside Android TWA (`android-app://`) and default `proCheckout: false`.
+- **Editorial Open Graph Card, Sitemap & Edge Polish**:
+  - Generated `public/og-card.png` (`1200×630` PNG), wired `og:image`/`twitter:image` in `index.html`, added `public/sitemap.xml` linked from `public/robots.txt`, narrowed `Permissions-Policy` in `public/_headers` to `microphone=(self)` for same-origin voice input, and added the newly-reset Android Upload Key SHA-256 to `public/.well-known/assetlinks.json`.
+
+### Changed & Fixed
+- Specified `expectedInputs`/`expectedOutputs` (`languages: ['en']`) in `src/services/localAiAdapter.ts` and aligned exact-dollar `totalMonthlySpend` rounding in `CashflowDonutChart.tsx`.
+- Merged Dependabot dependency updates (`vite 8.4.2`, `@types/node 26.6.12`, `recharts 3.11.3`, `lucide-react 1.89.0`, `oxlint 1.97.0`) — **401/401** Vitest unit tests + **82/82** Playwright E2E specs passing with `0` vulnerabilities.
+
+---
+
 ## [1.10.5] - 2026-12-08
 
 ### Added & Changed

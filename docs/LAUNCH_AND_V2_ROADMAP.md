@@ -1,8 +1,10 @@
-# Project Tandem — Launch Plan & v2.0 AI Inference Roadmap
+# Project Tandem — Launch Plan & v2.0 Roadmap
 
-**Baseline Release**: `v1.10.5` (`main` @ `83ccc05`)  
+**Live Android TWA Release**: `v1.10.5` (`appVersionCode: 10`, Closed Testing — Alpha)  
+**Latest `main` Staging Commit**: `0cd7df7` (`v2.0` features live behind default-off feature flags)  
 **Live Production URL**: https://projecttandem.app (primary custom domain; Cloudflare Pages fallback `project-tandem.pages.dev`)  
-**Last Updated**: 2026-12-08
+**Support Email**: `support@projecttandem.app` (Cloudflare Email Routing)  
+**Last Updated**: 2026-12-14
 
 ---
 
@@ -26,34 +28,37 @@ Verified on `390×844` touch viewport: auto-opened 60-Second Onboarding Reveal, 
 ### Step 2 — Custom Domain Bound (`projecttandem.app`) — DONE
 - Registered `projecttandem.app` on Cloudflare Registrar and bound to Cloudflare Pages (`project-tandem`), with canonical URLs, `twa-manifest.json` (`appVersionCode: 10`), `privacy.html`, and launch docs updated.
 
-### Step 3 — Web Soft Launch (Today / This Week)
-- Share on `r/AusFinance`, `r/AusProperty`, and Product Hunt / Show HN using the refreshed copy in [`docs/LAUNCH_COPY.md`](./LAUNCH_COPY.md).
-- Collect real household feedback and scenario requests via the in-app **Feedback & Ideas** modal (pre-filled GitHub Issues).
+### Step 3 — Google Play Store Closed Testing (Android TWA) — LIVE & IN PROGRESS (Day 5 of 14)
+- **Approved & Published**: `v1.10.5 (10)` live on **Closed Testing — Alpha** across 178 countries with **0 policy warnings** and **0 crashes / 0 ANRs**.
+- **Tester Requirement Met**: `25 / 25` active testers via TestersCommunity (`Feedback`, `Production Access`, and `ASO` reports expected Days 7–10: **Dec 16–19, 2026**) and **≥12 opted-in testers ✅** confirmed in Google Play Console.
+- **Target Production Apply Date**: **~Dec 25–26, 2026** (click **Apply for production** once the 14-day clock completes).
+- **IP & Brand Hygiene**: IP Australia trademark check confirmed `0` conflicts for **"Project Tandem"** across all classes (always use `"Project Tandem"` publicly; avoid standalone `"Tandem"`).
 
-### Step 4 — Google Play Store Submission (Android TWA)
-1. Download the signed `v1.10.5` (`appVersionCode: 10`) `.aab` from the `v1.10.5` GitHub Actions release run (or build locally via `npm run build:twa`).
-2. Keep a verified offline backup of `android-release-key.keystore` (never committed to git).
-3. In Google Play Console:
-   - Upload the `.aab` to the **Closed Testing** track.
-   - Paste metadata and description from [`docs/PLAY_STORE_LISTING.md`](./PLAY_STORE_LISTING.md).
-   - Upload graphics from `public/store-assets/` (`app-icon-512x512.png`, `feature-graphic-1024x500.png`, `screenshot-1-overview.png` through `screenshot-6-onboarding.png`).
-   - Set Privacy Policy URL to `https://projecttandem.app/privacy.html`.
-   - Complete **Data Safety** (zero data collected/shared), **Content Rating**, and **Financial Features Declaration** (local educational calculator/estimator).
-4. Invite **12+ testers** to opt in and run the **14-day closed testing** window, then apply for Production release.
+### Step 4 — Two-Step `v2.0.0` Rollout & Web Public Launch (~Dec 26, 2026)
+1. **Wait for Play Store Production Approval**: Keep `DEFAULT_FEATURE_FLAGS.proCheckout = false` and `labsAi = false` during Closed Testing so Play Store reviewers and testers see a 100% free, zero-checkout experience.
+2. **Stripe Live Mode Swap**: Complete Stripe business/bank KYC and swap `stripePaymentLinkUrl` + `isTestMode: false` in `src/config/proBillingConfig.ts`.
+3. **Flip `v2.0.0` Live via Instant OTA**: Enable `labsAi: true` and `proCheckout: true` (Web-only — Android TWA remains **100% free** for `v2.0` via `isAndroidTwaContext()` to stay strictly Google Play Billing compliant), tag `v2.0.0`, and verify live edge smoke checks.
+4. **Community Launch**: Launch publicly on Product Hunt, Show HN, `r/AusFinance`, and `r/AusProperty` using [`docs/LAUNCH_COPY.md`](./LAUNCH_COPY.md) and the `1200×630` editorial `public/og-card.png`.
 
 ---
 
 ## Post-Launch Roadmap: v2.0 AI Inference Layer
 
 ### Core Design Guardrails
-- **Translator, Not Adviser**: The AI layer **never gives financial, tax, or superannuation advice** and **never performs financial math**. It strictly translates natural language into validated JSON patches consumed by Tandem's deterministic ATO engine.
+- **Translator, Not Adviser**: The AI layer **never gives financial, tax, or superannuation advice** and **never performs financial math**. It strictly translates natural language into validated JSON patches consumed by Project Tandem's deterministic ATO engine.
 - **Zero-Math-Hallucination Guarantee**: Every dollar figure shown to users continues to come 100% from `src/domain/calculator.ts` and `src/domain/propertyPlanner.ts`.
 
-### Shipped Tier 1 Labs Capabilities (`?labs=ai` — Default Off)
-1. **Natural-Language "What-If" Scenario Builder** (`src/features/scenarios/NlScenarioBar.tsx`):
-   - Example: *"What if Alex drops to 3 days a week and childcare costs $140/day for 3 days?"* → structured `{ incomeOverrides, expensesOverride }` → live deterministic ATO delta preview → one-tap `actions.addScenario(...)`.
-2. **Quick Expense Paste Parser** (`src/features/expenses/NlExpensePasteCard.tsx`):
-   - Example: *"Rent 850/wk, groceries 320/wk, car rego 900/yr"* → editable `Expense[]` preview with one-tap confirmation.
+### Shipped v2.0 Capabilities on `main` (Behind Feature Flags)
+1. **Natural-Language "What-If" Scenario Builder & `en-AU` Voice Input** (`?labs=ai`, `src/features/scenarios/NlScenarioBar.tsx`, `src/utils/voiceInput.ts`):
+   - Supports part-time/parental leave, raises/cuts, childcare, **Mortgage Rate Hikes**, **8-State AU Property Purchases**, **Super Salary Sacrifice**, and **HECS/HELP** toggles with multi-clause partner inheritance → live deterministic ATO delta preview → one-tap `actions.addScenario(...)`.
+2. **Quick Expense Paste Parser + 1-Tap Undo** (`?labs=ai`, `src/features/expenses/NlExpensePasteCard.tsx`, `src/features/expenses/ExpenseSection.tsx`):
+   - Parses pasted/dictated lists (*"Rent 850/wk, groceries 320/wk, car rego 900/yr"*) into validated `Expense[]` with an 8-second Undo banner.
+3. **1-Page Printable / PDF Household Clarity Summary** (`src/domain/summaryReport.ts`, `src/features/modals/HouseholdSummaryPrintSheet.tsx`):
+   - Clean A4 `@media print` snapshot for money dates and mortgage broker meetings.
+4. **Web-Only Lifetime Pro (A\$19.99 One-Time) Power Outputs & AI Pack** (`?labs=pro`, `src/config/proBillingConfig.ts`, `src/state/proEntitlement.ts`):
+   - **Pro Pack (Web-only)**: 1-Page PDF Summary + On-Device AI Labs & Voice + Unlimited Saved Scenarios (beyond `FREE_SCENARIO_LIMIT = 2`).
+   - **Free Forever**: Core ATO FY 2026–27 calculator, Calm Home, 60-second onboarding, up to 2 saved scenarios, Mortgage Rate Hike, 8-State Property Planner, and JSON/CSV backups.
+   - **Android TWA**: 100% Free for `v2.0` (`isAndroidTwaContext()` hides Stripe everywhere). Local-first cross-device restore via `support@projecttandem.app` receipt link (`$0/mo` backend).
 
 ### Architecture & Post-Launch Graduation
 - **Tier 1 (Shipped Behind `labsAi: false` — $0/mo, Zero Cloud Data)**: Chrome Built-in AI (`LanguageModel` / Gemini Nano via `src/services/localAiAdapter.ts`) + deterministic local NLP parser fallback (`src/domain/nlScenarioParser.ts`), preserving the 100% local-first privacy posture. Graduate to default-on (`v2.0.0`) after real launch feedback.

@@ -2,7 +2,7 @@
 
 **Project**: Project Tandem  
 **Author**: Engineering & Governance Team  
-**Last Updated**: 2026-12-08  
+**Last Updated**: 2026-12-14  
 **Status**: Active / Enforced via `.githooks`  
 
 ---
@@ -49,33 +49,33 @@ Git hooks are managed in `.githooks/` and configured via `git config core.hooksP
 flowchart TD
     A[git commit] --> B[.githooks/pre-commit]
     B --> C[node scripts/verify-governance.js --stage pre-commit]
-    C --> D{oxlint (0 warnings/errors)}
-    D -->|Fail| E[❌ Commit Aborted]
-    D -->|Pass| F{vite build}
+    C --> D{"oxlint + tsc --noEmit"}
+    D -->|Fail| E["❌ Commit Aborted"]
+    D -->|Pass| F{"vite build"}
     F -->|Fail| E
-    F -->|Pass| G[✅ Commit Approved]
+    F -->|Pass| G["✅ Commit Approved"]
 
     H[git push] --> I[.githooks/pre-push]
     I --> J[node scripts/verify-governance.js --stage pre-push]
-    J --> K{oxlint & vite build}
-    K -->|Fail| L[❌ Push Aborted]
-    K -->|Pass| M{npx playwright test}
+    J --> K{"oxlint + tsc + vite build"}
+    K -->|Fail| L["❌ Push Aborted"]
+    K -->|Pass| M{"npx playwright test"}
     M -->|Fail| L
-    M -->|Pass| N[✅ Push Approved to Remote]
+    M -->|Pass| N["✅ Push Approved to Remote"]
 ```
 
 ### 3.1 Pre-Commit Gate (`.githooks/pre-commit`)
 Triggers automatically on `git commit`:
-- Runs `oxlint` (Linter check).
+- Runs `oxlint` (Linter check — 0 warnings/errors).
+- Runs `tsc --noEmit` (Strict TypeScript check).
 - Runs `vite build` (Production compilation check).
-- **Enforcement**: If any linter error/warning or build error occurs, the commit is immediately rejected.
+- **Enforcement**: If any linter, typecheck, or build error occurs, the commit is immediately rejected.
 
 ### 3.2 Pre-Push Gate (`.githooks/pre-push`)
 Triggers automatically on `git push`:
-- Runs `oxlint` (Linter check).
-- Runs `vite build` (Production compilation check).
-- Runs `npx playwright test` (Full E2E integration test suite).
-- **Enforcement**: If any Playwright test fails, the push is immediately rejected.
+- Runs `oxlint`, `tsc --noEmit`, and `vite build`.
+- Runs `npx playwright test` (Full 82-spec E2E integration test suite).
+- **Enforcement**: If any gate or Playwright test fails, the push is immediately rejected.
 
 ---
 

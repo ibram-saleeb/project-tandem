@@ -2,6 +2,21 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #054] - 2026-12-14 (v2.0 Sprints 1–4 Staging, Play Store Closed Testing Live, Dependabot #9–#13 & Full Documentation Refresh)
+- **Branch/Trigger:** `main` (`a6b5957`, `93245f7`, `b81f65b`, `c319f15`, `065400e`, `0cd7df7` + full documentation refresh)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - **Due Diligence & Launch Infrastructure (`a6b5957`)**: Verified all 4 Android Play App Signing / Upload Key SHA-256 fingerprints in `public/.well-known/assetlinks.json`, enabled Cloudflare Email Routing (`support@projecttandem.app`), fixed Chrome Prompt API `languages: ['en']` warning in `localAiAdapter.ts`, and aligned `CashflowDonutChart.tsx` exact-dollar rounding. Published `v1.10.5 (10)` to **Google Play Closed Testing — Alpha** (178 countries, `25/25` active testers via TestersCommunity, `≥12` opted-in confirmed, `0` crashes/ANRs).
+  - **Sprint 1 (`93245f7`) — AU NL Scenarios, `en-AU` Voice & Quick Paste Undo**: Added Mortgage Rate Hike and 8-State Property Purchase NL scenarios, `src/utils/voiceInput.ts` (`en-AU` Web Speech API), and 8-second Quick Paste Undo banner in `ExpenseSection.tsx`.
+  - **Sprint 3 (`b81f65b`) — 1-Page Printable / PDF Summary**: Added `src/domain/summaryReport.ts`, `HouseholdSummaryPrintSheet.tsx`, A4 `@media print` CSS, and `ExportModal.tsx` Print/PDF card.
+  - **Sprint 2 (`c319f15`) & Sprint 4 (`065400e`) — Web-Only Lifetime Pro (A\$19.99) Power Pack, Super/HECS NL & SEO/OG Polish**: Added `proBillingConfig.ts` (`FREE_SCENARIO_LIMIT = 2`, `isAndroidTwaContext`, `hasProFeatureAccess`), `proEntitlement.ts`, ATO scenario tax overrides (`salarySacrificeAnnual`, `hasHecsHelpDebt`), multi-clause NL partner carryover, `1200×630` `public/og-card.png`, `public/sitemap.xml`, and `Permissions-Policy: microphone=(self)`.
+  - **Dependency Hygiene (`0cd7df7`) & Documentation Refresh**: Merged Dependabot PRs `#9`–`#13` (`vite 8.4.2`, `@types/node 26.6.12`, `recharts 3.11.3`, `lucide-react 1.89.0`, `oxlint 1.97.0`, `0` vulnerabilities) and updated all repository docs + added `docs/USER_GUIDE.md`.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`pro` / `flash`)**: `APPROVED` — tightened ATO override coercion guards, multi-clause partner inheritance, HECS negation/expense guards, defense-in-depth Play Billing guards, WCAG link labels, and `oxlint` `0` warnings/errors across `114` files.
+  - **Agent 3 (`pro`)**: `QA APPROVED` — `27` Vitest files / `401` unit tests passed, `17` Playwright suites / `82` E2E specs passed (including Android TWA non-paywall, `@media print`, `1200×630` PNG binary header, and `390×844` mobile overflow checks), `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/` (`$0.00/mo` runtime spend), updated `docs/FINOPS_LEDGER.md`.
+
 ## [Build Run #053] - 2026-12-08 (v1.10.5 Custom Domain `projecttandem.app` + v2.0 Labs On-Device AI Preview + Repo Doc Hygiene)
 - **Branch/Trigger:** `main` (PR #8 merge `e56021d` + `v1.10.5` release `83ccc05` + doc hygiene pass)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`

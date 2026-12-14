@@ -25,7 +25,8 @@
 > 1. **ATO Tax Engine (FY 2026–27)**: Computes true spendable take-home pay for both partners after resident income tax (15% second bracket), 2.0% Medicare levy, marginal HECS/HELP repayments ($69,528+ thresholds), 12% employer Super Guarantee, and pre-tax salary sacrifice against the $32,500 concessional cap.
 > 2. **Live "What-If", Property Stamp Duty & Mortgage Stress Testing**: Plan home purchases across all 8 Australian states & territories (FY 2026–27 stamp duty, FHB concessions, LMI/First Home Guarantee & APRA +3% buffer) and test parental leave, single income, or +0.25% to +3.00% rate hikes with real-time delta ($\Delta$) impacts.
 > 3. **100% Local-First Privacy Guarantee**: All calculations happen in your browser. No backend servers, no signup required, no data uploaded anywhere.
-> 4. **Data Portability**: Full CSV report generation and JSON backup & restore.
+> 4. **Data Portability & 1-Page PDF Summary**: Export JSON backups, CSV spreadsheet reports, and a clean 1-page A4 printable/PDF Household Clarity Summary for money dates or mortgage broker meetings.
+> 5. **On-Device Natural-Language Scenarios**: Describe what-if scenarios in plain English (rate hikes, property purchases, parental leave, super salary sacrifice, HECS payoff) — translated 100% locally on your device into deterministic ATO math.
 >
 > *Disclaimer: Illustrative mathematical estimates for general information only — not personal financial, superannuation, credit, or tax advice.*
 > 
@@ -43,7 +44,7 @@
 > 
 > With shifting interest rates and FY 2026–27 tax brackets in effect, calculating exact post-tax household cashflow is crucial before committing to mortgage repayments.
 > 
-> I put together **Tandem**, a free local-first household financial model designed for dual-earner couples:
+> I put together **Project Tandem**, a free local-first household financial model designed for dual-earner couples:
 > 🔗 **Live Tool**: https://projecttandem.app
 > 
 > You can input both partner salaries, extra incomes (rental/dividends), and joint outgoings to get:
@@ -58,14 +59,14 @@
 ## 3. Product Hunt & Show HN Template
 
 **Title**:  
-`Tandem — Privacy-first household financial clarity for dual-income couples`
+`Project Tandem — Privacy-first household financial clarity for Australian couples`
 
 **Tagline**:  
 `Shared financial clarity. Less money stress. 100% local-first.`
 
 **Description**:  
 > Dual-income households manage finances like a business, yet existing tools only look backward at line-item transactions. 
-> **Tandem** is a modern, mobile-first web app that models combined spendable cashflow and lets couples live stress-test financial scenarios side-by-side.
+> **Project Tandem** is a modern, mobile-first PWA that models combined spendable cashflow (ATO FY 2026–27 tax, marginal HECS/HELP & super cap) and lets couples live stress-test life, mortgage, and 8-state property scenarios side-by-side — plus a 1-page printable PDF summary and on-device plain-English scenario input.
 > 
 > ✨ Built with React 19, Vite 8, Recharts, and ATO FY 2026–27 tax & super rules.
-> 🔒 100% Local-first: Zero data tracking, zero server requirements.
+> 🔒 100% Local-first: Zero accounts, zero data tracking, zero server requirements.

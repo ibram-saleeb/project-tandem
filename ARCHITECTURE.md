@@ -28,10 +28,16 @@
      - `src/features/income/`: `IncomeSection.tsx`, `SuperOptimizer.tsx`, `PartnerTaxBarChart.tsx`
      - `src/features/expenses/`: `ExpenseSection.tsx`, `CashflowDonutChart.tsx`, `NlExpensePasteCard.tsx`
      - `src/features/scenarios/`: `ScenarioEngine.tsx`, `NlScenarioBar.tsx`, `MortgageStressTester.tsx`, `PropertyPlanner.tsx`
-     - `src/features/modals/`: `AboutModal.tsx`, `AssumptionsModal.tsx`, `ExportModal.tsx`, `FeedbackModal.tsx`
+     - `src/features/modals/`: `AboutModal.tsx`, `AssumptionsModal.tsx`, `ExportModal.tsx`, `FeedbackModal.tsx`, `HouseholdSummaryPrintSheet.tsx`
    - Heavy Recharts visualizations (`PartnerTaxBarChart.tsx`, `CashflowDonutChart.tsx`) load lazily inside widget-level `<ErrorBoundary>` boundaries.
 
-5. **Modular Editorial Warm Paper Design System**:
+5. **Feature Flags, Play Billing Compliance & Print Architecture**:
+   - **Feature Flags (`src/config/featureFlags.ts`)**: `labsAi` and `proCheckout` default to `false` in production and can be toggled via query string (`?labs=ai`, `?labs=pro`) or `localStorage`.
+   - **Web-Only Lifetime Pro Compliance (`src/config/proBillingConfig.ts`, `src/state/proEntitlement.ts`)**: `isAndroidTwaContext()` detects `android-app://` referrers so Google Play-distributed Android TWA builds strictly hide Stripe checkout and keep all capabilities unlocked (`hasProFeatureAccess` returns `true` whenever `proCheckout` is `false` OR inside Android TWA). When enabled on Web, Lifetime Pro (A\$19.99 one-time) unlocks the Power Outputs & AI Pack (1-Page PDF Summary, On-Device AI Labs, and Unlimited Saved Scenarios beyond `FREE_SCENARIO_LIMIT = 2`), while core ATO calculations, Property Planner, and JSON/CSV backups remain free forever.
+   - **1-Page A4 Print / PDF Sheet (`src/domain/summaryReport.ts`, `src/features/modals/HouseholdSummaryPrintSheet.tsx`)**: Pure report projection rendered off-screen and formatted exclusively via `@media print` rules in `src/styles/primitives.css`.
+   - **On-Device Voice & AI (`src/utils/voiceInput.ts`, `src/services/localAiAdapter.ts`)**: Zero-dependency `en-AU` Web Speech API wrapper and Chrome Built-in AI (`LanguageModel`) adapter with `<1ms` deterministic fallback (`src/domain/nlScenarioParser.ts`), supporting salary, leave, childcare, mortgage rate hike, 8-state property purchase, super salary sacrifice, and HECS/HELP scenario overrides.
+
+6. **Modular Editorial Warm Paper Design System**:
    - `src/index.css` imports 7 focused stylesheets from `src/styles/` in cascade order:
      1. `tokens.css` — palette variables, reset, base typography, utilities
      2. `layout.css` — app shell, desktop sidebar rail, mobile floating nav
@@ -53,12 +59,13 @@ src/
 ├── vite-env.d.ts                 # Vite client & asset module types
 ├── config/
 │   ├── atoTaxConfig.ts           # Isolated ATO FY 2026–27 tax, Super cap, Medicare Levy & HELP brackets
-│   ├── featureFlags.ts           # Opt-in Labs feature flag resolver (?labs=ai + localStorage)
+│   ├── featureFlags.ts           # Opt-in Labs & Web Pro feature flag resolver (?labs=ai, ?labs=pro)
+│   ├── proBillingConfig.ts       # Web-only Lifetime Pro (A$19.99) config, FREE_SCENARIO_LIMIT & TWA guard
 │   ├── stampDutyConfig.ts        # Isolated FY 2026–27 8-state stamp duty, LMI & APRA buffer config
 │   └── version.ts                # App version & build metadata
 ├── domain/
-│   ├── types.ts                  # Canonical TypeScript interfaces & unions
-│   ├── calculator.ts             # Household & partner tax/cashflow math
+│   ├── types.ts                  # Canonical TypeScript interfaces & unions (incl. scenario tax overrides)
+│   ├── calculator.ts             # Household & partner tax/cashflow/super/HECS math
 │   ├── categories.ts             # Fixed vs. flexible expense classification
 │   ├── insights.ts               # Bracket runway, parity & 5-yr wealth math
 │   ├── momentum.ts               # Neutral household progress milestones
@@ -68,18 +75,21 @@ src/
 │   ├── onboarding.ts             # 60-second onboarding preview & calm summary helpers
 │   ├── propertyPlanner.ts        # 8-state stamp duty, FHB concessions, LMI & deposit planner
 │   ├── scenarios.ts              # Snapshot creation, clamping & resolver
+│   ├── summaryReport.ts          # Pure 1-page printable / PDF summary data builder
 │   └── superOptimizer.ts         # Super salary sacrifice & concessional cap estimator
 ├── state/
 │   ├── defaults.ts               # Default household & preset state fixtures
 │   ├── schema.ts                 # Schema v2 validation, backup check & migration
 │   ├── householdReducer.ts       # Pure reducer & action constants
+│   ├── proEntitlement.ts         # Local-first Lifetime Pro entitlement storage & URL cleanup
 │   └── useHouseholdStore.ts      # localStorage-backed reducer store hook
 ├── services/
 │   ├── exporter.ts               # JSON/CSV backup export & validation import
 │   └── localAiAdapter.ts         # Chrome Built-in AI (Gemini Nano) on-device adapter + fallback
 ├── utils/
 │   ├── feedback.ts               # Roadmap options & pre-filled GitHub feedback URL builder
-│   └── formatters.ts             # Currency & percentage formatters
+│   ├── formatters.ts             # Currency & percentage formatters
+│   └── voiceInput.ts             # Zero-dependency en-AU Web Speech API dictation helper
 ├── ui/
 │   ├── DesktopSidebar.tsx        # Desktop navigation & quick actions rail
 │   ├── NavTabs.tsx               # Mobile bottom navigation pill bar
@@ -92,7 +102,7 @@ src/
 │   ├── income/                   # IncomeSection.tsx, SuperOptimizer.tsx, PartnerTaxBarChart.tsx
 │   ├── expenses/                 # ExpenseSection.tsx, CashflowDonutChart.tsx, NlExpensePasteCard.tsx
 │   ├── scenarios/                # ScenarioEngine.tsx, NlScenarioBar.tsx, MortgageStressTester.tsx, PropertyPlanner.tsx
-│   └── modals/                   # About, Assumptions, Export, Feedback
+│   └── modals/                   # About, Assumptions, Export, Feedback, HouseholdSummaryPrintSheet
 └── styles/
     ├── tokens.css
     ├── layout.css

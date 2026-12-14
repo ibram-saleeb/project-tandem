@@ -20,8 +20,8 @@ Shared Financial Clarity. Less Money Stress. 100% Local-First.
 
 Project Tandem is a modern household financial clarity application designed for dual-income couples and property buyers to calculate their true usable spendable position and run live "what-if" stress-test scenarios.
 
-Why Tandem?
-Traditional budgeting apps look backward at line-item transactions or force you to link bank accounts. Tandem treats your dual-income household like a business — calculating your exact post-tax net surplus and letting you stress-test major life changes side-by-side.
+Why Project Tandem?
+Traditional budgeting apps look backward at line-item transactions or force you to link bank accounts. Project Tandem treats your dual-income household like a business — calculating your exact post-tax net surplus and letting you stress-test major life changes side-by-side.
 
 Key Features:
 
@@ -61,7 +61,7 @@ Disclaimer: All tax, superannuation, stamp duty, and mortgage figures are illust
 
 * **Privacy Policy URL**: `https://projecttandem.app/privacy.html`
 * **Website URL**: `https://projecttandem.app`
-* **Support Email**: `ibram.tszs@gmail.com`
+* **Support Email**: `support@projecttandem.app` (routed via Cloudflare Email Routing)
 
 ---
 
@@ -81,5 +81,5 @@ Disclaimer: All tax, superannuation, stamp duty, and mortgage figures are illust
 | Asset | Specs | Status |
 | :--- | :--- | :--- |
 | **App Icon** | 512 x 512 px PNG (32-bit, Deep Forest Ink bookcloth) | ✅ Ready at `public/store-assets/app-icon-512x512.png` (`public/icons/icon-512x512.png` & `icon-192x192.png`, v1.10.3 refreshed) |
-| **Feature Graphic** | 1024 x 500 px PNG (Editorial Warm Paper + Open Graph) | ✅ Ready at `public/store-assets/feature-graphic-1024x500.png` (`public/screenshots/screenshot-desktop.png`, v1.10.3 refreshed) |
+| **Feature Graphic** | 1024 x 500 px PNG (Play Store) + 1200 x 630 px PNG (Web Open Graph) | ✅ Ready at `public/store-assets/feature-graphic-1024x500.png` and `public/og-card.png` |
 | **Phone Screenshots** | 6 screenshots (`1082 x 2402` px PNG, Pixel 10 Pro / `412×915 @ 2.625x`) | ✅ Ready at `public/store-assets/screenshot-1-overview.png` through `screenshot-6-onboarding.png` (Overview, Income, Spending, Scenarios, Property Planner, 60-Second Onboarding — v1.10.3 Editorial Warm Paper refreshed) |
