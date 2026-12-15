@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
 
 ### Added
+- **Offset Account & Redraw Simulator (`src/domain/offsetCalculator.ts`, `src/features/scenarios/OffsetSimulator.tsx`)**:
+  - Added deterministic month-by-month Australian 100% offset account & extra monthly repayment simulation computing exact **Total Interest Saved**, **Years & Months Shaved Off Loan**, **Year-1 Interest Saved**, and **Equivalent Pre-Tax Savings Rate** derived live from `ATO_TAX_CONFIG` brackets + Medicare levy (`getHighestMarginalTaxRatePercent`).
+  - Added **Offset** tab to the What-If 4-tool playground switcher (`Life & Income` | `Rate Hike` | `Offset` | `Property Planner`) with quick presets (`$25k`–`$150k` offset, `+$0`–`+$1,000/mo` extra) and 1-click **Apply Extra Repayment as What-If**.
+- **Side-by-Side Scenario Comparison Matrix (`src/features/scenarios/ScenarioComparisonTable.tsx`)**:
+  - Added a horizontally scrollable comparison table inside What-If (`Normal Month` vs. all saved scenarios: Take-Home/mo, Expenses/mo, Net Surplus/mo with live signed Δ, and Super/mo) with clickable column headers to switch active scenarios.
+- **On-Device AI Schema Upgrade (`src/services/localAiAdapter.ts`)**:
+  - Updated `SCENARIO_SYSTEM_PROMPT` so Chrome Built-in AI (`LanguageModel`) natively outputs optional `salarySacrificeAnnual` and `hasHecsHelpDebt` fields on `incomePatches`.
 - **Deeper Australian Natural-Language Scenarios & `en-AU` Voice Input (`?labs=ai`, Default-Off)**:
   - Extended `src/domain/calculator.ts`, `src/domain/scenarios.ts`, and `src/domain/types.ts` with optional scenario tax overrides (`salarySacrificeAnnual`, `hasHecsHelpDebt`), preserving ATO reportable-super HECS repayment income (`taxableIncome + salarySacrificeAnnual`).
   - Extended `src/domain/nlScenarioParser.ts` with deterministic **Mortgage Rate Hike**, **8-State AU Property Purchase**, **Super Salary Sacrifice**, and **HECS/HELP** clauses plus multi-clause partner inheritance (`"Sam salary sacrifices $10k to super and pays off HECS"`).

@@ -2,6 +2,18 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #055] - 2026-12-15 (v2.0 Sprints 5 & 6: Offset & Redraw Simulator, Side-by-Side Scenario Comparison Matrix & On-Device AI Schema Upgrade)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - **Sprint 5 — Offset Account & Redraw Simulator**: Added pure deterministic `src/domain/offsetCalculator.ts` (exact month-by-month amortization, Year-1 interest saved, and `ATO_TAX_CONFIG`-derived equivalent pre-tax savings return) and `src/features/scenarios/OffsetSimulator.tsx`, wired into `ScenarioEngine.tsx` (`Offset` tab) and `App.tsx`.
+  - **Sprint 6 — Side-by-Side Scenario Comparison Matrix & AI Schema Upgrade**: Added `src/features/scenarios/ScenarioComparisonTable.tsx` (responsive `overflow-x: auto` comparison table across Baseline and all saved scenarios) and upgraded `SCENARIO_SYSTEM_PROMPT` in `src/services/localAiAdapter.ts` with optional `salarySacrificeAnnual` and `hasHecsHelpDebt`.
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`pro`)**: `APPROVED` — replaced rough Year-1 estimate with exact month `0..11` amortization tracking, added `extraIncomes` & bracket monotonicity fixes, replaced undefined `--deficit-color` token with `--deficit`, added mobile `2×2` switcher collapse & flex scroll containment, and verified `oxlint` `0` warnings/errors across `119` files.
+  - **Agent 3 (`pro`)**: `QA APPROVED` — added `src/domain/offsetCalculator.test.ts` (+12 tests), updated `localAiAdapter.test.ts` (+2 tests), added `e2e/v202-offset-and-compare.spec.js` (+2 specs desktop & `390×844` mobile) → `28` Vitest files / `415` unit tests passed, `18` Playwright suites / `84` E2E specs passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/` (`$0.00/mo` runtime spend), updated `docs/FINOPS_LEDGER.md`.
+
 ## [Build Run #054] - 2026-12-14 (v2.0 Sprints 1–4 Staging, Play Store Closed Testing Live, Dependabot #9–#13 & Full Documentation Refresh)
 - **Branch/Trigger:** `main` (`a6b5957`, `93245f7`, `b81f65b`, `c319f15`, `065400e`, `0cd7df7` + full documentation refresh)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`

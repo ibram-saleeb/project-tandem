@@ -24,6 +24,11 @@ import {
   PropertyPlanner,
   type ApplyPropertyPlanPayload
 } from './PropertyPlanner.tsx';
+import {
+  OffsetSimulator,
+  type ApplyOffsetExtraPayload
+} from './OffsetSimulator.tsx';
+import { ScenarioComparisonTable } from './ScenarioComparisonTable.tsx';
 import { NlScenarioBar } from './NlScenarioBar.tsx';
 
 export interface ScenarioEngineData {
@@ -34,7 +39,7 @@ export interface ScenarioEngineData {
   activeScenarioId: string | null;
 }
 
-export type ScenarioToolTab = 'life' | 'mortgage' | 'property';
+export type ScenarioToolTab = 'life' | 'mortgage' | 'offset' | 'property';
 
 export interface ScenarioEngineProps {
   scenarioMode: boolean;
@@ -276,15 +281,42 @@ export function ScenarioEngine({
     setActiveTool('life');
   };
 
+  const handleApplyOffsetExtra = (payload: ApplyOffsetExtraPayload) => {
+    const extraMonthly = Math.max(0, Math.round(payload.extraMonthlyRepayment));
+    if (extraMonthly <= 0) return;
+    onAddScenario(payload.name, {
+      presetKey: 'offset_extra_repayment',
+      incomeOverrides: {
+        p1: { salary: null, salaryPercent: 100 },
+        p2: { salary: null, salaryPercent: 100 }
+      },
+      expensesOverride: [
+        ...(baselineExpenses || []),
+        {
+          id: `offset_extra_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          label: `Extra Mortgage Repayment (+$${extraMonthly}/mo)`,
+          amount: extraMonthly,
+          frequency: 'monthly',
+          assignedTo: 'shared',
+          category: 'Housing'
+        }
+      ],
+      savingsTargetMonthly: savingsTarget
+    });
+    setActiveTool('life');
+  };
+
   return (
     <section className="section-panel" aria-label="What-If Scenario Stress Test">
       <div className="expenses-title-row">
         <h2 className="expenses-main-title">
           {activeTool === 'mortgage'
             ? 'Mortgage Rate Hike Shock'
-            : activeTool === 'property'
-              ? 'Property Stamp Duty Planner'
-              : `What if ${activePartnerName} earned less?`}
+            : activeTool === 'offset'
+              ? 'Offset & Redraw Simulator'
+              : activeTool === 'property'
+                ? 'Property Stamp Duty Planner'
+                : `What if ${activePartnerName} earned less?`}
         </h2>
         <div className="expenses-sub-row">
           <span className="expenses-count-tag">
@@ -293,8 +325,12 @@ export function ScenarioEngine({
         </div>
       </div>
 
-      {/* Focused 3-Tool Playground Switcher */}
-      <div className="cockpit-tool-switcher" role="tablist" aria-label="What-If scenario tools">
+      {/* Focused 4-Tool Playground Switcher */}
+      <div
+        className="cockpit-tool-switcher scenario-tool-switcher"
+        role="tablist"
+        aria-label="What-If scenario tools"
+      >
         <button
           type="button"
           role="tab"
@@ -312,6 +348,15 @@ export function ScenarioEngine({
           onClick={() => setActiveTool('mortgage')}
         >
           Rate Hike
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTool === 'offset'}
+          className={`cockpit-switch-btn${activeTool === 'offset' ? ' active' : ''}`}
+          onClick={() => setActiveTool('offset')}
+        >
+          Offset
         </button>
         <button
           type="button"
@@ -606,6 +651,16 @@ export function ScenarioEngine({
               </div>
             </form>
           )}
+          {scenarioData?.baseline && multiScenarios.length > 0 && (
+            <ScenarioComparisonTable
+              baseline={scenarioData.baseline}
+              scenarios={multiScenarios}
+              activeScenarioId={activeCalc?.id ?? null}
+              onSelectScenario={(id) => {
+                onSelectScenario?.(id);
+              }}
+            />
+          )}
         </>
       )}
 
@@ -614,6 +669,15 @@ export function ScenarioEngine({
           baselineNetCashflowMonthly={scenarioData?.baseline?.netCashflowMonthly ?? 0}
           savingsTargetMonthly={savingsTarget}
           onApplyScenario={handleApplyMortgageStress}
+        />
+      )}
+
+      {activeTool === 'offset' && (
+        <OffsetSimulator
+          partners={partners}
+          baselineNetCashflowMonthly={scenarioData?.baseline?.netCashflowMonthly ?? 0}
+          savingsTargetMonthly={savingsTarget}
+          onApplyExtraRepayment={handleApplyOffsetExtra}
         />
       )}
 

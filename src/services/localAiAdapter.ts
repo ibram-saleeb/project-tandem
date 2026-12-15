@@ -61,7 +61,7 @@ const SCENARIO_SYSTEM_PROMPT = [
   'Never provide financial, tax, superannuation, or legal advice.',
   'Never calculate taxes or cashflow totals.',
   'Return ONLY a single JSON object matching this exact schema:',
-  '{"scenarioName":string,"incomePatches":[{"partnerKey":"p1"|"p2","salary":number|null,"salaryPercent":number}],"expenseAdjustments":[{"label":string,"amount":number,"frequency":"weekly"|"fortnightly"|"monthly"|"annual","category":"Housing"|"Living"|"Transport"|"Personal"|"Insurance"|"Debt"|"Childcare"|"General","assignedTo":"shared"|"p1"|"p2","mode":"add"|"increase"|"decrease"|"replace"}],"savingsTargetMonthly":number|null}',
+  '{"scenarioName":string,"incomePatches":[{"partnerKey":"p1"|"p2","salary":number|null,"salaryPercent":number,"salarySacrificeAnnual"?:number|null,"hasHecsHelpDebt"?:boolean|null}],"expenseAdjustments":[{"label":string,"amount":number,"frequency":"weekly"|"fortnightly"|"monthly"|"annual","category":"Housing"|"Living"|"Transport"|"Personal"|"Insurance"|"Debt"|"Childcare"|"General","assignedTo":"shared"|"p1"|"p2","mode":"add"|"increase"|"decrease"|"replace"}],"savingsTargetMonthly":number|null}',
   'If the input cannot be mapped to income, expenses, or savings target, return {"incomePatches":[],"expenseAdjustments":[],"savingsTargetMonthly":null}.'
 ].join(' ');
 

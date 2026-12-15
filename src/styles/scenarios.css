@@ -110,6 +110,137 @@
   text-align: center;
 }
 
+.scenario-tool-switcher {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 540px) {
+  .scenario-tool-switcher {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   Side-by-Side Scenario Comparison Matrix
+   ========================================================================== */
+
+.scenario-compare-card {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.scenario-compare-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.scenario-compare-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.scenario-compare-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.scenario-compare-scroll {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scenario-compare-table {
+  width: 100%;
+  min-width: 420px;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-compare-table th,
+.scenario-compare-table td {
+  padding: 9px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.scenario-compare-table thead th:first-child,
+.scenario-compare-table tbody th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.scenario-compare-table td.active,
+.scenario-compare-table th.active {
+  background: rgba(22, 91, 70, 0.05);
+}
+
+.scenario-compare-col-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scenario-compare-col-btn.active {
+  color: var(--primary);
+  border-color: rgba(22, 91, 70, 0.25);
+  background: var(--bg-card);
+}
+
+.scenario-compare-col-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.scenario-compare-delta {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.scenario-compare-delta.positive {
+  color: var(--primary);
+}
+
+.scenario-compare-delta.negative {
+  color: var(--deficit);
+}
+
+.scenario-compare-delta.neutral {
+  color: var(--text-secondary);
+}
+
 /* ==========================================================================
    Mortgage Rate Hike Stress-Tester (+0.25% to +3.00%)
    ========================================================================== */

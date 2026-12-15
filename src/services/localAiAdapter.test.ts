@@ -420,6 +420,146 @@ describe('localAiAdapter', () => {
       expect(result.engine).toBe('deterministic');
       expect(createSpy).not.toHaveBeenCalled();
     });
+
+    it('preserves salarySacrificeAnnual and hasHecsHelpDebt from mocked window.LanguageModel in validated snapshot', async () => {
+      const destroySpy = vi.fn();
+      const createSpy = vi.fn().mockResolvedValue({
+        prompt: vi.fn().mockResolvedValue(
+          JSON.stringify({
+            scenarioName: 'Super Boost & HECS Payoff',
+            incomePatches: [
+              {
+                partnerKey: 'p1',
+                salary: null,
+                salaryPercent: 100,
+                salarySacrificeAnnual: 15000,
+                hasHecsHelpDebt: false
+              },
+              {
+                partnerKey: 'p2',
+                salary: 92000,
+                salaryPercent: 100,
+                salarySacrificeAnnual: 6000,
+                hasHecsHelpDebt: true
+              }
+            ],
+            expenseAdjustments: [],
+            savingsTargetMonthly: null
+          })
+        ),
+        destroy: destroySpy
+      });
+      const mockLanguageModel = {
+        availability: vi.fn().mockResolvedValue('available'),
+        create: createSpy
+      };
+
+      vi.stubGlobal('LanguageModel', mockLanguageModel);
+      vi.stubGlobal('window', { LanguageModel: mockLanguageModel });
+
+      try {
+        const result = await translateScenarioWithLocalAi(
+          'we want to optimize super and student loan settings next year',
+          buildContext()
+        );
+
+        expect(createSpy).toHaveBeenCalledTimes(1);
+        expect(destroySpy).toHaveBeenCalledTimes(1);
+        expect(result.ok).toBe(true);
+        expect(result.engine).toBe('on_device_ai');
+        expect(result.scenarioName).toBe('Super Boost & HECS Payoff');
+        expect(result.warnings).toEqual([]);
+
+        expect(result.incomePatches).toHaveLength(2);
+        expect(result.incomePatches[0]).toMatchObject({
+          partnerKey: 'p1',
+          salary: null,
+          salaryPercent: 100,
+          salarySacrificeAnnual: 15000,
+          hasHecsHelpDebt: false
+        });
+        expect(result.incomePatches[1]).toMatchObject({
+          partnerKey: 'p2',
+          salary: 92000,
+          salaryPercent: 100,
+          salarySacrificeAnnual: 6000,
+          hasHecsHelpDebt: true
+        });
+
+        expect(result.snapshot?.incomeOverrides?.p1).toEqual({
+          salary: null,
+          salaryPercent: 100,
+          salarySacrificeAnnual: 15000,
+          hasHecsHelpDebt: false
+        });
+        expect(result.snapshot?.incomeOverrides?.p2).toEqual({
+          salary: 92000,
+          salaryPercent: 100,
+          salarySacrificeAnnual: 6000,
+          hasHecsHelpDebt: true
+        });
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('emits concessional cap warning for over-cap salarySacrificeAnnual and strips negative/non-boolean overrides from AI output', async () => {
+      const destroySpy = vi.fn();
+      const mockLanguageModel = {
+        availability: vi.fn().mockResolvedValue('available'),
+        create: vi.fn().mockResolvedValue({
+          prompt: vi.fn().mockResolvedValue(
+            JSON.stringify({
+              scenarioName: 'Cap & Sanitization Check',
+              incomePatches: [
+                {
+                  partnerKey: 'p1',
+                  salary: null,
+                  salaryPercent: 100,
+                  salarySacrificeAnnual: 40000,
+                  hasHecsHelpDebt: true
+                },
+                {
+                  partnerKey: 'p2',
+                  salary: null,
+                  salaryPercent: 80,
+                  salarySacrificeAnnual: -5000,
+                  hasHecsHelpDebt: 'yes'
+                }
+              ],
+              expenseAdjustments: [],
+              savingsTargetMonthly: null
+            })
+          ),
+          destroy: destroySpy
+        })
+      };
+
+      vi.stubGlobal('LanguageModel', mockLanguageModel);
+      try {
+        const result = await translateScenarioWithLocalAi(
+          'adjust retirement contributions and working hours next spring',
+          buildContext()
+        );
+
+        expect(destroySpy).toHaveBeenCalledTimes(1);
+        expect(result.ok).toBe(true);
+        expect(result.engine).toBe('on_device_ai');
+        expect(result.warnings.some((w) => w.includes('concessional super cap'))).toBe(true);
+        expect(result.snapshot?.incomeOverrides?.p1).toEqual({
+          salary: null,
+          salaryPercent: 100,
+          salarySacrificeAnnual: 40000,
+          hasHecsHelpDebt: true
+        });
+        expect(result.snapshot?.incomeOverrides?.p2).toEqual({
+          salary: null,
+          salaryPercent: 80
+        });
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
   });
 
   describe('translateExpensePasteLocal', () => {

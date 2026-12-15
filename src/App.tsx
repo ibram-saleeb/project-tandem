@@ -165,7 +165,12 @@ export default function App() {
     if (tab === 'income') {
       setIncomeSubView(subView === 'super' ? 'super' : 'salaries');
     } else if (tab === 'scenario') {
-      if (subView === 'mortgage' || subView === 'property' || subView === 'life') {
+      if (
+        subView === 'mortgage' ||
+        subView === 'offset' ||
+        subView === 'property' ||
+        subView === 'life'
+      ) {
         setScenarioToolTab(subView);
       } else {
         setScenarioToolTab('life');
