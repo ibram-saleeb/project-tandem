@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #057] - 2026-12-16 (v2.0.4 Opt-In Local App Lock & 2-Factor Passphrase Partner Share)
+- **Branch/Trigger:** `main` (Autonomous OTA Update)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Added `src/services/appLock.ts` (salted PBKDF2-SHA256 4–6 digit PIN hashing, fail-closed verification, constant-time compare, WebAuthn platform biometrics, zero external calls) and `src/features/modals/AppLockOverlay.tsx` (unmounts dashboard while locked, 5-min hidden auto-lock, 2-step Forgot PIN reset).
+  - Upgraded `src/services/partnerShare.ts` with optional `#share=v2.<salt>.<iv>.<ciphertext>` 2-factor PBKDF2 + AES-256-GCM passphrase encryption (zero key in URL) and wired sender/receiver UI into `ExportModal.tsx`, `PartnerShareImportModal.tsx`, `AboutModal.tsx`, and `App.tsx`.
+  - Updated `README.md`, `CHANGELOG.md`, `BUILD_LOG.md`, and `docs/USER_GUIDE.md` (`452` Vitest / `92` Playwright).
+- **4-Agent Sign-Off Summary:**
+  - **Agent 2 (`pro`)**: `APPROVED` — hardened `verifyAppLockPin` to fail-closed when config is missing/corrupt, added strict `inspectPartnerShareHash` validation for malformed `v2` links, split `AboutModal`/`AppLockOverlay`/`PartnerShareImportModal` into clean conditional content components for fresh state sync, and verified `oxlint` `0` warnings/errors across `127` files.
+  - **Agent 3 (`pro`)**: `QA APPROVED` — added `src/services/appLock.test.ts` (+16 tests), expanded `src/services/partnerShare.test.ts` (+5 `v2` tests), and added `e2e/v204-app-lock-and-2fa-share.spec.js` (+4 specs desktop & `390×844` mobile) → `30` Vitest files / `452` unit tests passed, `20` Playwright suites / `92` E2E specs passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/` (`$0.00/mo` runtime spend), updated `docs/FINOPS_LEDGER.md`.
+
 ## [Build Run #056] - 2026-12-16 (v2.0.3 1-Tap Encrypted Partner Share Link — Zero-Backend AES-256-GCM)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`

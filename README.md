@@ -4,7 +4,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.4-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![ATO Tax Compliant](https://img.shields.io/badge/ATO_Tax_Rules-FY_2026--27-008080)](https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents)
-[![Tests](https://img.shields.io/badge/Tests-431_Unit_%2B_88_E2E-brightgreen)]()
+[![Tests](https://img.shields.io/badge/Tests-452_Unit_%2B_92_E2E-brightgreen)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > **Shared Clarity. Less Money Stress.**  
@@ -19,7 +19,7 @@ Budgeting applications historically look backward at past line-item transactions
 1. **Combined True Position**: Computes true spendable income for both partners after ATO resident income tax (FY 2026–27 rates), 2% Medicare levy, marginal compulsory HECS/HELP repayments, and pre-tax superannuation salary sacrifice. Excludes superannuation from spendable cash (treating it strictly as retirement wealth accumulation).
 2. **Calm Home & 60-Second Onboarding**: Leads immediately with a guided 60-second setup and a 3-layer Calm Home showing net monthly freedom cashflow (Surplus or Deficit), interactive savings goal controls, and progressive-disclosure insights.
 3. **Live What-If, Offset, Property & Rate-Hike Planning**: Lets couples model salary changes, parental leave, super salary sacrifice, HECS payoff, mortgage rate hikes, a 100% **Offset Account & Redraw Simulator**, and an 8-state Australian Property Purchase & Stamp Duty Planner — and compare all saved scenarios side-by-side with instant delta calculations ($\Delta$).
-4. **Data Portability, 1-Page PDF & Encrypted Partner Share**: Export JSON backups, CSV spreadsheet reports, a clean 1-page A4 printable/PDF Household Clarity Summary, or a **1-tap AES-256-GCM encrypted Partner Share link** (`#share=...`, never sent to a server).
+4. **Data Portability, Local App Lock & 2-Factor Partner Share**: Export JSON backups, CSV spreadsheet reports, a clean 1-page A4 printable/PDF Household Clarity Summary, or an **AES-256-GCM encrypted Partner Share link** (`#share=...`, with optional 2-factor passphrase) — plus opt-in **Local App Lock** (PBKDF2 PIN + Face ID/Fingerprint via WebAuthn, zero servers).
 5. **Opt-In On-Device AI Labs (`?labs=ai`)**: Plain-English What-If scenario parsing (including rate hikes, property purchases, super salary sacrifice, and HECS toggles), Quick Paste Expenses with 1-tap Undo, and `en-AU` Web Speech voice input — powered by Chrome Built-in AI (`LanguageModel`) + a deterministic local fallback with zero cloud tracking.
 
 ---
@@ -155,7 +155,7 @@ Open your browser at `http://localhost:5173`.
 npm run typecheck
 npm run lint
 
-# Full test suite (431 Vitest unit tests + 88 Playwright E2E specs)
+# Full test suite (452 Vitest unit tests + 92 Playwright E2E specs)
 npm test
 
 # Build production bundle

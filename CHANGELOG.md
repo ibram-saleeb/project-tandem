@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
 
 ### Added
+- **Local-First App Lock (PIN & Biometrics) & 2-Factor Partner Share (`src/services/appLock.ts`, `src/features/modals/AppLockOverlay.tsx`, `src/services/partnerShare.ts`)**:
+  - Added opt-in **App Lock** in `AboutModal` using a salted PBKDF2-SHA256 (`120,000` iterations) 4–6 digit local PIN + optional WebAuthn platform biometrics (Face ID, Touch ID, Android Fingerprint, Windows Hello), 5-minute background auto-lock, full UI unmount while locked (`AppLockOverlay`), and a 2-step **Forgot PIN** local reset escape hatch — zero accounts, zero servers.
+  - Upgraded Partner Share links with optional **2-Factor Passphrase (`#share=v2.<salt>.<iv>.<ciphertext>`)** deriving the AES-256-GCM key via PBKDF2-SHA256 (zero key stored in the URL), with inline passphrase prompt and retry in `PartnerShareImportModal` while keeping 1-tap `v1` links 100% supported.
 - **1-Tap Encrypted Partner Share Link (`src/services/partnerShare.ts`, `src/features/modals/PartnerShareImportModal.tsx`, `ExportModal.tsx`, `App.tsx`)**:
   - Added zero-backend **AES-256-GCM** encrypted household snapshot sharing embedded strictly in the URL hash fragment (`#share=v1.<key>.<iv>.<ciphertext>` — never sent to HTTP servers or Cloudflare logs), with strict byte/length/UTF-8/prototype-pollution guards.
   - Added **Share Snapshot with Partner** card (100% Free Forever) inside `ExportModal` and an accessible **Review-Before-Import** confirmation modal (`PartnerShareImportModal`) that strips `#share=...` immediately from history, prevents onboarding focus collisions, and never overwrites local data without explicit confirmation.

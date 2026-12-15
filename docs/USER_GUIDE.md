@@ -62,7 +62,8 @@ Open the **What-If** tab to compare your normal month against major life changes
 ## 6. Backup, CSV Export, 1-Page PDF Summary & Restore
 
 Open **Backup & Export** from the sidebar or Tools menu:
-- **Share Snapshot with Partner (Encrypted Link)** *(Always Free)*: Generates a 1-tap **AES-256-GCM encrypted link** (`#share=...`) you can text to your partner's phone. Because URL fragments (`#...`) are never sent to a server, your numbers stay 100% private and your partner gets a review-before-import preview before replacing their local data.
+- **Share Snapshot with Partner (Encrypted Link)** *(Always Free)*: Generates a 1-tap **AES-256-GCM encrypted link** (`#share=v1...`) — or add an **optional passphrase** (`#share=v2...`) for true **2-factor sharing** where no decryption key is stored in the URL. Because URL fragments (`#...`) are never sent to a server, your numbers stay 100% private and your partner gets a review-before-import preview before replacing their local data.
+- **Local App Lock (PIN & Biometrics)** *(Always Free, Opt-In)*: Open **About → App Lock** to set a 4–6 digit local PIN (PBKDF2-SHA256 salted) and optionally add Face ID / Touch ID / Android Fingerprint / Windows Hello. The app hides your numbers behind a calm lock screen on reload or after 5 minutes in the background — zero accounts or servers required.
 - **JSON State Backup** *(Always Free)*: Downloads a complete `.json` snapshot of both partners, expenses, scenarios, and closed-month history. Use **Restore From Backup (.json)** to transfer your setup between devices or browsers.
 - **CSV Spreadsheet Report** *(Always Free)*: Downloads a multi-section `.csv` report formatted for Excel or Google Sheets.
 - **1-Page PDF / Print Summary**: Opens your browser's print dialog with a clean A4 household clarity layout (take-home pay, ATO tax & super, top expense categories, and active What-If scenario) — ideal for couple money dates or mortgage broker meetings.

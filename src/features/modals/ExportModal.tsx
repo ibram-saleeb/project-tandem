@@ -55,6 +55,7 @@ function ExportModalContent({
   proEntitlement
 }: ExportModalProps) {
   const [importStatus, setImportStatus] = useState<ImportStatus | null>(null);
+  const [sharePassphrase, setSharePassphrase] = useState('');
   const [partnerShareUrl, setPartnerShareUrl] = useState<string | null>(null);
   const [partnerShareCopied, setPartnerShareCopied] = useState(false);
   const [partnerShareError, setPartnerShareError] = useState<string | null>(null);
@@ -120,7 +121,10 @@ function ExportModalContent({
     setPartnerShareError(null);
     setPartnerShareCopied(false);
     try {
-      const result = await createPartnerShareLink(appState);
+      const result = await createPartnerShareLink(
+        appState,
+        sharePassphrase.trim() ? { passphrase: sharePassphrase.trim() } : undefined
+      );
       if (!isActiveRequest()) return;
       if (!result.ok || !result.url) {
         setPartnerShareUrl(null);
@@ -288,9 +292,28 @@ function ExportModalContent({
             </div>
             <p className="export-card-desc">
               Generate an encrypted 1-tap link to send your household setup to your partner&apos;s
-              device. Encrypted in the URL fragment (<code>#share=...</code>) — never sent to a
-              server.
+              device. Add an optional passphrase for 2-factor protection (encrypted in{' '}
+              <code>#share=...</code>, never sent to a server).
             </p>
+            <label htmlFor="export-share-passphrase" className="sr-only">
+              Optional passphrase for 2-factor partner share link
+            </label>
+            <input
+              id="export-share-passphrase"
+              type="password"
+              autoComplete="off"
+              maxLength={64}
+              placeholder="Optional passphrase (4+ chars for 2-factor link)"
+              className="input-field"
+              value={sharePassphrase}
+              onChange={(e) => {
+                setSharePassphrase(e.target.value);
+                setPartnerShareUrl(null);
+                setPartnerShareCopied(false);
+                setPartnerShareError(null);
+                clearShareCopyTimer();
+              }}
+            />
             <button
               type="button"
               className="btn btn-secondary btn-block"

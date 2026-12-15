@@ -4,12 +4,16 @@ import { migrateAndNormalizeAppState } from '../state/schema.ts';
 import {
   MAX_DECODED_SHARE_BYTES,
   MAX_SHARE_HASH_LENGTH,
+  MAX_SHARE_PASSPHRASE_LENGTH,
+  MIN_SHARE_PASSPHRASE_LENGTH,
   PARTNER_SHARE_FORMAT_VERSION,
   PARTNER_SHARE_HASH_PREFIX,
+  PARTNER_SHARE_PASSPHRASE_VERSION,
   buildCleanUrlWithoutShareHash,
   createPartnerShareLink,
   decodePartnerShareHash,
-  hasPartnerShareHash
+  hasPartnerShareHash,
+  inspectPartnerShareHash
 } from './partnerShare.ts';
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -373,11 +377,11 @@ describe('partnerShare encrypted URL link service', () => {
       const validIv = toBase64Url(new Uint8Array(12));
       const validCt = toBase64Url(new Uint8Array(24));
 
-      const v2Res = await decodePartnerShareHash(
-        `${PARTNER_SHARE_HASH_PREFIX}v2.${validKey}.${validIv}.${validCt}`
+      const v3Res = await decodePartnerShareHash(
+        `${PARTNER_SHARE_HASH_PREFIX}v3.${validKey}.${validIv}.${validCt}`
       );
-      expect(v2Res.ok).toBe(false);
-      expect(v2Res.error).toBe('Unsupported or malformed partner share link format.');
+      expect(v3Res.ok).toBe(false);
+      expect(v3Res.error).toBe('Unsupported or malformed partner share link format.');
 
       const threeSegs = await decodePartnerShareHash(
         `${PARTNER_SHARE_HASH_PREFIX}v1.${validKey}.${validIv}`
@@ -547,6 +551,170 @@ describe('partnerShare encrypted URL link service', () => {
       );
       expect(decodeRes.ok).toBe(false);
       expect(decodeRes.error).toMatch(/Web Crypto/i);
+    });
+  });
+
+  describe('v2 2-factor passphrase-protected partner share links', () => {
+    it('round-trips v2 passphrase link via inspectPartnerShareHash and decodePartnerShareHash', async () => {
+      const source = buildSampleAppState();
+      const linkResult = await createPartnerShareLink(source, {
+        baseUrl: 'https://projecttandem.app/?labs=ai',
+        passphrase: 'our-secret'
+      });
+
+      expect(linkResult.ok).toBe(true);
+      expect(linkResult.passphraseProtected).toBe(true);
+      expect(linkResult.url).toBeDefined();
+
+      const parsedUrl = new URL(linkResult.url!);
+      expect(parsedUrl.origin).toBe('https://projecttandem.app');
+      expect(parsedUrl.search).toBe('?labs=ai');
+      expect(parsedUrl.hash.startsWith(`#share=${PARTNER_SHARE_PASSPHRASE_VERSION}.`)).toBe(true);
+
+      const parts = parsedUrl.hash.slice(PARTNER_SHARE_HASH_PREFIX.length).split('.');
+      expect(parts).toHaveLength(4);
+      expect(parts[0]).toBe('v2');
+      expect(fromBase64Url(parts[1]).byteLength).toBe(16);
+      expect(fromBase64Url(parts[2]).byteLength).toBe(12);
+      expect(fromBase64Url(parts[3]).byteLength).toBeGreaterThanOrEqual(17);
+
+      const inspected = inspectPartnerShareHash(parsedUrl.hash);
+      expect(inspected).toEqual({
+        ok: true,
+        version: 'v2',
+        requiresPassphrase: true
+      });
+
+      // Contrast with v1 link inspection
+      const v1Link = await createPartnerShareLink(source, 'https://projecttandem.app/');
+      expect(v1Link.passphraseProtected).toBe(false);
+      expect(inspectPartnerShareHash(new URL(v1Link.url!).hash)).toEqual({
+        ok: true,
+        version: 'v1',
+        requiresPassphrase: false
+      });
+
+      const decoded = await decodePartnerShareHash(parsedUrl.hash, 'our-secret');
+      expect(decoded.ok).toBe(true);
+      expect(decoded.state).toEqual(source);
+
+      // Leading/trailing whitespace is trimmed consistently
+      const decodedTrimmed = await decodePartnerShareHash(parsedUrl.hash, '  our-secret  ');
+      expect(decodedTrimmed.ok).toBe(true);
+      expect(decodedTrimmed.state).toEqual(source);
+    });
+
+    it('produces unique salt, IV, and ciphertext on repeated v2 creations', async () => {
+      const source = buildSampleAppState();
+      const first = await createPartnerShareLink(source, { passphrase: 'our-secret' });
+      const second = await createPartnerShareLink(source, { passphrase: 'our-secret' });
+
+      expect(first.ok).toBe(true);
+      expect(second.ok).toBe(true);
+      expect(first.url).not.toBe(second.url);
+
+      const firstParts = new URL(first.url!).hash.slice(PARTNER_SHARE_HASH_PREFIX.length).split('.');
+      const secondParts = new URL(second.url!).hash.slice(PARTNER_SHARE_HASH_PREFIX.length).split('.');
+      expect(firstParts[1]).not.toBe(secondParts[1]);
+      expect(firstParts[2]).not.toBe(secondParts[2]);
+      expect(firstParts[3]).not.toBe(secondParts[3]);
+    });
+
+    it('rejects missing, blank, or wrong passphrase cleanly with requiresPassphrase: true', async () => {
+      const linkResult = await createPartnerShareLink(buildSampleAppState(), {
+        passphrase: 'our-secret'
+      });
+      const v2Hash = new URL(linkResult.url!).hash;
+
+      const missingRes = await decodePartnerShareHash(v2Hash);
+      expect(missingRes.ok).toBe(false);
+      expect(missingRes.requiresPassphrase).toBe(true);
+      expect(missingRes.error).toMatch(/passphrase/i);
+
+      const blankRes = await decodePartnerShareHash(v2Hash, '   ');
+      expect(blankRes.ok).toBe(false);
+      expect(blankRes.requiresPassphrase).toBe(true);
+      expect(blankRes.error).toMatch(/passphrase/i);
+
+      const wrongRes = await decodePartnerShareHash(v2Hash, 'wrong-secret');
+      expect(wrongRes.ok).toBe(false);
+      expect(wrongRes.requiresPassphrase).toBe(true);
+      expect(wrongRes.error).toMatch(/incorrect passphrase/i);
+    });
+
+    it('rejects passphrases shorter than 4 chars or longer than 64 chars and allows exact boundaries', async () => {
+      const source = buildSampleAppState();
+
+      for (const shortPass of ['a', 'ab', 'abc', '  abc  ']) {
+        const res = await createPartnerShareLink(source, { passphrase: shortPass });
+        expect(res.ok).toBe(false);
+        expect(res.error).toContain(
+          `${MIN_SHARE_PASSPHRASE_LENGTH} to ${MAX_SHARE_PASSPHRASE_LENGTH} characters`
+        );
+      }
+
+      const tooLong = 'x'.repeat(MAX_SHARE_PASSPHRASE_LENGTH + 1);
+      const longRes = await createPartnerShareLink(source, { passphrase: tooLong });
+      expect(longRes.ok).toBe(false);
+      expect(longRes.error).toContain(
+        `${MIN_SHARE_PASSPHRASE_LENGTH} to ${MAX_SHARE_PASSPHRASE_LENGTH} characters`
+      );
+
+      // Exact min (4 chars) and max (64 chars) boundaries succeed
+      const minBoundary = await createPartnerShareLink(source, {
+        passphrase: 'a'.repeat(MIN_SHARE_PASSPHRASE_LENGTH)
+      });
+      expect(minBoundary.ok).toBe(true);
+      expect(minBoundary.passphraseProtected).toBe(true);
+
+      const maxBoundary = await createPartnerShareLink(source, {
+        passphrase: 'z'.repeat(MAX_SHARE_PASSPHRASE_LENGTH)
+      });
+      expect(maxBoundary.ok).toBe(true);
+      expect(maxBoundary.passphraseProtected).toBe(true);
+      const decodedMax = await decodePartnerShareHash(
+        new URL(maxBoundary.url!).hash,
+        'z'.repeat(MAX_SHARE_PASSPHRASE_LENGTH)
+      );
+      expect(decodedMax.ok).toBe(true);
+    });
+
+    it('rejects malformed v2 hashes immediately in inspectPartnerShareHash without prompting for passphrase', async () => {
+      const validSalt = toBase64Url(new Uint8Array(16).fill(5));
+      const validIv = toBase64Url(new Uint8Array(12).fill(6));
+      const validCt = toBase64Url(new Uint8Array(24).fill(7));
+
+      const malformedV2Hashes = [
+        // Wrong salt lengths (15, 17, or 32 bytes)
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${toBase64Url(new Uint8Array(15))}.${validIv}.${validCt}`,
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${toBase64Url(new Uint8Array(17))}.${validIv}.${validCt}`,
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${toBase64Url(new Uint8Array(32))}.${validIv}.${validCt}`,
+        // Wrong IV lengths (11, 13 bytes)
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${validSalt}.${toBase64Url(new Uint8Array(11))}.${validCt}`,
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${validSalt}.${toBase64Url(new Uint8Array(13))}.${validCt}`,
+        // Invalid base64url in salt, IV, and ciphertext
+        `${PARTNER_SHARE_HASH_PREFIX}v2.bad+salt!here123456.${validIv}.${validCt}`,
+        `${PARTNER_SHARE_HASH_PREFIX}v2.AAAAA.${validIv}.${validCt}`,
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${validSalt}.bad/iv=123456.${validCt}`,
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${validSalt}.${validIv}.bad+cipher!`,
+        // Truncated ciphertext (< 17 bytes)
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${validSalt}.${validIv}.${toBase64Url(new Uint8Array(16))}`,
+        // Wrong segment count
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${validSalt}.${validIv}`,
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${validSalt}.${validIv}.${validCt}.extra`,
+        // Oversized v2 hash
+        `${PARTNER_SHARE_HASH_PREFIX}v2.${validSalt}.${validIv}.${'A'.repeat(MAX_SHARE_HASH_LENGTH)}`
+      ];
+
+      for (const badHash of malformedV2Hashes) {
+        const inspected = inspectPartnerShareHash(badHash);
+        expect(inspected.ok).toBe(false);
+        expect(inspected.requiresPassphrase).toBe(false);
+
+        const decoded = await decodePartnerShareHash(badHash, 'our-secret');
+        expect(decoded.ok).toBe(false);
+        expect(decoded.requiresPassphrase).toBeUndefined();
+      }
     });
   });
 });

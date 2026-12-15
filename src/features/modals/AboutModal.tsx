@@ -1,5 +1,16 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { Sparkles, Check, ShieldCheck, Share2, ExternalLink, X, MessageSquarePlus } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback, type FormEvent } from 'react';
+import {
+  Sparkles,
+  Check,
+  ShieldCheck,
+  Share2,
+  ExternalLink,
+  X,
+  MessageSquarePlus,
+  Lock,
+  Fingerprint,
+  AlertCircle
+} from 'lucide-react';
 import { ATO_TAX_CONFIG } from '../../config/atoTaxConfig.ts';
 import {
   PRO_BILLING_CONFIG,
@@ -7,6 +18,14 @@ import {
   hasProFeatureAccess
 } from '../../config/proBillingConfig.ts';
 import type { ProEntitlement } from '../../state/proEntitlement.ts';
+import {
+  APP_LOCK_STORAGE_KEY,
+  disableAppLockWithPin,
+  enableAppLockPin,
+  enrollBiometricUnlock,
+  isPlatformBiometricAvailable,
+  readAppLockConfig
+} from '../../services/appLock.ts';
 import {
   detectOnDeviceAiAvailability,
   type LocalAiAvailability
@@ -20,6 +39,7 @@ export interface AboutModalProps {
   onToggleLabsAi?: (enabled: boolean) => void;
   showWebProCheckout?: boolean;
   proEntitlement?: ProEntitlement;
+  onLockNow?: () => void;
 }
 
 const APP_URL = 'https://projecttandem.app';
@@ -28,20 +48,34 @@ const GITHUB_REPO_URL = 'https://github.com/ibram-saleeb/project-tandem';
 /**
  * Accessible Free & Local-First launch modal displaying included capabilities, privacy guarantee, and sharing actions.
  */
-export function AboutModal({
-  isOpen,
+export function AboutModal(props: AboutModalProps) {
+  if (!props.isOpen) return null;
+  return <AboutModalContent {...props} />;
+}
+
+function AboutModalContent({
   onClose,
   onOpenFeedback,
   labsAiEnabled = false,
   onToggleLabsAi,
   showWebProCheckout = false,
-  proEntitlement
+  proEntitlement,
+  onLockNow
 }: AboutModalProps) {
   const [isCopied, setIsCopied] = useState(false);
   const [aiAvailability, setAiAvailability] = useState<LocalAiAvailability>('unavailable');
+  const [appLockEnabledState, setAppLockEnabledState] = useState(() => Boolean(readAppLockConfig()));
+  const [biometricEnrolled, setBiometricEnrolled] = useState(() =>
+    Boolean(readAppLockConfig()?.biometricCredentialId)
+  );
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [lockPinInput, setLockPinInput] = useState('');
+  const [lockPinConfirm, setLockPinConfirm] = useState('');
+  const [disablePinInput, setDisablePinInput] = useState('');
+  const [lockFeedback, setLockFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [isLockBusy, setIsLockBusy] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMountedRef = useRef(true);
-  const isOpenRef = useRef(isOpen);
 
   const clearCopyTimer = useCallback(() => {
     if (copyTimerRef.current) {
@@ -53,12 +87,12 @@ export function AboutModal({
   const handleClose = useCallback(() => {
     clearCopyTimer();
     setIsCopied(false);
+    setLockPinInput('');
+    setLockPinConfirm('');
+    setDisablePinInput('');
+    setLockFeedback(null);
     onClose();
   }, [clearCopyTimer, onClose]);
-
-  useEffect(() => {
-    isOpenRef.current = isOpen;
-  }, [isOpen]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -69,26 +103,36 @@ export function AboutModal({
   }, [clearCopyTimer]);
 
   useEffect(() => {
-    if (!isOpen) return;
     let cancelled = false;
     void detectOnDeviceAiAvailability().then((status) => {
       if (!cancelled) {
         setAiAvailability(status);
       }
     });
+    void isPlatformBiometricAvailable().then((available) => {
+      if (!cancelled) {
+        setBiometricAvailable(available);
+      }
+    });
+    const handleStorageSync = (e: StorageEvent) => {
+      if (e.key !== null && e.key !== APP_LOCK_STORAGE_KEY) return;
+      const latestConfig = readAppLockConfig();
+      setAppLockEnabledState(Boolean(latestConfig));
+      setBiometricEnrolled(Boolean(latestConfig?.biometricCredentialId));
+    };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleClose();
       }
     };
+    window.addEventListener('storage', handleStorageSync);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       cancelled = true;
+      window.removeEventListener('storage', handleStorageSync);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, handleClose]);
-
-  if (!isOpen) return null;
+  }, [handleClose]);
 
   const copyAppLink = () => {
     navigator.clipboard?.writeText(APP_URL)?.catch(() => {});
@@ -115,7 +159,7 @@ export function AboutModal({
         }
       }
     }
-    if (!isMountedRef.current || !isOpenRef.current) return;
+    if (!isMountedRef.current) return;
     copyAppLink();
   };
 
@@ -126,6 +170,67 @@ export function AboutModal({
     proCheckoutEnabled: showWebProCheckout,
     isPro: Boolean(proEntitlement?.isPro)
   });
+
+  const handleEnableAppLock = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLockFeedback(null);
+    if (lockPinInput !== lockPinConfirm) {
+      setLockFeedback({ ok: false, message: 'PINs do not match.' });
+      return;
+    }
+    setIsLockBusy(true);
+    try {
+      const result = await enableAppLockPin(lockPinInput);
+      if (!isMountedRef.current) return;
+      if (result.ok) {
+        setAppLockEnabledState(true);
+        setLockPinInput('');
+        setLockPinConfirm('');
+        setLockFeedback({ ok: true, message: 'Local App Lock enabled on this device.' });
+      } else {
+        setLockFeedback({ ok: false, message: result.error || 'Unable to enable App Lock.' });
+      }
+    } finally {
+      if (isMountedRef.current) setIsLockBusy(false);
+    }
+  };
+
+  const handleEnrollBiometrics = async () => {
+    setLockFeedback(null);
+    setIsLockBusy(true);
+    try {
+      const result = await enrollBiometricUnlock();
+      if (!isMountedRef.current) return;
+      if (result.ok) {
+        setBiometricEnrolled(true);
+        setLockFeedback({ ok: true, message: 'Face ID / Biometrics unlock added.' });
+      } else {
+        setLockFeedback({ ok: false, message: result.error || 'Biometric setup unavailable.' });
+      }
+    } finally {
+      if (isMountedRef.current) setIsLockBusy(false);
+    }
+  };
+
+  const handleDisableAppLock = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLockFeedback(null);
+    setIsLockBusy(true);
+    try {
+      const result = await disableAppLockWithPin(disablePinInput);
+      if (!isMountedRef.current) return;
+      if (result.ok) {
+        setAppLockEnabledState(false);
+        setBiometricEnrolled(false);
+        setDisablePinInput('');
+        setLockFeedback({ ok: true, message: 'App Lock disabled.' });
+      } else {
+        setLockFeedback({ ok: false, message: result.error || 'Incorrect PIN.' });
+      }
+    } finally {
+      if (isMountedRef.current) setIsLockBusy(false);
+    }
+  };
 
   const capFormatted = ATO_TAX_CONFIG.superConcessionalCapAnnual.toLocaleString('en-AU');
 
@@ -327,6 +432,123 @@ export function AboutModal({
               </div>
             </div>
           )}
+
+          <div className="about-labs-card" role="region" aria-label="Local App Lock settings">
+            <div className="about-labs-title-row">
+              <Lock size={15} className="text-primary" aria-hidden="true" />
+              <strong className="about-feature-title">App Lock (PIN &amp; Biometrics)</strong>
+              <span className="nl-labs-badge">
+                {appLockEnabledState ? 'Active' : 'Optional · Local-First'}
+              </span>
+            </div>
+            <p className="about-feature-desc">
+              Protect your financial numbers on a shared device with a 4–6 digit local PIN
+              {biometricAvailable ? ' and Face ID / Fingerprint' : ''}. Zero accounts or servers.
+            </p>
+
+            {!appLockEnabledState ? (
+              <form className="about-lock-form" onSubmit={(e) => void handleEnableAppLock(e)}>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  autoComplete="off"
+                  aria-label="New 4 to 6 digit App Lock PIN"
+                  placeholder="Create 4–6 digit PIN"
+                  className="input-field"
+                  value={lockPinInput}
+                  onChange={(e) => setLockPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                />
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  autoComplete="off"
+                  aria-label="Confirm App Lock PIN"
+                  placeholder="Confirm PIN"
+                  className="input-field"
+                  value={lockPinConfirm}
+                  onChange={(e) => setLockPinConfirm(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                />
+                <button
+                  type="submit"
+                  className="btn btn-secondary btn-sm"
+                  disabled={isLockBusy || lockPinInput.length < 4 || lockPinConfirm.length < 4}
+                >
+                  {isLockBusy ? 'Saving...' : 'Enable App Lock'}
+                </button>
+              </form>
+            ) : (
+              <div className="about-lock-form">
+                <div className="about-lock-actions">
+                  {onLockNow && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => {
+                        handleClose();
+                        onLockNow();
+                      }}
+                    >
+                      <Lock size={14} aria-hidden="true" />
+                      <span>Lock Now</span>
+                    </button>
+                  )}
+                  {biometricAvailable && !biometricEnrolled && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      disabled={isLockBusy}
+                      onClick={() => void handleEnrollBiometrics()}
+                    >
+                      <Fingerprint size={14} aria-hidden="true" />
+                      <span>Add Face ID / Biometrics</span>
+                    </button>
+                  )}
+                </div>
+
+                <form className="about-lock-form" onSubmit={(e) => void handleDisableAppLock(e)}>
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    autoComplete="off"
+                    aria-label="Current PIN to disable App Lock"
+                    placeholder="Enter current PIN to disable"
+                    className="input-field"
+                    value={disablePinInput}
+                    onChange={(e) =>
+                      setDisablePinInput(e.target.value.replace(/\D/g, '').slice(0, 6))
+                    }
+                  />
+                  <button
+                    type="submit"
+                    className="btn btn-ghost btn-sm"
+                    disabled={isLockBusy || disablePinInput.length < 4}
+                  >
+                    Disable App Lock
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {lockFeedback && (
+              <div
+                className={`alert-box ${lockFeedback.ok ? 'alert-success' : 'alert-error'}`}
+                role={lockFeedback.ok ? 'status' : 'alert'}
+              >
+                {lockFeedback.ok ? (
+                  <Check size={14} aria-hidden="true" />
+                ) : (
+                  <AlertCircle size={14} aria-hidden="true" />
+                )}
+                <span>{lockFeedback.message}</span>
+              </div>
+            )}
+          </div>
 
           <div className="about-safety-note">
             <ShieldCheck size={18} className="text-emerald" aria-hidden="true" />

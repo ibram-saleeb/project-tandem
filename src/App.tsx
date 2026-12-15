@@ -17,8 +17,16 @@ import { resolveActiveScenario, type ScenarioSnapshotInput } from './domain/scen
 import {
   buildCleanUrlWithoutShareHash,
   decodePartnerShareHash,
-  hasPartnerShareHash
+  hasPartnerShareHash,
+  inspectPartnerShareHash
 } from './services/partnerShare.ts';
+import {
+  APP_LOCK_AUTO_LOCK_MS,
+  clearAppLockConfig,
+  isAppLockEnabled
+} from './services/appLock.ts';
+import { DEFAULT_APP_STATE } from './state/defaults.ts';
+import { STORAGE_KEY, LEGACY_STORAGE_KEY } from './state/schema.ts';
 import type { ActiveTab, AppState, ClosedMonthRecord, ContextualInsight, Partner } from './domain/types.ts';
 import { useHouseholdStore } from './state/useHouseholdStore.ts';
 import { formatMoney } from './utils/formatters.ts';
@@ -34,6 +42,7 @@ import { ScenarioEngine, type ScenarioToolTab } from './features/scenarios/Scena
 import { AssumptionsModal } from './features/modals/AssumptionsModal.tsx';
 import { ExportModal } from './features/modals/ExportModal.tsx';
 import { PartnerShareImportModal } from './features/modals/PartnerShareImportModal.tsx';
+import { AppLockOverlay } from './features/modals/AppLockOverlay.tsx';
 import { HouseholdSummaryPrintSheet } from './features/modals/HouseholdSummaryPrintSheet.tsx';
 import FeedbackModal from './features/modals/FeedbackModal.tsx';
 import { AboutModal } from './features/modals/AboutModal.tsx';
@@ -48,7 +57,11 @@ export default function App() {
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [pendingPartnerShareState, setPendingPartnerShareState] = useState<AppState | null>(null);
+  const [pendingPassphraseShareHash, setPendingPassphraseShareHash] = useState<string | null>(null);
+  const [isDecryptingPartnerShare, setIsDecryptingPartnerShare] = useState(false);
   const [partnerShareImportError, setPartnerShareImportError] = useState<string | null>(null);
+  const [isAppLocked, setIsAppLocked] = useState<boolean>(() => isAppLockEnabled());
+  const hiddenAtRef = useRef<number | null>(null);
   const initialPartnerShareHashRef = useRef<string | null>(
     typeof window !== 'undefined' && hasPartnerShareHash(window.location.hash)
       ? window.location.hash
@@ -130,6 +143,43 @@ export default function App() {
   }, [proBootstrap.justActivated]);
 
   useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const handleVisibilityChange = () => {
+      if (!isAppLockEnabled()) {
+        hiddenAtRef.current = null;
+        return;
+      }
+      if (document.visibilityState === 'hidden') {
+        hiddenAtRef.current = Date.now();
+      } else if (document.visibilityState === 'visible' && hiddenAtRef.current !== null) {
+        if (Date.now() - hiddenAtRef.current >= APP_LOCK_AUTO_LOCK_MS) {
+          setIsAppLocked(true);
+        }
+        hiddenAtRef.current = null;
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
+  const handleResetAppLockAndData = useCallback(() => {
+    clearAppLockConfig();
+    try {
+      window.localStorage?.removeItem(STORAGE_KEY);
+      window.localStorage?.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    actions.importState({ ...DEFAULT_APP_STATE, onboardingCompleted: false });
+    setIsAboutModalOpen(false);
+    setIsExportModalOpen(false);
+    setIsAssumptionsModalOpen(false);
+    setIsFeedbackModalOpen(false);
+    setIsAppLocked(false);
+    setIsOnboardingOpen(true);
+  }, [actions]);
+
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     let cancelled = false;
 
@@ -146,6 +196,16 @@ export default function App() {
         }
       }
 
+      const inspected = inspectPartnerShareHash(rawHash);
+      if (inspected.ok && inspected.requiresPassphrase) {
+        initialPartnerShareHashRef.current = null;
+        setPendingPartnerShareState(null);
+        setPendingPassphraseShareHash(rawHash);
+        setPartnerShareImportError(null);
+        setIsResolvingPartnerShare(false);
+        return;
+      }
+
       const seq = partnerShareDecodeSeqRef.current + 1;
       partnerShareDecodeSeqRef.current = seq;
       setIsResolvingPartnerShare(true);
@@ -154,6 +214,7 @@ export default function App() {
         const result = await decodePartnerShareHash(rawHash);
         if (cancelled || partnerShareDecodeSeqRef.current !== seq) return;
         initialPartnerShareHashRef.current = null;
+        setPendingPassphraseShareHash(null);
         if (result.ok && result.state) {
           setPendingPartnerShareState(result.state);
           setPartnerShareImportError(null);
@@ -164,6 +225,7 @@ export default function App() {
       } catch {
         if (cancelled || partnerShareDecodeSeqRef.current !== seq) return;
         initialPartnerShareHashRef.current = null;
+        setPendingPassphraseShareHash(null);
         setPendingPartnerShareState(null);
         setPartnerShareImportError('Unable to decode partner share link.');
       } finally {
@@ -193,6 +255,39 @@ export default function App() {
     };
   }, []);
 
+  const handleSubmitPartnerSharePassphrase = useCallback(
+    async (passphrase: string) => {
+      if (!pendingPassphraseShareHash) return;
+      const seq = partnerShareDecodeSeqRef.current + 1;
+      partnerShareDecodeSeqRef.current = seq;
+      setIsDecryptingPartnerShare(true);
+      setPartnerShareImportError(null);
+      try {
+        const result = await decodePartnerShareHash(pendingPassphraseShareHash, passphrase);
+        if (partnerShareDecodeSeqRef.current !== seq) return;
+        if (result.ok && result.state) {
+          setPendingPartnerShareState(result.state);
+          setPendingPassphraseShareHash(null);
+          setPartnerShareImportError(null);
+        } else {
+          if (!result.requiresPassphrase) {
+            setPendingPassphraseShareHash(null);
+          }
+          setPartnerShareImportError(result.error || 'Incorrect passphrase. Please try again.');
+        }
+      } catch {
+        if (partnerShareDecodeSeqRef.current === seq) {
+          setPartnerShareImportError('Unable to decrypt partner share link. Please try again.');
+        }
+      } finally {
+        if (partnerShareDecodeSeqRef.current === seq) {
+          setIsDecryptingPartnerShare(false);
+        }
+      }
+    },
+    [pendingPassphraseShareHash]
+  );
+
   const handleConfirmPartnerShareImport = useCallback(() => {
     if (!pendingPartnerShareState) return;
     actions.importState({
@@ -200,13 +295,17 @@ export default function App() {
       onboardingCompleted: true
     });
     setPendingPartnerShareState(null);
+    setPendingPassphraseShareHash(null);
     setPartnerShareImportError(null);
     setIsOnboardingOpen(false);
     showCelebration('Partner snapshot imported', 'Your shared household numbers are live.');
   }, [pendingPartnerShareState, actions, showCelebration]);
 
   const handleCancelPartnerShareImport = useCallback(() => {
+    partnerShareDecodeSeqRef.current += 1;
     setPendingPartnerShareState(null);
+    setPendingPassphraseShareHash(null);
+    setIsDecryptingPartnerShare(false);
     setPartnerShareImportError(null);
   }, []);
 
@@ -363,6 +462,16 @@ export default function App() {
     ]
   );
 
+  if (isAppLocked) {
+    return (
+      <AppLockOverlay
+        isLocked={isAppLocked}
+        onUnlock={() => setIsAppLocked(false)}
+        onResetLocalData={handleResetAppLockAndData}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       {/* Desktop Left Sidebar Rail */}
@@ -464,6 +573,7 @@ export default function App() {
           isOnboardingOpen &&
           !isResolvingPartnerShare &&
           !pendingPartnerShareState &&
+          !pendingPassphraseShareHash &&
           !partnerShareImportError
         }
         appState={appState}
@@ -484,7 +594,10 @@ export default function App() {
 
       <PartnerShareImportModal
         pendingState={pendingPartnerShareState}
+        requiresPassphrase={Boolean(pendingPassphraseShareHash)}
+        isDecrypting={isDecryptingPartnerShare}
         errorMessage={partnerShareImportError}
+        onSubmitPassphrase={(pass) => void handleSubmitPartnerSharePassphrase(pass)}
         onConfirm={handleConfirmPartnerShareImport}
         onCancel={handleCancelPartnerShareImport}
       />
@@ -510,6 +623,7 @@ export default function App() {
         onToggleLabsAi={handleToggleLabsAi}
         showWebProCheckout={showWebProCheckout}
         proEntitlement={proEntitlement}
+        onLockNow={() => setIsAppLocked(true)}
       />
 
       {/* Dedicated 1-Page A4 Print / PDF Summary Sheet (hidden on screen) */}
