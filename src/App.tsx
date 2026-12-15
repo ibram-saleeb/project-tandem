@@ -14,7 +14,12 @@ import {
   type ProEntitlement
 } from './state/proEntitlement.ts';
 import { resolveActiveScenario, type ScenarioSnapshotInput } from './domain/scenarios.ts';
-import type { ActiveTab, ClosedMonthRecord, ContextualInsight, Partner } from './domain/types.ts';
+import {
+  buildCleanUrlWithoutShareHash,
+  decodePartnerShareHash,
+  hasPartnerShareHash
+} from './services/partnerShare.ts';
+import type { ActiveTab, AppState, ClosedMonthRecord, ContextualInsight, Partner } from './domain/types.ts';
 import { useHouseholdStore } from './state/useHouseholdStore.ts';
 import { formatMoney } from './utils/formatters.ts';
 
@@ -28,6 +33,7 @@ import { ExpenseSection } from './features/expenses/ExpenseSection.tsx';
 import { ScenarioEngine, type ScenarioToolTab } from './features/scenarios/ScenarioEngine.tsx';
 import { AssumptionsModal } from './features/modals/AssumptionsModal.tsx';
 import { ExportModal } from './features/modals/ExportModal.tsx';
+import { PartnerShareImportModal } from './features/modals/PartnerShareImportModal.tsx';
 import { HouseholdSummaryPrintSheet } from './features/modals/HouseholdSummaryPrintSheet.tsx';
 import FeedbackModal from './features/modals/FeedbackModal.tsx';
 import { AboutModal } from './features/modals/AboutModal.tsx';
@@ -41,6 +47,17 @@ export default function App() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [pendingPartnerShareState, setPendingPartnerShareState] = useState<AppState | null>(null);
+  const [partnerShareImportError, setPartnerShareImportError] = useState<string | null>(null);
+  const initialPartnerShareHashRef = useRef<string | null>(
+    typeof window !== 'undefined' && hasPartnerShareHash(window.location.hash)
+      ? window.location.hash
+      : null
+  );
+  const [isResolvingPartnerShare, setIsResolvingPartnerShare] = useState<boolean>(
+    () => typeof window !== 'undefined' && hasPartnerShareHash(window.location.hash)
+  );
+  const partnerShareDecodeSeqRef = useRef(0);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(
     () => !appState.onboardingCompleted
   );
@@ -111,6 +128,87 @@ export default function App() {
       window.history.replaceState(null, '', cleanUrl);
     }
   }, [proBootstrap.justActivated]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+
+    const stripAndDecodeShareHash = async (rawHash: string) => {
+      if (!hasPartnerShareHash(rawHash)) {
+        setIsResolvingPartnerShare(false);
+        return;
+      }
+
+      if (hasPartnerShareHash(window.location.hash)) {
+        const cleanUrl = buildCleanUrlWithoutShareHash(window.location.href);
+        if (cleanUrl && window.history?.replaceState) {
+          window.history.replaceState(null, '', cleanUrl);
+        }
+      }
+
+      const seq = partnerShareDecodeSeqRef.current + 1;
+      partnerShareDecodeSeqRef.current = seq;
+      setIsResolvingPartnerShare(true);
+
+      try {
+        const result = await decodePartnerShareHash(rawHash);
+        if (cancelled || partnerShareDecodeSeqRef.current !== seq) return;
+        initialPartnerShareHashRef.current = null;
+        if (result.ok && result.state) {
+          setPendingPartnerShareState(result.state);
+          setPartnerShareImportError(null);
+        } else {
+          setPendingPartnerShareState(null);
+          setPartnerShareImportError(result.error || 'Unable to decode partner share link.');
+        }
+      } catch {
+        if (cancelled || partnerShareDecodeSeqRef.current !== seq) return;
+        initialPartnerShareHashRef.current = null;
+        setPendingPartnerShareState(null);
+        setPartnerShareImportError('Unable to decode partner share link.');
+      } finally {
+        if (!cancelled && partnerShareDecodeSeqRef.current === seq) {
+          setIsResolvingPartnerShare(false);
+        }
+      }
+    };
+
+    const initialHash = initialPartnerShareHashRef.current;
+    if (initialHash) {
+      void stripAndDecodeShareHash(initialHash);
+    }
+
+    const handleHashChange = () => {
+      const nextHash = window.location.hash;
+      if (hasPartnerShareHash(nextHash)) {
+        initialPartnerShareHashRef.current = nextHash;
+        void stripAndDecodeShareHash(nextHash);
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, []);
+
+  const handleConfirmPartnerShareImport = useCallback(() => {
+    if (!pendingPartnerShareState) return;
+    actions.importState({
+      ...pendingPartnerShareState,
+      onboardingCompleted: true
+    });
+    setPendingPartnerShareState(null);
+    setPartnerShareImportError(null);
+    setIsOnboardingOpen(false);
+    showCelebration('Partner snapshot imported', 'Your shared household numbers are live.');
+  }, [pendingPartnerShareState, actions, showCelebration]);
+
+  const handleCancelPartnerShareImport = useCallback(() => {
+    setPendingPartnerShareState(null);
+    setPartnerShareImportError(null);
+  }, []);
 
   // Recalculate household calculations live on every state change
   const calculatedData = useMemo(() => {
@@ -362,7 +460,12 @@ export default function App() {
 
       {/* Modals & Tools */}
       <OnboardingRevealModal
-        isOpen={isOnboardingOpen}
+        isOpen={
+          isOnboardingOpen &&
+          !isResolvingPartnerShare &&
+          !pendingPartnerShareState &&
+          !partnerShareImportError
+        }
         appState={appState}
         onComplete={handleCompleteOnboarding}
         onSkip={handleSkipOnboarding}
@@ -377,6 +480,13 @@ export default function App() {
         onImportState={actions.importState}
         showWebProCheckout={showWebProCheckout}
         proEntitlement={proEntitlement}
+      />
+
+      <PartnerShareImportModal
+        pendingState={pendingPartnerShareState}
+        errorMessage={partnerShareImportError}
+        onConfirm={handleConfirmPartnerShareImport}
+        onCancel={handleCancelPartnerShareImport}
       />
 
       <AssumptionsModal

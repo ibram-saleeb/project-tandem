@@ -8,7 +8,9 @@ import {
   Printer,
   CheckCircle,
   AlertCircle,
-  ExternalLink
+  ExternalLink,
+  Link2,
+  Check
 } from 'lucide-react';
 import {
   canShowWebStripeCheckout,
@@ -21,6 +23,7 @@ import {
   exportStateToCsv,
   parseStateFromJson
 } from '../../services/exporter.ts';
+import { createPartnerShareLink } from '../../services/partnerShare.ts';
 import type { AppState, HouseholdCalculationResult } from '../../domain/types.ts';
 
 interface ImportStatus {
@@ -38,8 +41,12 @@ export interface ExportModalProps {
   proEntitlement?: ProEntitlement;
 }
 
-export function ExportModal({
-  isOpen,
+export function ExportModal(props: ExportModalProps) {
+  if (!props.isOpen) return null;
+  return <ExportModalContent {...props} />;
+}
+
+function ExportModalContent({
   onClose,
   appState,
   calculatedData,
@@ -48,15 +55,38 @@ export function ExportModal({
   proEntitlement
 }: ExportModalProps) {
   const [importStatus, setImportStatus] = useState<ImportStatus | null>(null);
+  const [partnerShareUrl, setPartnerShareUrl] = useState<string | null>(null);
+  const [partnerShareCopied, setPartnerShareCopied] = useState(false);
+  const [partnerShareError, setPartnerShareError] = useState<string | null>(null);
+  const [isGeneratingShareLink, setIsGeneratingShareLink] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const shareCopyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(true);
+  const shareRequestIdRef = useRef(0);
 
-  const handleClose = useCallback(() => {
-    setImportStatus(null);
-    onClose();
-  }, [onClose]);
+  const clearShareCopyTimer = useCallback(() => {
+    if (shareCopyTimerRef.current) {
+      clearTimeout(shareCopyTimerRef.current);
+      shareCopyTimerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      shareRequestIdRef.current += 1;
+      clearShareCopyTimer();
+    };
+  }, [clearShareCopyTimer]);
+
+  const handleClose = useCallback(() => {
+    shareRequestIdRef.current += 1;
+    clearShareCopyTimer();
+    onClose();
+  }, [clearShareCopyTimer, onClose]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleClose();
@@ -64,9 +94,7 @@ export function ExportModal({
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, handleClose]);
-
-  if (!isOpen) return null;
+  }, [handleClose]);
 
   const handleDownloadJson = () => {
     exportStateToJson(appState);
@@ -79,6 +107,48 @@ export function ExportModal({
   const handlePrintPdf = () => {
     if (typeof window !== 'undefined' && typeof window.print === 'function') {
       window.print();
+    }
+  };
+
+  const handleCreatePartnerShareLink = async () => {
+    const requestId = shareRequestIdRef.current + 1;
+    shareRequestIdRef.current = requestId;
+    const isActiveRequest = () =>
+      isMountedRef.current && shareRequestIdRef.current === requestId;
+
+    setIsGeneratingShareLink(true);
+    setPartnerShareError(null);
+    setPartnerShareCopied(false);
+    try {
+      const result = await createPartnerShareLink(appState);
+      if (!isActiveRequest()) return;
+      if (!result.ok || !result.url) {
+        setPartnerShareUrl(null);
+        setPartnerShareError(result.error || 'Unable to generate partner share link.');
+        return;
+      }
+      setPartnerShareUrl(result.url);
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(result.url);
+          if (isActiveRequest()) {
+            setPartnerShareCopied(true);
+            clearShareCopyTimer();
+            shareCopyTimerRef.current = setTimeout(() => {
+              if (isMountedRef.current) {
+                setPartnerShareCopied(false);
+              }
+              shareCopyTimerRef.current = null;
+            }, 3000);
+          }
+        } catch {
+          // Clipboard permission may be restricted; fallback input stays selectable
+        }
+      }
+    } finally {
+      if (isMountedRef.current && shareRequestIdRef.current === requestId) {
+        setIsGeneratingShareLink(false);
+      }
     }
   };
 
@@ -208,6 +278,51 @@ export function ExportModal({
                 <span>Unlock 1-Page PDF Summary ({PRO_BILLING_CONFIG.priceLabel})</span>
                 <ExternalLink className="icon-sm" aria-hidden="true" />
               </a>
+            )}
+          </div>
+
+          <div className="export-card">
+            <div className="export-card-header">
+              <Link2 className="icon-md text-primary" aria-hidden="true" />
+              <h4>Share Snapshot with Partner</h4>
+            </div>
+            <p className="export-card-desc">
+              Generate an encrypted 1-tap link to send your household setup to your partner&apos;s
+              device. Encrypted in the URL fragment (<code>#share=...</code>) — never sent to a
+              server.
+            </p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-block"
+              disabled={isGeneratingShareLink}
+              onClick={() => void handleCreatePartnerShareLink()}
+            >
+              {partnerShareCopied ? (
+                <>
+                  <Check className="icon-sm" aria-hidden="true" /> Partner Link Copied!
+                </>
+              ) : (
+                <>
+                  <Link2 className="icon-sm" aria-hidden="true" />{' '}
+                  {isGeneratingShareLink ? 'Encrypting...' : 'Copy Encrypted Partner Link'}
+                </>
+              )}
+            </button>
+            {partnerShareUrl && (
+              <input
+                type="text"
+                readOnly
+                aria-label="Encrypted partner share link"
+                className="input-field"
+                value={partnerShareUrl}
+                onFocus={(e) => e.currentTarget.select()}
+              />
+            )}
+            {partnerShareError && (
+              <div className="alert-box alert-error" role="alert">
+                <AlertCircle className="icon-sm inline-icon text-deficit" aria-hidden="true" />
+                <span>{partnerShareError}</span>
+              </div>
             )}
           </div>
 

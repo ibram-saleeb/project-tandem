@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
 
 ### Added
+- **1-Tap Encrypted Partner Share Link (`src/services/partnerShare.ts`, `src/features/modals/PartnerShareImportModal.tsx`, `ExportModal.tsx`, `App.tsx`)**:
+  - Added zero-backend **AES-256-GCM** encrypted household snapshot sharing embedded strictly in the URL hash fragment (`#share=v1.<key>.<iv>.<ciphertext>` — never sent to HTTP servers or Cloudflare logs), with strict byte/length/UTF-8/prototype-pollution guards.
+  - Added **Share Snapshot with Partner** card (100% Free Forever) inside `ExportModal` and an accessible **Review-Before-Import** confirmation modal (`PartnerShareImportModal`) that strips `#share=...` immediately from history, prevents onboarding focus collisions, and never overwrites local data without explicit confirmation.
 - **Offset Account & Redraw Simulator (`src/domain/offsetCalculator.ts`, `src/features/scenarios/OffsetSimulator.tsx`)**:
   - Added deterministic month-by-month Australian 100% offset account & extra monthly repayment simulation computing exact **Total Interest Saved**, **Years & Months Shaved Off Loan**, **Year-1 Interest Saved**, and **Equivalent Pre-Tax Savings Rate** derived live from `ATO_TAX_CONFIG` brackets + Medicare levy (`getHighestMarginalTaxRatePercent`).
   - Added **Offset** tab to the What-If 4-tool playground switcher (`Life & Income` | `Rate Hike` | `Offset` | `Property Planner`) with quick presets (`$25k`–`$150k` offset, `+$0`–`+$1,000/mo` extra) and 1-click **Apply Extra Repayment as What-If**.

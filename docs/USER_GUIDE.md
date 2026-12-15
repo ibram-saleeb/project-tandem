@@ -62,6 +62,7 @@ Open the **What-If** tab to compare your normal month against major life changes
 ## 6. Backup, CSV Export, 1-Page PDF Summary & Restore
 
 Open **Backup & Export** from the sidebar or Tools menu:
+- **Share Snapshot with Partner (Encrypted Link)** *(Always Free)*: Generates a 1-tap **AES-256-GCM encrypted link** (`#share=...`) you can text to your partner's phone. Because URL fragments (`#...`) are never sent to a server, your numbers stay 100% private and your partner gets a review-before-import preview before replacing their local data.
 - **JSON State Backup** *(Always Free)*: Downloads a complete `.json` snapshot of both partners, expenses, scenarios, and closed-month history. Use **Restore From Backup (.json)** to transfer your setup between devices or browsers.
 - **CSV Spreadsheet Report** *(Always Free)*: Downloads a multi-section `.csv` report formatted for Excel or Google Sheets.
 - **1-Page PDF / Print Summary**: Opens your browser's print dialog with a clean A4 household clarity layout (take-home pay, ATO tax & super, top expense categories, and active What-If scenario) — ideal for couple money dates or mortgage broker meetings.
