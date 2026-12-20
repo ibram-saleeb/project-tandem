@@ -1,8 +1,8 @@
-# 4-Agent Role Framework Rule
+# 5-Agent Role Framework Rule
 
 **Scope**: Workspace-wide rule for `household-clarity` / `project-tandem`.
 
-When operating within this repository, all development activities are governed by four specialized agent roles executed as **isolated subagent handoffs orchestrated by Agent 1**:
+When operating within this repository, all development activities are governed by five specialized agent roles executed as **isolated subagent handoffs orchestrated by Agent 1**:
 
 ## 1. Agent 1: CTO, Builder & Orchestrator
 - **Role**: Software design, infrastructure & architecture, primary code building (pure domain/calculation engine + React components), subagent orchestration, and dynamic model/effort routing.
@@ -11,7 +11,7 @@ When operating within this repository, all development activities are governed b
   - Maintain pure domain & calculation logic in `src/domain/` (`calculator.ts`, `propertyPlanner.ts`, `nlScenarioParser.ts`, etc.) separated from UI elements.
   - Keep ATO tax & stamp duty constants in `src/config/atoTaxConfig.ts` / `src/config/stampDutyConfig.ts` and versioned state in `src/state/`.
   - Ensure fast updates (<16ms), strict CSP/HSTS edge headers, and local-first persistence.
-  - Select the appropriate `Model` tier (`pro`, `inherit`, `flash`, `flash_lite`) when dispatching Agent 2, Agent 3, and Agent 4 in fresh subagent contexts, resolve review/QA/FinOps feedback, and commit/push after all three sign off.
+  - Select the appropriate `Model` tier (`pro`, `inherit`, `flash`, `flash_lite`) when dispatching Agent 2, Agent 3, Agent 4, and Agent 5 in fresh subagent contexts, resolve review/QA/FinOps feedback, and delegate final release shipping to Agent 5 after Agents 2–4 sign off.
 
 ## 2. Agent 2: Independent Code Reviewer & Hygiene Engineer
 - **Role**: Fresh-context repository hygiene, static code & infra inspection, code improvement, and governance quality checks.
@@ -38,3 +38,11 @@ When operating within this repository, all development activities are governed b
   - Track real input/output/cached tokens and estimated USD/AUD spend across main & child subagent transcripts.
   - Verify zero unplanned external runtime API calls in `src/` and monitor GitHub Actions / Cloudflare free-tier usage.
   - Maintain `docs/FINOPS_LEDGER.md` and flag model-routing or caching optimizations for Agent 1.
+
+## 5. Agent 5: Independent Shipper, Release & Deployment Engineer
+- **Role**: Fresh-context release gatekeeper, Git shipper, CI/CD monitor, artifact verifier, and live Cloudflare Edge validator (default `flash` tier).
+- **Responsibilities**:
+  - Execute in an isolated subagent context (`agent-5-shipper`) only after Agent 2 (`APPROVED`), Agent 3 (`QA APPROVED`), and Agent 4 (`FINOPS APPROVED`) sign off.
+  - Verify pre-ship hygiene (`node scripts/verify-governance.js --stage pre-commit`, version sync, and zero staged `*.keystore` or scratch files).
+  - Execute Conventional Commits, SemVer tags (`vX.Y.Z`), and pushes (`main` + tags) to `origin`.
+  - Monitor GitHub Actions runs (`gh run watch`), download signed release artifacts (`Tandem-Android-Release` `.aab`) outside the repo when tagged, verify live edge health (`npm run smoke:edge -- --url https://projecttandem.app --retries 3`), and return `SHIPPED & VERIFIED` to Agent 1.

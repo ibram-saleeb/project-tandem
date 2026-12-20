@@ -5,6 +5,18 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.6] - 2026-12-20
+
+### Added & Changed
+- **Terms of Service & User Agreement (`public/terms.html`, `public/privacy.html`, `AboutModal.tsx`, `DesktopSidebar.tsx`, `public/sitemap.xml`)**:
+  - Added a standalone, zero-script Editorial Warm Paper **Terms of Service & User Agreement** (`https://projecttandem.app/terms.html`) covering ASIC/TPB general-information non-advice disclosures, local-first storage / backup / App Lock PIN & `#share=` encrypted link responsibilities, MIT code vs. Project Tandem brand IP, optional Web-only Lifetime Pro (14-day refund + receipt restore via `support@projecttandem.app`), and explicit preservation of non-excludable **Australian Consumer Law** (*Competition and Consumer Act 2010 (Cth)*, Schedule 2) rights under NSW & Australian law.
+  - Cross-linked `/terms.html` and `/privacy.html` (updating `privacy.html` with local App Lock & `#share=` fragment disclosures and `support@projecttandem.app`), surfaced **Terms of Service** in `AboutModal` (header links + optional Web Pro note) and **Privacy** / **Terms** in `DesktopSidebar`, and added `/terms.html` to `public/sitemap.xml`.
+- **Android 15/16 Edge-to-Edge TWA Cleanup & Web Safe-Area Insets (`scripts/patch-twa-edge-to-edge.js`, `.github/workflows/ci-cd-pipeline.yml`, `index.html`, `src/styles/layout.css`, `src/styles/primitives.css`)**:
+  - Added deterministic Bubblewrap post-update patcher (`scripts/patch-twa-edge-to-edge.js`) wired into CI (`@bubblewrap/cli@1.28.1` / `targetSdkVersion 36` / `androidbrowserhelper:2.8.0`) to declare `androidx.core:core:1.17.0`, inject `WindowCompat.enableEdgeToEdge(getWindow())` in `LauncherActivity.onCreate`, and strip redundant unlocked `setRequestedOrientation(SCREEN_ORIENTATION_UNSPECIFIED)` blocks.
+  - Added `viewport-fit=cover` to `index.html`, `public/privacy.html`, and `public/terms.html`, added `env(safe-area-inset-*)` padding across `.desktop-sidebar`, `.main-content-layout`, `.mobile-bottom-nav`, `.modal-backdrop`, and `.app-lock-overlay` (fixing `.app-lock-overlay` background token to `var(--bg-main)`), and bumped `package.json`, `src/config/version.ts`, and `twa-manifest.json` to **`1.10.6` (`appVersionCode: 11`)** — **464/464** Vitest unit tests + **93/93** Playwright E2E specs passing.
+- **Agent 5 Shipper Subagent & 5-Agent Convention (`.agents/skills/agent-5-shipper/SKILL.md`, `.agents/AGENTS.md`, `.agents/rules/agent-roles.md`)**:
+  - Upgraded the workspace operational convention to a **5-Agent Framework**, adding **Agent 5 (`agent-5-shipper`)** as an isolated fresh-context release & deployment engineer responsible for pre-ship keystore/governance verification, Conventional Commits & SemVer tags, GitHub Actions CI/CD monitoring, signed `.aab` artifact retrieval, and live Cloudflare Edge smoke checks.
+
 ## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
 
 ### Added

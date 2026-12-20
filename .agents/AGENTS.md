@@ -1,6 +1,6 @@
-# 4-Agent Architectural & Operational Convention
+# 5-Agent Architectural & Operational Convention
 
-This document defines the **4-Agent Convention** for Project Tandem (`household-clarity`). All software engineering tasks, feature additions, infrastructure changes, code reviews, testing, and FinOps audits on this repository must strictly adhere to the role boundaries and operational handoffs detailed below.
+This document defines the **5-Agent Convention** for Project Tandem (`household-clarity`). All software engineering tasks, feature additions, infrastructure changes, code reviews, testing, FinOps audits, and releases on this repository must strictly adhere to the role boundaries and operational handoffs detailed below.
 
 ---
 
@@ -30,13 +30,16 @@ flowchart LR
         FO -->|Ledger & Cost Feedback| B
     end
 
-    FO -->|Agent 2 + 3 + 4 Sign-off| H[Conventional Commit & Push]
+    subgraph Agent 5: Independent Shipper
+        FO -->|Agent 2 + 3 + 4 Sign-off| SH[Pre-Ship Gate, Commit, Tag & Push]
+        SH --> SV[CI/CD Watch, Artifact & Edge Smoke Verify]
+    end
 ```
 
 ---
 
 ### Agent 1: CTO, Builder & Orchestrator
-- **Primary Objective**: Technical leadership, system architecture & infrastructure, primary feature/fix implementation, and end-to-end orchestration of Agent 2, Agent 3, and Agent 4 subagents with dynamic model & effort routing.
+- **Primary Objective**: Technical leadership, system architecture & infrastructure, primary feature/fix implementation, and end-to-end orchestration of Agent 2, Agent 3, Agent 4, and Agent 5 subagents with dynamic model & effort routing.
 - **Scope**:
   - `src/domain/*.ts` & `src/utils/*.ts` (Pure domain, ATO calculations, insights & formatters)
   - `src/state/*.ts` (Versioned schema, reducer store, migrations, hooks)
@@ -44,13 +47,13 @@ flowchart LR
   - `src/ui/*.tsx`, `src/features/**/*.tsx`, `src/App.tsx` & `src/styles/*.css` (Feature-sliced React 19 UI & modular CSS)
   - `src/config/*.ts` (ATO tax brackets and version metadata)
   - `ARCHITECTURE.md`, `INFRASTRUCTURE.md`, CI/CD & Cloudflare edge configs
-  - Subagent orchestration (`define_subagent`, `invoke_subagent`, `send_message`) and final commit/push after Agent 2, Agent 3, and Agent 4 sign off.
+  - Subagent orchestration (`define_subagent`, `invoke_subagent`, `send_message`) across Agents 2–5.
 - **Workflow & Rules**:
   - Always maintain separation of concerns between pure domain/calculation logic and UI components.
   - Deliver clean, modular, functional React 19 / Vite 8 code.
   - Verify Vite compilation (`npx vite build`) before dispatching Agent 2.
-  - Route Agent 2, Agent 3, and Agent 4 to the appropriate model/effort tier (`pro`, `inherit`, `flash`, `flash_lite`) based on risk and complexity.
-  - Never self-approve: Agent 2, Agent 3, and Agent 4 MUST execute in isolated fresh-context subagents.
+  - Route Agent 2, Agent 3, Agent 4, and Agent 5 to the appropriate model/effort tier (`pro`, `inherit`, `flash`, `flash_lite`) based on risk and complexity.
+  - Never self-approve: Agent 2, Agent 3, Agent 4, and Agent 5 MUST execute in isolated fresh-context subagents.
 
 ---
 
@@ -62,7 +65,7 @@ Agent 1 selects the `Model` parameter on `invoke_subagent` per task complexity a
 | :--- | :--- | :--- |
 | `pro` | **High Effort** | ATO tax/financial calculation changes, security/storage/CSP/CI logic, architectural refactors, deep diff reviews, and adversarial edge-case QA audits. |
 | `inherit` | **Standard Effort** | Normal UI features, bugfixes, state wiring, and standard Vitest/Playwright test suites. |
-| `flash` | **Fast / Light Effort** | **Agent 4 (FinOps) default**, routine lint/hygiene checks, copy/CSS tweaks, documentation updates, and straightforward smoke tests. |
+| `flash` | **Fast / Light Effort** | **Agent 4 (FinOps) & Agent 5 (Shipper) default**, routine lint/hygiene checks, copy/CSS tweaks, documentation updates, and straightforward smoke tests. |
 | `flash_lite` | **Minimal Effort** | Trivial mechanical lookups, formatting verification, or simple inventory checks. |
 
 ---
@@ -108,6 +111,20 @@ Agent 1 selects the `Model` parameter on `invoke_subagent` per task complexity a
 
 ---
 
+### Agent 5: Shipper, Release & Deployment Engineer
+- **Primary Objective**: Operate in an isolated fresh context (default `flash` tier) to execute final pre-ship release hygiene, Conventional Commits, SemVer tagging, pushing to `origin`, GitHub Actions CI/CD & Android TWA artifact verification, and live Cloudflare Edge smoke checks.
+- **Scope**:
+  - Git staging, Conventional Commits, SemVer tags (`vX.Y.Z`), and pushes (`main` + tags)
+  - Release metadata verification (`CHANGELOG.md`, `BUILD_LOG.md`, `package.json`, `package-lock.json`, `src/config/version.ts`, `twa-manifest.json`)
+  - CI/CD & Release Artifacts (`gh run list`, `gh run watch`, `gh run download` for `Tandem-Android-Release` `.aab` into non-repo scratch)
+  - Live Edge Verification (`npm run smoke:edge -- --url https://projecttandem.app --retries 3` + live endpoint checks)
+- **Workflow & Rules**:
+  - Never ship without explicit sign-off from Agent 2 (`APPROVED`), Agent 3 (`QA APPROVED`), and Agent 4 (`FINOPS APPROVED`).
+  - Never stage or commit `*.keystore` files (`android-release-key.keystore`) or local scratch files.
+  - Always verify CI runs finish green and live edge smoke checks pass before returning **`SHIPPED & VERIFIED`** to Agent 1.
+
+---
+
 ## Standard 5-Phase Orchestrated Handoff Protocol
 
 When fulfilling any feature request, bugfix, or infrastructure change:
@@ -116,7 +133,7 @@ When fulfilling any feature request, bugfix, or infrastructure change:
 2. **Phase 2 — Isolated Code Review & Improvement (Agent 2)**: Agent 1 launches `agent-2-reviewer` in a fresh subagent context. Agent 2 inspects diffs, applies direct quality/hygiene fixes or returns findings to Agent 1, and verifies `npx oxlint` + `node scripts/verify-governance.js --stage pre-commit`.
 3. **Phase 3 — Isolated QA & Test Automation (Agent 3)**: Agent 1 launches `agent-3-tester` in a fresh subagent context. Agent 3 reviews the diff and Agent 2's report, authors/updates Vitest and Playwright specs, and runs `npm test` + `npm run check:governance` to confirm 100% green pass.
 4. **Phase 4 — Isolated FinOps Audit (Agent 4)**: Agent 1 launches `agent-4-finops` (default `flash` tier) to measure real transcript token usage/costs, external API scan, and CI/Cloudflare posture, appending an entry to `docs/FINOPS_LEDGER.md`.
-5. **Phase 5 — Commit & Push**: Once Agent 2, Agent 3, and Agent 4 have all signed off, Agent 1 updates `BUILD_LOG.md` / `CHANGELOG.md`, executes the Conventional Commit (`feat: ...`, `fix: ...`, `refactor: ...`), and pushes.
+5. **Phase 5 — Isolated Release, Push & Live Verification (Agent 5)**: Once Agent 2, Agent 3, and Agent 4 have all signed off, Agent 1 updates `BUILD_LOG.md` / `CHANGELOG.md` and launches `agent-5-shipper` (default `flash` tier) to verify keystore/pre-ship hygiene, execute the Conventional Commit & SemVer tag, push to `origin`, watch GitHub Actions to green completion, download release artifacts when tagged, and verify live edge health (`npm run smoke:edge`).
 
 ---
 
@@ -126,7 +143,7 @@ When fulfilling any feature request, bugfix, or infrastructure change:
 
 1. **Sync Before Work & On Catch-Up**: Always run `git fetch --all --prune` and check branch divergence (`git status -sb` / `git rev-list --left-right --count HEAD...origin/main`) before starting work or summarizing repository state. Whenever instructed to "catch up" (or when behind `origin/main` with a clean working tree), automatically fast-forward the current workstation (`git pull --ff-only origin main`) and run `npm ci` if `package-lock.json` changed.
 2. **Pre-Release Verification**: Never commit, push, or deploy until Agent 2, Agent 3, and Agent 4 have signed off and `npm run typecheck`, `npm run lint`, `npm test`, and `npm run check:governance` pass cleanly.
-3. **Autonomous Execution**: Use Conventional Commits 1.0.0 (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`), push `main` (and SemVer tags `vX.Y.Z` when cutting a release), and trigger/monitor Cloudflare Pages OTA and CI/CD deployments without pausing to ask permission.
+3. **Autonomous Execution (Agent 5)**: Dispatch `agent-5-shipper` to execute Conventional Commits 1.0.0 (`feat:`, `fix:`, `refactor:`, `test:`, `chore:`), push `main` (and SemVer tags `vX.Y.Z` when cutting a release), and monitor Cloudflare Pages OTA and CI/CD deployments without pausing to ask permission.
 4. **Post-Deploy Verification & Keystore Safety**: After pushing/deploying, verify GitHub Actions runs (`gh run list` / `gh run watch`) and live edge health (`npm run smoke:edge -- --url https://projecttandem.app --retries 3`). Never stage or commit `*.keystore` files (`android-release-key.keystore`), and always back up & SHA256-verify untracked signing keystores before any `git reset --hard`.
 
 ---
@@ -138,7 +155,8 @@ When fulfilling any feature request, bugfix, or infrastructure change:
 | Local Dev Server | `npm run dev` | Agent 1 (CTO) |
 | Production Build | `npm run build` | Agent 1 (CTO) |
 | TypeScript Check | `npm run typecheck` | Agent 1 / Agent 2 |
-| Edge Smoke Check | `npm run smoke:edge` | Agent 1 / CI |
+| Edge Smoke Check | `npm run smoke:edge` | Agent 5 (Shipper) / CI |
+| Release Commit, Tag & Push | `git commit` / `git tag` / `git push` + `gh run watch` | Agent 5 (Shipper) |
 | Linter Audit | `npm run lint` | Agent 2 (Reviewer) |
 | Full Governance Gate | `npm run check:governance` | Agent 2 / Agent 3 |
 | Unit Tests | `npm run test:unit` | Agent 3 (Tester) |

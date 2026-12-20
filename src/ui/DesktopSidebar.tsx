@@ -94,6 +94,22 @@ export function DesktopSidebar({
           <button type="button" className="sidebar-meta-btn" onClick={onOpenFeedback}>
             Feedback &amp; Ideas
           </button>
+          <a
+            href="/privacy.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sidebar-meta-btn sidebar-meta-anchor"
+          >
+            Privacy
+          </a>
+          <a
+            href="/terms.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sidebar-meta-btn sidebar-meta-anchor"
+          >
+            Terms
+          </a>
         </div>
       </div>
     </aside>

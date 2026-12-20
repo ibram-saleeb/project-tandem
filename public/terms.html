@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Terms of Service &amp; User Agreement — Project Tandem</title>
+  <meta name="description" content="Terms of Service and User Agreement for Project Tandem. 100% local-first Australian household financial clarity calculator. General information only; Australian Consumer Law preserved.">
+  <meta name="theme-color" content="#F6F4EF">
+  <link rel="canonical" href="https://projecttandem.app/terms.html">
+  <style>
+    :root {
+      --bg-main: #F6F4EF;
+      --bg-card: #FFFFFF;
+      --bg-card-subtle: #F9F7F3;
+      --primary: #165B46;
+      --primary-hover: #104736;
+      --primary-light: rgba(22, 91, 70, 0.08);
+      --amber: #B45A2D;
+      --amber-soft: rgba(180, 90, 45, 0.08);
+      --text-main: #151A17;
+      --text-slate: #2E3732;
+      --text-secondary: #57615B;
+      --border-color: rgba(20, 25, 22, 0.09);
+      --shadow-card: 0 2px 10px rgba(20, 25, 22, 0.05);
+      --font-display: Georgia, 'Times New Roman', serif;
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.65;
+      padding: max(2rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(3rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 760px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-top: 3px solid var(--primary);
+      border-radius: 16px;
+      padding: 2.25rem 2.25rem 2rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      color: var(--primary-hover);
+      text-decoration: underline;
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid rgba(22, 91, 70, 0.22);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 1.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    p, ul {
+      color: var(--text-slate);
+      margin-bottom: 0.95rem;
+      font-size: 0.96rem;
+    }
+
+    ul {
+      padding-left: 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    strong {
+      color: var(--text-main);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-color);
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+      color: var(--text-main);
+    }
+
+    .highlight-box {
+      background: var(--primary-light);
+      border-left: 3px solid var(--primary);
+      padding: 1rem 1.2rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1.25rem 0 1.5rem;
+    }
+
+    .highlight-box p:last-child,
+    .disclaimer-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .disclaimer-box {
+      background: var(--amber-soft);
+      border-left: 3px solid var(--amber);
+      padding: 1rem 1.2rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .footer {
+      margin-top: 2.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .footer-links {
+      margin-top: 0.5rem;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    a:hover,
+    a:focus-visible {
+      color: var(--primary-hover);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: max(1rem, env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) max(2rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
+      }
+
+      .container {
+        padding: 1.5rem 1.25rem;
+      }
+
+      h1 {
+        font-size: 1.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav class="top-nav" aria-label="Legal navigation">
+      <a class="back-link" href="/">← Back to Project Tandem</a>
+      <a class="back-link" href="/privacy.html">Privacy Policy →</a>
+    </nav>
+
+    <header class="header">
+      <span class="badge">User Agreement · Australia</span>
+      <h1>Terms of Service &amp; User Agreement</h1>
+      <p class="subtitle">Project Tandem — Household Financial Clarity | Effective Date: December 20, 2026</p>
+    </header>
+
+    <div class="highlight-box">
+      <p><strong>Plain-English Summary:</strong> Project Tandem is a 100% local-first household financial calculator provided for general information and educational clarity only — not personal financial, superannuation, credit, or tax advice. Your data stays on your device, so you are responsible for your own JSON/CSV backups and optional PINs. Nothing in these Terms limits your non-excludable rights under the <strong>Australian Consumer Law</strong>.</p>
+    </div>
+
+    <h2>1. Acceptance of Terms &amp; Scope of Agreement</h2>
+    <p>These Terms of Service and User Agreement (<strong>"Terms"</strong>) govern your access to and use of <strong>Project Tandem</strong> across our website (<a href="https://projecttandem.app/">https://projecttandem.app</a>), installed Progressive Web App (PWA), and Android application (<code>app.pages.project_tandem.twa</code>) (collectively, the <strong>"App"</strong>).</p>
+    <ul>
+      <li>By accessing or using the App, you agree to be bound by these Terms and our <a href="/privacy.html">Privacy Policy</a>. If you do not agree, please discontinue use of the App.</li>
+      <li>Project Tandem is a household planning calculator intended for adult users aged 18 years or older.</li>
+    </ul>
+
+    <h2>2. General Information Only — Not Financial, Superannuation, Credit, or Tax Advice</h2>
+    <div class="disclaimer-box">
+      <p><strong>Not Personal Financial, Superannuation, Credit, or Tax Advice:</strong> Project Tandem is a general-purpose mathematical calculator and cashflow estimator provided solely for general information and educational clarity.</p>
+    </div>
+    <ul>
+      <li>Project Tandem and its contributors do <strong>not</strong> hold an Australian Financial Services Licence (AFSL), Australian Credit Licence (ACL), or Tax Practitioners Board (TPB) registration, and do not provide personal financial product advice, superannuation advice, credit assistance, or tax agent services.</li>
+      <li>All outputs — including FY 2026–27 ATO resident tax brackets, 2% Medicare levy, marginal HECS/HELP repayment tiers, superannuation concessional cap estimates, mortgage rate-hike stress tests, offset/redraw simulations, stamp duty, and LMI figures — are <strong>illustrative mathematical estimates only</strong> based on user-entered assumptions and published statutory schedules.</li>
+      <li>Calculations do not take into account your individual objectives, financial situation, or needs, and omit factors such as tax offsets (including LITO), Division 293 tax, Medicare Levy Surcharge, private health insurance rebates, Centrelink/Child Care Subsidy (CCS) impacts, or lender-specific credit assessment criteria.</li>
+      <li>Before acting on any figure, verify current statutory rules directly with the <a href="https://www.ato.gov.au" target="_blank" rel="noopener noreferrer">Australian Taxation Office (ATO)</a> or relevant State/Territory Revenue Office and consult a licensed financial adviser, mortgage broker, or registered tax agent.</li>
+    </ul>
+
+    <h2>3. Local-First Data Storage, Backups, App Lock &amp; Partner Share</h2>
+    <p>Because Project Tandem operates with zero accounts and zero remote databases, you retain full control — and sole responsibility — for data stored on your device:</p>
+    <ul>
+      <li><strong>Local Storage &amp; Backups:</strong> Household data is stored locally in your browser or Android app storage (<code>localStorage</code>). Clearing browser/site data, using private/incognito windows, losing a device, or uninstalling the App will permanently remove local data unless you have exported a JSON or CSV backup using the in-app <em>Backup &amp; Export</em> tool.</li>
+      <li><strong>Optional Local App Lock:</strong> If you enable the local 4–6 digit PIN or device biometrics (WebAuthn), your PIN hash is stored strictly on your device and cannot be recovered by us. Using the <em>Forgot PIN</em> reset permanently wipes local household data and returns the App to its initial state.</li>
+      <li><strong>Encrypted Partner Share Links (<code>#share=</code>):</strong> Snapshot links encrypt household data client-side using AES-256-GCM inside the URL hash fragment (<code>#</code>), which browsers do not transmit in HTTP requests to servers. Standard <code>v1</code> links embed the decryption key inside the URL fragment; <code>v2</code> links derive the key from a passphrase you choose. You are solely responsible for sharing links and passphrases only with trusted recipients over channels you trust.</li>
+      <li><strong>Optional On-Device Natural-Language &amp; Voice Helpers:</strong> Where enabled, natural-language scenario and expense parsers act strictly as local translation aids into structured inputs. You must review and verify every parsed amount before applying it to your household budget.</li>
+    </ul>
+
+    <h2>4. Open-Source Code Licence &amp; Brand Intellectual Property</h2>
+    <ul>
+      <li><strong>MIT Open-Source Code:</strong> Project Tandem's source code is published under the MIT License at <a href="https://github.com/ibram-saleeb/project-tandem" target="_blank" rel="noopener noreferrer">github.com/ibram-saleeb/project-tandem</a>. Your rights to copy, modify, or redistribute source code are governed by the MIT License.</li>
+      <li><strong>Brand &amp; Store Assets:</strong> The <strong>"Project Tandem"</strong> name, logos, editorial brand graphics, and store listing assets remain the property of Project Tandem and may not be used in a way that misleads users, impersonates the official App, or implies endorsement without prior written permission.</li>
+    </ul>
+
+    <h2>5. Free Core Calculator &amp; Optional Web-Only Lifetime Pro</h2>
+    <ul>
+      <li><strong>Free Core Experience:</strong> Core household cashflow calculations, FY 2026–27 ATO tax &amp; super estimates, Property Planner, Offset Simulator, local JSON/CSV backups, Local App Lock, and Encrypted Partner Share Links are free on Web and on the Google Play Android application.</li>
+      <li><strong>Optional Web-Only Lifetime Pro:</strong> Where offered on the Web at <code>projecttandem.app</code>, <em>Project Tandem — Lifetime Pro</em> is an optional one-time purchase priced in Australian Dollars (AUD) and processed securely by Stripe. Project Tandem never receives or stores your payment card details. "Lifetime" refers to the operational lifetime of Project Tandem v2.x web capabilities.</li>
+      <li><strong>Cross-Device Restore &amp; Refunds:</strong> Because Web Lifetime Pro entitlement is stored locally without accounts, you can request a free re-activation link when switching devices or clearing browser storage by emailing <a href="mailto:support@projecttandem.app">support@projecttandem.app</a> with your Stripe receipt. In addition to your statutory rights under the Australian Consumer Law, we offer a 14-day no-questions-asked refund window on Web Lifetime Pro purchases.</li>
+    </ul>
+
+    <h2>6. Acceptable Use</h2>
+    <p>You agree to use Project Tandem only for lawful personal or household planning purposes and not to:</p>
+    <ul>
+      <li>Attempt to disrupt, scrape, overload, or bypass security controls on <code>projecttandem.app</code> or its edge infrastructure;</li>
+      <li>Misrepresent calculator outputs as licensed financial, superannuation, credit, or tax advice provided to third parties; or</li>
+      <li>Distribute tampered or deceptive <code>#share=</code> links intended to mislead another user.</li>
+    </ul>
+
+    <h2>7. Australian Consumer Law, Disclaimers &amp; Limitation of Liability</h2>
+    <ul>
+      <li><strong>"As Is" Availability:</strong> Subject to the Australian Consumer Law below, the App and all mathematical estimates are provided on an "as is" and "as available" basis without warranties of uninterrupted availability, completeness, or fitness for your individual financial or tax circumstances.</li>
+      <li><strong>Australian Consumer Law Preserved:</strong> Nothing in these Terms excludes, restricts, or modifies any consumer guarantee, right, or remedy conferred on you by the <strong>Australian Consumer Law</strong> (Schedule 2 of the <em>Competition and Consumer Act 2010 (Cth)</em>) or any other applicable Australian law that cannot lawfully be excluded.</li>
+      <li><strong>Limitation of Liability:</strong> To the maximum extent permitted by law, Project Tandem and its contributors are not liable for any indirect, incidental, or consequential loss, financial or tax decision made in reliance on illustrative estimates, or loss of unbacked-up local device data. Where liability cannot be excluded for a paid web feature (and it is fair and reasonable to do so under section 64A of the Australian Consumer Law), our liability is limited, at our option, to resupplying the service or refunding the amount you paid.</li>
+    </ul>
+
+    <h2>8. Updates to Project Tandem &amp; These Terms</h2>
+    <p>We may update statutory tax/duty schedules, add or refine App features, or revise these Terms from time to time. When these Terms are updated, we will publish the revised version at <code>https://projecttandem.app/terms.html</code> with an updated effective date. Continued use of the App after changes take effect constitutes acceptance of the revised Terms.</p>
+
+    <h2>9. Governing Law &amp; Contact</h2>
+    <p>These Terms are governed by and construed in accordance with the laws of <strong>New South Wales and the Commonwealth of Australia</strong>, and you submit to the non-exclusive jurisdiction of the courts of New South Wales.</p>
+    <p>Questions about these Terms, refunds, or Pro re-activation links can be sent to <a href="mailto:support@projecttandem.app">support@projecttandem.app</a> or raised via our open-source repository at <a href="https://github.com/ibram-saleeb/project-tandem" target="_blank" rel="noopener noreferrer">https://github.com/ibram-saleeb/project-tandem</a>.</p>
+
+    <footer class="footer">
+      <p>© 2026 Project Tandem (Household Financial Clarity). MIT Open Source License.</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Service</a>
+        <a href="https://github.com/ibram-saleeb/project-tandem" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

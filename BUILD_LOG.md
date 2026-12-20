@@ -2,6 +2,21 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #058] - 2026-12-20 (v1.10.6 Android 15/16 Edge-to-Edge TWA Cleanup & Terms of Service)
+- **Branch/Trigger:** `main` + SemVer tag `v1.10.6` (`appVersionCode: 11`)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Added `scripts/patch-twa-edge-to-edge.js` (wired into `.github/workflows/ci-cd-pipeline.yml` with `@bubblewrap/cli@1.28.1`) to inject `androidx.core:core:1.17.0` + `WindowCompat.enableEdgeToEdge(getWindow())`, upgrade `androidbrowserhelper` to `>= 2.8.0`, and strip redundant unlocked `setRequestedOrientation` calls for Android 15/16 Play Console compliance.
+  - Added `viewport-fit=cover` and `env(safe-area-inset-*)` padding across `index.html`, `src/styles/layout.css`, `src/styles/primitives.css` (plus `--bg-main` fix on `.app-lock-overlay`), and synced `1.10.6` / `appVersionCode: 11`.
+  - Added zero-script Editorial Warm Paper Terms of Service & User Agreement (`public/terms.html`), updated `public/privacy.html` & `public/sitemap.xml`, and wired legal links into `AboutModal.tsx` and `DesktopSidebar.tsx`.
+  - Upgraded `.agents/` workspace convention to the **5-Agent Framework**, adding **Agent 5 (`agent-5-shipper`)** for isolated release shipping, CI/CD watch, artifact verification, and live edge smoke checks.
+- **5-Agent Sign-Off Summary:**
+  - **Agent 2 (`inherit`)**: `APPROVED` — hardened `scripts/patch-twa-edge-to-edge.js` to upgrade `< 1.17.0` `androidx.core:core`/`core-ktx` and use semver-aware post-patch verification, added `.sidebar-meta-anchor:focus-visible`, and verified `oxlint` `0` warnings/errors across `128` files.
+  - **Agent 3 (`inherit`)**: `QA APPROVED` — added `scripts/patch-twa-edge-to-edge.test.js` (+12 tests), extended `e2e/infra-security.spec.js` (`INFRA-01`, `INFRA-06`, +`INFRA-08` for `/terms.html` & `viewport-fit=cover`) and `e2e/v170-launch-readiness.spec.js` (`V170-03` legal links) → `31` Vitest files / `464` unit tests passed, `20` Playwright suites / `93` E2E specs passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/` (`$0.00/mo` runtime spend), 91.6% cache hit, updated `docs/FINOPS_LEDGER.md`.
+  - **Agent 5 (`flash`)**: `SHIPPED & VERIFIED` — pre-ship keystore/governance check, Conventional Commit + annotated tag `v1.10.6`, GitHub Actions `main` + `v1.10.6` `.aab` build verification, and live `projecttandem.app` edge smoke checks.
+
 ## [Build Run #057] - 2026-12-16 (v2.0.4 Opt-In Local App Lock & 2-Factor Passphrase Partner Share)
 - **Branch/Trigger:** `main` (Autonomous OTA Update)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`

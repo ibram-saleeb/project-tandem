@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Privacy Policy &amp; General Information Notice — Project Tandem</title>
   <meta name="description" content="Privacy Policy and General Information Notice for Project Tandem. 100% local-first household financial clarity web &amp; Android app. Zero data collection, zero server tracking.">
   <meta name="theme-color" content="#F6F4EF">
+  <link rel="canonical" href="https://projecttandem.app/privacy.html">
   <style>
     :root {
       --bg-main: #F6F4EF;
@@ -37,7 +38,7 @@
       color: var(--text-main);
       font-family: var(--font-body);
       line-height: 1.65;
-      padding: 2rem 1rem 3rem;
+      padding: max(2rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(3rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
       min-height: 100vh;
       display: flex;
       justify-content: center;
@@ -56,6 +57,11 @@
     }
 
     .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
       margin-bottom: 1.25rem;
     }
 
@@ -191,7 +197,7 @@
 
     @media (max-width: 600px) {
       body {
-        padding: 1rem 0.75rem 2rem;
+        padding: max(1rem, env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) max(2rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
       }
 
       .container {
@@ -208,12 +214,13 @@
   <main class="container">
     <nav class="top-nav" aria-label="Return to app">
       <a class="back-link" href="/">← Back to Project Tandem</a>
+      <a class="back-link" href="/terms.html">Terms of Service →</a>
     </nav>
 
     <header class="header">
       <span class="badge">100% Local-First Architecture</span>
       <h1>Privacy Policy &amp; General Information Notice</h1>
-      <p class="subtitle">Project Tandem — Household Financial Clarity | Effective Date: December 8, 2026</p>
+      <p class="subtitle">Project Tandem — Household Financial Clarity | Effective Date: December 8, 2026 · Last Reviewed: December 20, 2026</p>
     </header>
 
     <div class="highlight-box">
@@ -225,6 +232,7 @@
     <ul>
       <li><strong>No Server Collection:</strong> We do not operate remote application backend servers. Your partner names, salary inputs, expense items, savings targets, and scenario models are never transmitted to us or any third party.</li>
       <li><strong>Local Storage (<code>localStorage</code>):</strong> All household state is saved locally inside your browser's isolated storage (<code>project_tandem_app_v1</code>). You retain full ownership and control over your data.</li>
+      <li><strong>Optional Local App Lock &amp; Encrypted Partner Share:</strong> If you enable App Lock, your 4–6 digit PIN is hashed locally using salted PBKDF2-SHA256 and optional WebAuthn biometrics remain strictly on-device. Encrypted Partner Share links (<code>#share=</code>) encrypt snapshots client-side with AES-256-GCM inside the URL hash fragment, which browsers never send in HTTP requests to web servers.</li>
       <li><strong>Client-Side Calculation Engine:</strong> All FY 2026–27 ATO resident tax brackets, 2% Medicare levy, marginal HECS/HELP repayment thresholds, superannuation concessional cap estimates, and state stamp duty formulas run purely on your device.</li>
       <li><strong>User-Initiated External Links Only:</strong> External links (such as official ATO or state revenue office reference pages, or opening a pre-filled GitHub issue to share optional feedback) only navigate when explicitly clicked by you; zero background requests are sent automatically.</li>
     </ul>
@@ -262,11 +270,11 @@
     <p>If our privacy posture or disclosures ever change in future versions, this page will be updated with a new effective date. Our commitment to a zero-backend, local-first architecture remains core to Project Tandem.</p>
 
     <h2>7. Contact Information</h2>
-    <p>If you have any questions or feedback regarding this Privacy Policy or General Information Notice, please open an issue on our open-source GitHub repository:</p>
+    <p>If you have any questions or feedback regarding this Privacy Policy or General Information Notice, email <a href="mailto:support@projecttandem.app">support@projecttandem.app</a> or open an issue on our open-source GitHub repository:</p>
     <p><a href="https://github.com/ibram-saleeb/project-tandem" target="_blank" rel="noopener noreferrer">https://github.com/ibram-saleeb/project-tandem</a></p>
 
     <footer class="footer">
-      <p>© 2026 Project Tandem (Household Financial Clarity). MIT Open Source License.</p>
+      <p>© 2026 Project Tandem (Household Financial Clarity). MIT Open Source License. · <a href="/terms.html">Terms of Service &amp; User Agreement</a></p>
     </footer>
   </main>
 </body>

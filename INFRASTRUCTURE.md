@@ -33,8 +33,8 @@ flowchart LR
 - **Strict Script Policy**: `script-src 'self'` (zero `'unsafe-inline'` scripts; Service Worker registration moved from `index.html` into bundled `src/main.tsx`).
 - **Frame & MIME Protection**: `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `object-src 'none'`, `base-uri 'self'`.
 - **Zero-Telemetry Privacy & Same-Origin Voice**: `connect-src 'self'`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(self), geolocation=()` (enabling opt-in `en-AU` Web Speech dictation strictly on same-origin while keeping camera & geolocation blocked).
-- **SEO & Social Edge Assets**: Dedicated `1200×630` Open Graph/Twitter card (`public/og-card.png`), canonical `public/sitemap.xml`, and `public/robots.txt` referencing `https://projecttandem.app/sitemap.xml`.
-- **Android TWA Digital Asset Links**: `public/.well-known/assetlinks.json` declares `app.pages.project_tandem.twa` with all 4 verified Google Play App Signing & Upload Key SHA-256 certificate fingerprints.
+- **SEO & Social Edge Assets**: Dedicated `1200×630` Open Graph/Twitter card (`public/og-card.png`), canonical `public/sitemap.xml` (indexing `/`, `/privacy.html`, and `/terms.html`), and `public/robots.txt` referencing `https://projecttandem.app/sitemap.xml`.
+- **Android TWA Digital Asset Links & Edge-to-Edge**: `public/.well-known/assetlinks.json` declares `app.pages.project_tandem.twa` with all 4 verified Google Play App Signing & Upload Key SHA-256 certificate fingerprints; CI (`build-android`) runs `@bubblewrap/cli@1.28.1` (`targetSdkVersion 36`, `androidbrowserhelper:2.8.0`) + `scripts/patch-twa-edge-to-edge.js` (`WindowCompat.enableEdgeToEdge(getWindow())`).
 - **Support Email Routing**: `support@projecttandem.app` routed via Cloudflare Email Routing (verified MX/SPF/DKIM records, `$0/mo`).
 - **Caching**: `/assets/*` cached `public, max-age=31536000, immutable`; `/sw.js` applies Network-First for HTML navigations and auto-stamps cache names per build.
 

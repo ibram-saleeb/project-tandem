@@ -185,6 +185,19 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
     await skipOnboardingIfOpen(page);
     const localOrigin = new URL(page.url()).origin;
 
+    // 0. Verify DesktopSidebar renders Privacy & Terms legal links with tabnabbing protection
+    const sidebarPrivacyLink = page.locator('.sidebar-meta-links a.sidebar-meta-anchor:has-text("Privacy")');
+    await expect(sidebarPrivacyLink).toBeVisible();
+    await expect(sidebarPrivacyLink).toHaveAttribute('href', '/privacy.html');
+    await expect(sidebarPrivacyLink).toHaveAttribute('target', '_blank');
+    await expect(sidebarPrivacyLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+    const sidebarTermsLink = page.locator('.sidebar-meta-links a.sidebar-meta-anchor:has-text("Terms")');
+    await expect(sidebarTermsLink).toBeVisible();
+    await expect(sidebarTermsLink).toHaveAttribute('href', '/terms.html');
+    await expect(sidebarTermsLink).toHaveAttribute('target', '_blank');
+    await expect(sidebarTermsLink).toHaveAttribute('rel', 'noopener noreferrer');
+
     // 1. Open AboutModal from DesktopSidebar status button
     await page.locator('.sidebar-status-btn').click();
     const aboutModal = page.locator('.about-modal');
@@ -192,12 +205,17 @@ test.describe('Project Tandem v1.7.0 — Public Web Launch Readiness E2E Suite',
     await expect(aboutModal.locator('#about-modal-title')).toHaveText('Project Tandem');
 
     // Verify external links have strict tabnabbing protection
-    const privacyLink = aboutModal.locator('a:has-text("Privacy Policy")');
+    const privacyLink = aboutModal.locator('.about-external-links a:has-text("Privacy Policy")');
     await expect(privacyLink).toHaveAttribute('href', '/privacy.html');
     await expect(privacyLink).toHaveAttribute('target', '_blank');
     await expect(privacyLink).toHaveAttribute('rel', 'noopener noreferrer');
 
-    const githubLink = aboutModal.locator('a:has-text("Open Source on GitHub")');
+    const termsLink = aboutModal.locator('.about-external-links a:has-text("Terms of Service")');
+    await expect(termsLink).toHaveAttribute('href', '/terms.html');
+    await expect(termsLink).toHaveAttribute('target', '_blank');
+    await expect(termsLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+    const githubLink = aboutModal.locator('.about-external-links a:has-text("Open Source on GitHub")');
     await expect(githubLink).toHaveAttribute('href', 'https://github.com/ibram-saleeb/project-tandem');
     await expect(githubLink).toHaveAttribute('target', '_blank');
     await expect(githubLink).toHaveAttribute('rel', 'noopener noreferrer');

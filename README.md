@@ -70,12 +70,13 @@ project-tandem/
 │   ├── robots.txt              # Search crawler policy + sitemap pointer
 │   ├── sitemap.xml             # Canonical XML sitemap for projecttandem.app
 │   ├── privacy.html            # CSP-safe Editorial privacy policy & disclaimer
+│   ├── terms.html              # CSP-safe Editorial Terms of Service & User Agreement
 │   ├── _headers                # Cloudflare Pages strict CSP & security headers
 │   └── .well-known/            # Android TWA Digital Asset Links (assetlinks.json)
 ├── index.html                  # Entry point with SEO, OG (1200×630) & Twitter Card meta tags
 ├── package.json                # Project dependencies & npm scripts
 ├── ARCHITECTURE.md             # System architecture & security posture
-├── BUILD_LOG.md                # Continuous build & 4-Agent quality validation log
+├── BUILD_LOG.md                # Continuous build & 5-Agent quality validation log
 ├── CHANGELOG.md                # Semantic versioning release log
 ├── INFRASTRUCTURE.md           # Cloudflare Pages edge, CSP & TWA deployment spec
 ├── LICENSE                     # MIT open-source license

@@ -4,6 +4,35 @@
 
 ---
 
+## [2026-12-20] v1.10.6 Edge-to-Edge TWA Cleanup & Terms of Service
+
+- **Generated At**: `2026-12-20T12:18:27.429Z`
+- **Session Tokens**: 8,406,188 total (696,603 input / 74,951 output / 7,634,634 cached · **91.6% cache hit**)
+- **Estimated LLM Cost**: **$1.8719 USD** (~$2.9014 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~52.4 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-carbon-medium` | inherit | 33 | 185,618 | 28,316 | 3,119,036 | $0.2200 |
+| `gemini-4-neon-medium` | pro | 83 | 494,175 | 46,404 | 4,515,598 | $1.6462 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 1 | 16,810 | 231 | 0 | $0.0056 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 46 | $0.8969 |
+| Play Console & Testers Auditor (browser) | inherit | 45 | $0.4499 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 9 | $0.2014 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 16 | $0.3181 |
+| FinOps Engineer (agent-4-finops) | flash | 1 | $0.0056 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- High-tier ('pro') steps account for 70.9% of session steps — keep Agent 4 on 'flash' and reserve 'pro' for high-risk math/security/architecture audits.
+
+---
 ## [2026-12-15] v2.0.4: Local-First App Lock (PIN + Biometrics) & 2-Factor Passphrase Partner Share
 
 - **Generated At**: `2026-12-15T22:03:33.156Z`

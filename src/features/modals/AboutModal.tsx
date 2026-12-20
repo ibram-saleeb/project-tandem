@@ -314,6 +314,14 @@ function AboutModalContent({
                 Privacy Policy <ExternalLink className="icon-xs inline-icon" aria-hidden="true" />
               </a>
               <a
+                href="/terms.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-external about-link"
+              >
+                Terms of Service <ExternalLink className="icon-xs inline-icon" aria-hidden="true" />
+              </a>
+              <a
                 href={GITHUB_REPO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -380,7 +388,26 @@ function AboutModalContent({
                   <p className="about-pro-active-note">
                     Core ATO calculator, 2 saved scenarios, Property Planner &amp; JSON/CSV backups
                     stay free forever. Need to restore Pro on another device? Email{' '}
-                    <strong>{PRO_BILLING_CONFIG.supportEmail}</strong> with your Stripe receipt.
+                    <strong>{PRO_BILLING_CONFIG.supportEmail}</strong> with your Stripe receipt. By
+                    upgrading, you agree to the{' '}
+                    <a
+                      href="/terms.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-external"
+                    >
+                      Terms of Service
+                    </a>{' '}
+                    and{' '}
+                    <a
+                      href="/privacy.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-external"
+                    >
+                      Privacy Policy
+                    </a>
+                    .
                   </p>
                 </>
               )}

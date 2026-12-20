@@ -130,6 +130,10 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
 
     const privacyHtml = fs.readFileSync(path.resolve(ROOT_DIR, 'public', 'privacy.html'), 'utf8');
     expect(extractScriptTags(privacyHtml)).toHaveLength(0);
+
+    const termsHtml = fs.readFileSync(path.resolve(ROOT_DIR, 'public', 'terms.html'), 'utf8');
+    expect(extractScriptTags(termsHtml)).toHaveLength(0);
+    expect(termsHtml).not.toMatch(/<script\b/i);
   });
 
   test('INFRA-02: public/_headers and dist/_headers enforce HSTS, strict CSP without unsafe-inline, form-action, and /sw.js max-age=0', () => {
@@ -373,6 +377,7 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
     expect(sitemapBody).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(sitemapBody).toContain('<loc>https://projecttandem.app/</loc>');
     expect(sitemapBody).toContain('<loc>https://projecttandem.app/privacy.html</loc>');
+    expect(sitemapBody).toContain('<loc>https://projecttandem.app/terms.html</loc>');
 
     const ogCardRes = await request.get('/og-card.png');
     expect(ogCardRes.status()).toBe(200);
@@ -415,6 +420,57 @@ test.describe('Project Tandem — Infrastructure Hardening, CSP & Zero-Backend E
 
     const backLink = page.locator('a[href="/"]');
     await expect(backLink).toBeVisible();
+    await backLink.click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.hero-hero-number')).toBeVisible();
+  });
+
+  test('INFRA-08: GET /terms.html returns HTTP 200 with Editorial Warm Paper theme, ACL & non-advice notice, zero scripts, viewport-fit=cover, and clean mobile layout', async ({
+    page,
+    request
+  }) => {
+    // Assert index.html and dist/index.html include viewport-fit=cover for Android 15/16 edge-to-edge
+    for (const htmlPath of [INDEX_HTML_PATH, DIST_INDEX_HTML_PATH]) {
+      const htmlContent = fs.readFileSync(htmlPath, 'utf8');
+      expect(htmlContent).toMatch(/<meta\b[^>]*name=["']viewport["'][^>]*viewport-fit=cover/i);
+    }
+
+    const res = await request.get('/terms.html');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type'] || '').toContain('text/html');
+
+    const html = await res.text();
+    expect(extractScriptTags(html)).toHaveLength(0);
+    expect(html).not.toMatch(/<script\b/i);
+    expect(html).toContain('#F6F4EF');
+    expect(html).toContain('viewport-fit=cover');
+    expect(html).toContain('Not Personal Financial, Superannuation, Credit, or Tax Advice');
+    expect(html).toContain('Australian Consumer Law');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/terms.html');
+
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#F6F4EF');
+    const viewportContent = await page.locator('meta[name="viewport"]').getAttribute('content');
+    expect(viewportContent || '').toContain('viewport-fit=cover');
+
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+
+    // Verify /privacy.html cross-link is visible and works
+    const privacyCrossLink = page.locator('a.back-link[href="/privacy.html"]');
+    await expect(privacyCrossLink).toBeVisible();
+    await privacyCrossLink.click();
+    await expect(page).toHaveURL(/\/privacy\.html$/);
+    await expect(page.locator('h1')).toContainText('Privacy Policy');
+
+    // Return to /terms.html and verify "← Back to Project Tandem" navigates back to app
+    await page.goto('/terms.html');
+    const backLink = page.locator('a.back-link[href="/"]');
+    await expect(backLink).toBeVisible();
+    await expect(backLink).toContainText('Back to Project Tandem');
     await backLink.click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('.hero-hero-number')).toBeVisible();
