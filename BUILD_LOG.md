@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #059] - 2026-12-21 (Dependabot `#14`–`#18` Upgrades + `v2.0.0` Launch Copy, Roadmap & Play Store Listing Refresh)
+- **Branch/Trigger:** `main` (`#14`–`#18` merges + docs/launch refresh)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Merged Dependabot PRs `#14`–`#18` (`vite 8.4.4`, `typescript 7.1.2`, `lucide-react 1.94.0`, `@playwright/test 1.66.0`, `@types/react 19.3.4`; `0` vulnerabilities).
+  - Refreshed `docs/LAUNCH_AND_V2_ROADMAP.md` (`v1.10.6 (11)` Alpha rollout live, Day `11/14` clock, ready-to-paste `≤300`-char Google Play Production Access questionnaire answers, always-on vs. staged `v2.0` features), `docs/LAUNCH_COPY.md` (`r/AusFinance`, `r/AusProperty`, Product Hunt / Show HN + `v2.0.0` launch pre-flight checklist), and `docs/PLAY_STORE_LISTING.md` (updated `Full Description` + `<500`-char `What's New` template with zero Stripe references).
+- **5-Agent Sign-Off Summary:**
+  - **Agent 2 (`flash`)**: `APPROVED` — verified ASIC/TPB non-advice compliance, `"Project Tandem"` brand hygiene, zero Stripe mentions in Play listing, and all character limits (`Short Description` 77/80, sequential `## 6` ordering).
+  - **Agent 3 (`flash`)**: `QA APPROVED` — independently verified all character limits, referenced modules/assets, `31` Vitest files / `464` unit tests passed, `93/93` Playwright E2E specs passed, and `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0 external runtime call(s) in src/` (`$0.00/mo` runtime spend), updated `docs/FINOPS_LEDGER.md`.
+  - **Agent 5 (`flash`)**: `SHIPPED & VERIFIED` — pre-ship governance check, Conventional Commit, push to `main`, CI/CD watch, and live `projecttandem.app` edge smoke check.
+
 ## [Build Run #058] - 2026-12-20 (v1.10.6 Android 15/16 Edge-to-Edge TWA Cleanup & Terms of Service)
 - **Branch/Trigger:** `main` + SemVer tag `v1.10.6` (`appVersionCode: 11`)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`

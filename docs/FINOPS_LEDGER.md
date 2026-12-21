@@ -4,6 +4,41 @@
 
 ---
 
+## [2026-12-21] v2.0.0 Launch Copy, Play Listing & Roadmap Refresh
+
+- **Generated At**: `2026-12-21T08:56:48.498Z`
+- **Session Tokens**: 30,141,700 total (2,808,730 input / 162,234 output / 27,170,736 cached · **90.6% cache hit**)
+- **Estimated LLM Cost**: **$4.1810 USD** (~$6.4805 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~62.9 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-carbon-medium` | inherit | 49 | 1,056,265 | 47,327 | 6,227,642 | $0.6220 |
+| `gemini-4-neon-medium` | pro | 119 | 847,261 | 69,317 | 8,346,298 | $2.7955 |
+| `gemini-4-hydrogen-medium` | inherit | 76 | 694,502 | 24,347 | 11,620,348 | $0.6178 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 39 | 210,702 | 21,243 | 976,448 | $0.1456 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 116 | $2.5808 |
+| Play Console & Testers Auditor (browser) | inherit | 72 | $0.8635 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 9 | $0.2014 |
+| QA & Test Automation Engineer (agent-3-tester) | inherit | 16 | $0.3181 |
+| FinOps Engineer (agent-4-finops) | flash | 4 | $0.0146 |
+| Shipper & Release Engineer (agent-5-shipper) | flash | 14 | $0.0411 |
+| Dec 21 Play & Testers Auditor (browser) | inherit | 31 | $0.0716 |
+| Compliance & Docs Reviewer (agent-2-reviewer) | flash | 9 | $0.0376 |
+| Docs QA Verifier (agent-3-tester) | flash | 11 | $0.0465 |
+| Docs FinOps Auditor (agent-4-finops) | flash | 1 | $0.0057 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Model tier routing and cache efficiency are within FinOps guardrails.
+
+---
 ## [2026-12-20] v1.10.6 Edge-to-Edge TWA Cleanup & Terms of Service
 
 - **Generated At**: `2026-12-20T12:18:27.429Z`

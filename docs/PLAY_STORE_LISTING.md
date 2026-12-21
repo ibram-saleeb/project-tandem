@@ -7,7 +7,7 @@ This document contains all mandatory metadata, copy, graphics checklist, and que
 ## 1. Store Metadata
 
 * **App Name**: `Project Tandem — Cashflow` (25 chars / max 30)
-* **Short Description**: `True post-tax cashflow & what-if scenario calculator for dual-income couples.` (80 chars / max 80)
+* **Short Description**: `True post-tax cashflow & what-if scenario calculator for dual-income couples.` (77 chars / max 80)
 * **Application Category**: `Finance`
 * **Tags**: `Budgeting`, `Personal Finance`, `Tax Calculator`, `Household Planning`
 
@@ -35,16 +35,17 @@ Key Features:
 - Breathable 3-layer Calm Home with plain-language summary, interactive savings slider, and 2x2 KPI tiles.
 - Super Salary Sacrifice Estimator illustrating take-home difference, estimated tax difference, cap headroom, and 5-year illustrative projection.
 
-🔀 Live "What-If" Scenario, Property Stamp Duty & Mortgage Stress-Testing
+🔀 Live "What-If" Scenario, Offset, Property & Mortgage Stress-Testing
 - Test salary changes, career breaks, or parental leave for either partner.
+- Model 100% mortgage offset accounts and extra monthly repayments to see exact interest saved, years shaved off your loan, and equivalent pre-tax savings return.
 - Plan home purchases across all 8 Australian states & territories (FY 2026–27 stamp duty, FHB concessions, deposit readiness, indicative LMI / First Home Guarantee waiver, and APRA +3% serviceability buffer).
 - Model mortgage interest rate hikes (+0.25% to +3.00%) with instant monthly/annual shock metrics.
-- Saved scenario pills with real-time delta (Δ) comparisons against your normal month.
+- Compare saved scenarios side-by-side against your normal month with real-time delta (Δ) impacts.
 
-🔒 100% Local-First Privacy Guarantee
-- All calculations execute 100% locally in your device's browser engine.
-- No backend servers, no mandatory account signups, no bank credentials needed.
-- No third-party data tracking or telemetry. Your financial numbers stay strictly on your device.
+🔒 100% Local-First Privacy, Encrypted Partner Share & App Lock
+- All calculations execute 100% locally on your device — zero backend servers, zero accounts, zero bank logins, and zero third-party tracking.
+- Share household snapshots with your partner via 1-tap AES-256-GCM encrypted links (or optional 2-factor passphrase) without creating an account.
+- Protect your numbers on shared devices with an optional local PIN and device biometrics (Fingerprint / Face unlock).
 
 📁 Data Export & Portability
 - Export professional CSV financial summary reports.
@@ -84,3 +85,15 @@ Disclaimer: All tax, superannuation, stamp duty, and mortgage figures are illust
 | **App Icon** | 512 x 512 px PNG (32-bit, Deep Forest Ink bookcloth) | ✅ Ready at `public/store-assets/app-icon-512x512.png` (`public/icons/icon-512x512.png` & `icon-192x192.png`, v1.10.3 refreshed) |
 | **Feature Graphic** | 1024 x 500 px PNG (Play Store) + 1200 x 630 px PNG (Web Open Graph) | ✅ Ready at `public/store-assets/feature-graphic-1024x500.png` and `public/og-card.png` |
 | **Phone Screenshots** | 6 screenshots (`1082 x 2402` px PNG, Pixel 10 Pro / `412×915 @ 2.625x`) | ✅ Ready at `public/store-assets/screenshot-1-overview.png` through `screenshot-6-onboarding.png` (Overview, Income, Spending, Scenarios, Property Planner, 60-Second Onboarding — v1.10.3 Editorial Warm Paper refreshed) |
+
+---
+
+## 6. Release Notes / What's New Template (`≤ 500 chars`)
+
+```text
+• Added 100% Offset & Redraw Simulator with exact interest saved, time shaved off your loan, and equivalent pre-tax return.
+• Added Side-by-Side Scenario Comparison Matrix across your normal month and saved What-Ifs.
+• Added 1-tap & 2-factor AES-256-GCM encrypted Partner Share links (zero servers).
+• Added optional Local App Lock (4–6 digit PIN & device biometrics).
+• Added Android 15/16 edge-to-edge safe-area polish and Terms of Service.
+```

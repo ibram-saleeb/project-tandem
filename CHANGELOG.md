@@ -5,6 +5,15 @@ All notable changes to **Tandem** (Project Tandem) will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
+
+### Changed & Updated
+- **Launch & Store Documentation Refresh (`docs/LAUNCH_AND_V2_ROADMAP.md`, `docs/LAUNCH_COPY.md`, `docs/PLAY_STORE_LISTING.md`)**:
+  - Updated `LAUNCH_AND_V2_ROADMAP.md` for `v1.10.6 (11)` Closed Testing Alpha (Day 11/14), separated always-on free `v2.0` features from flagged Pro/AI Labs, and added `≤300`-char Google Play Production Access questionnaire answers.
+  - Updated `LAUNCH_COPY.md` (`r/AusFinance`, `r/AusProperty`, Product Hunt / Show HN) to highlight the Offset Simulator, Scenario Comparison Matrix, Encrypted Partner Share Links, Local App Lock, and On-Device NL/Voice + 1-Page PDF Summary, and refreshed `PLAY_STORE_LISTING.md` with a `<500`-char `What's New` release notes template.
+- **Dependency Hygiene (`#14`–`#18`)**:
+  - Merged Dependabot updates (`vite 8.4.4`, `typescript 7.1.2`, `lucide-react 1.94.0`, `@playwright/test 1.66.0`, `@types/react 19.3.4`) — **464/464** Vitest + **93/93** Playwright passing with `0` vulnerabilities.
+
 ## [1.10.6] - 2026-12-20
 
 ### Added & Changed

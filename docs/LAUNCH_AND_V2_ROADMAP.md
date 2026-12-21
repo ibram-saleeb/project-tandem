@@ -1,10 +1,10 @@
 # Project Tandem — Launch Plan & v2.0 Roadmap
 
-**Live Android TWA Release**: `v1.10.5` (`appVersionCode: 10`, Closed Testing — Alpha)  
-**Latest `main` Staging Commit**: `0cd7df7` (`v2.0` features live behind default-off feature flags)  
+**Live Android TWA Release**: `v1.10.6` (`appVersionCode: 11`, Target SDK 36, Closed Testing — Alpha, 100% rollout across 178 countries)  
+**Latest `main` Staging Commit**: `e3ea661` (`v2.0` always-on free capabilities live + Pro/AI Labs staged behind default-off flags; Vite `8.4.4`, TypeScript `7.1.2`, Playwright `1.66.0`, **464/464** Vitest + **93/93** Playwright)  
 **Live Production URL**: https://projecttandem.app (primary custom domain; Cloudflare Pages fallback `project-tandem.pages.dev`)  
-**Support Email**: `support@projecttandem.app` (Cloudflare Email Routing)  
-**Last Updated**: 2026-12-14
+**Legal & Support**: https://projecttandem.app/privacy.html · https://projecttandem.app/terms.html · `support@projecttandem.app`  
+**Last Updated**: 2026-12-21
 
 ---
 
@@ -28,11 +28,19 @@ Verified on `390×844` touch viewport: auto-opened 60-Second Onboarding Reveal, 
 ### Step 2 — Custom Domain Bound (`projecttandem.app`) — DONE
 - Registered `projecttandem.app` on Cloudflare Registrar and bound to Cloudflare Pages (`project-tandem`), with canonical URLs, `twa-manifest.json` (`appVersionCode: 10`), `privacy.html`, and launch docs updated.
 
-### Step 3 — Google Play Store Closed Testing (Android TWA) — LIVE & IN PROGRESS (Day 5 of 14)
-- **Approved & Published**: `v1.10.5 (10)` live on **Closed Testing — Alpha** across 178 countries with **0 policy warnings** and **0 crashes / 0 ANRs**.
-- **Tester Requirement Met**: `25 / 25` active testers via TestersCommunity (`Feedback`, `Production Access`, and `ASO` reports expected Days 7–10: **Dec 16–19, 2026**) and **≥12 opted-in testers ✅** confirmed in Google Play Console.
-- **Target Production Apply Date**: **~Dec 25–26, 2026** (click **Apply for production** once the 14-day clock completes).
+### Step 3 — Google Play Store Closed Testing (Android TWA) — LIVE & IN PROGRESS (Day 11 of 14)
+- **Active Release**: `v1.10.6 (11)` live on **Closed Testing — Alpha** (`100%` rollout across 178 countries, `19,816` supported devices, Target SDK 36) following initial `v1.10.5 (10)` release — **0 policy issues** and **0 crashes / 0 ANRs**.
+- **14-Day Continuous Progress**: **"12 testers have currently been opted in for 11 days continuously"** (3 days remaining → **Projected Production Unlock: Dec 24, 2026**).
+- **TestersCommunity**: `25 / 25` active testers (**Day 12 of 16**, `70%` complete; 16–25 daily active installed devices).
 - **IP & Brand Hygiene**: IP Australia trademark check confirmed `0` conflicts for **"Project Tandem"** across all classes (always use `"Project Tandem"` publicly; avoid standalone `"Tandem"`).
+
+#### Ready-to-Paste Google Play Production Access Questionnaire Answers (`≤ 300 chars` per field)
+1. **Tester recruitment & engagement:**
+   > `Recruited 25 active testers via TestersCommunity Google Group. Maintained 12+ opted-in testers continuously for 14+ days (16–25 daily active devices) testing onboarding, FY 2026–27 ATO calculations, What-If scenarios, and mobile responsiveness.`
+2. **Feedback & iteration during closed testing:**
+   > `Shipped v1.10.6 (11) during closed testing adding Android 15/16 edge-to-edge WindowCompat & CSS safe-area insets, Terms of Service & Privacy links, Offset & Redraw Simulator, Side-by-Side Scenario Matrix, Encrypted Partner Share links, and Local App Lock.`
+3. **Production readiness & quality verification:**
+   > `Verified 0 crashes and 0 ANRs in Android Vitals, 464 Vitest unit + 93 Playwright E2E automated tests, 100% local-first zero-backend privacy (zero personal data collected), and clear general-information non-advice notices across all calculators.`
 
 ### Step 4 — Two-Step `v2.0.0` Rollout & Web Public Launch (~Dec 26, 2026)
 1. **Wait for Play Store Production Approval**: Keep `DEFAULT_FEATURE_FLAGS.proCheckout = false` and `labsAi = false` during Closed Testing so Play Store reviewers and testers see a 100% free, zero-checkout experience.
@@ -48,16 +56,28 @@ Verified on `390×844` touch viewport: auto-opened 60-Second Onboarding Reveal, 
 - **Translator, Not Adviser**: The AI layer **never gives financial, tax, or superannuation advice** and **never performs financial math**. It strictly translates natural language into validated JSON patches consumed by Project Tandem's deterministic ATO engine.
 - **Zero-Math-Hallucination Guarantee**: Every dollar figure shown to users continues to come 100% from `src/domain/calculator.ts` and `src/domain/propertyPlanner.ts`.
 
-### Shipped v2.0 Capabilities on `main` (Behind Feature Flags)
-1. **Natural-Language "What-If" Scenario Builder & `en-AU` Voice Input** (`?labs=ai`, `src/features/scenarios/NlScenarioBar.tsx`, `src/utils/voiceInput.ts`):
-   - Supports part-time/parental leave, raises/cuts, childcare, **Mortgage Rate Hikes**, **8-State AU Property Purchases**, **Super Salary Sacrifice**, and **HECS/HELP** toggles with multi-clause partner inheritance → live deterministic ATO delta preview → one-tap `actions.addScenario(...)`.
-2. **Quick Expense Paste Parser + 1-Tap Undo** (`?labs=ai`, `src/features/expenses/NlExpensePasteCard.tsx`, `src/features/expenses/ExpenseSection.tsx`):
-   - Parses pasted/dictated lists (*"Rent 850/wk, groceries 320/wk, car rego 900/yr"*) into validated `Expense[]` with an 8-second Undo banner.
-3. **1-Page Printable / PDF Household Clarity Summary** (`src/domain/summaryReport.ts`, `src/features/modals/HouseholdSummaryPrintSheet.tsx`):
+### Shipped `v2.0` Capabilities on `main`
+
+#### Always-On Free Features Already Live on `main`
+1. **Offset Account & Redraw Simulator** (`src/domain/offsetCalculator.ts`, `src/features/scenarios/OffsetSimulator.tsx`):
+   - Deterministic month-by-month 100% offset + extra repayment simulation showing total interest saved, years/months shaved off loan, Year-1 interest saved, and `ATO_TAX_CONFIG`-derived equivalent pre-tax savings return.
+2. **Side-by-Side Scenario Comparison Matrix** (`src/features/scenarios/ScenarioComparisonTable.tsx`):
+   - Responsive comparison table across Baseline and all saved What-If scenarios (Take-Home/mo, Expenses/mo, Net Surplus/mo with signed Δ, and Super/mo).
+3. **1-Tap & 2-Factor Encrypted Partner Share Links** (`src/services/partnerShare.ts`, `src/features/modals/PartnerShareImportModal.tsx`):
+   - Client-side AES-256-GCM snapshot links embedded strictly in `#share=v1` / `#share=v2` (optional PBKDF2 passphrase) URL hash fragments — never transmitted to HTTP servers — with review-before-import protection.
+4. **Opt-In Local App Lock (PIN & WebAuthn Biometrics)** (`src/services/appLock.ts`, `src/features/modals/AppLockOverlay.tsx`):
+   - Salted PBKDF2-SHA256 (`120,000` iterations) 4–6 digit local PIN + optional Face ID / Touch ID / Fingerprint / Windows Hello, 5-minute hidden auto-lock, and 2-step Forgot PIN reset.
+5. **Terms of Service & Privacy Policy** (`public/terms.html`, `public/privacy.html`):
+   - Zero-script Editorial Warm Paper legal pages with Australian Consumer Law & ASIC/TPB general-information disclosures.
+
+#### Staged Behind Default-Off Flags (`?labs=ai` & `?labs=pro`) Until Play Store Production Approval (~Dec 24–26)
+1. **Natural-Language "What-If" Scenario Builder, Quick Expense Paste + Undo & `en-AU` Voice Input** (`?labs=ai`, `src/features/scenarios/NlScenarioBar.tsx`, `src/features/expenses/NlExpensePasteCard.tsx`, `src/utils/voiceInput.ts`):
+   - Supports part-time/parental leave, raises/cuts, childcare, **Mortgage Rate Hikes**, **8-State AU Property Purchases**, **Super Salary Sacrifice**, and **HECS/HELP** toggles with multi-clause partner inheritance → live deterministic ATO delta preview → one-tap `actions.addScenario(...)`, plus pasted/dictated `Expense[]` with an 8-second Undo banner.
+2. **1-Page Printable / PDF Household Clarity Summary** (`src/domain/summaryReport.ts`, `src/features/modals/HouseholdSummaryPrintSheet.tsx`):
    - Clean A4 `@media print` snapshot for money dates and mortgage broker meetings.
-4. **Web-Only Lifetime Pro (A\$19.99 One-Time) Power Outputs & AI Pack** (`?labs=pro`, `src/config/proBillingConfig.ts`, `src/state/proEntitlement.ts`):
+3. **Web-Only Lifetime Pro (A\$19.99 One-Time) Power Outputs & AI Pack** (`?labs=pro`, `src/config/proBillingConfig.ts`, `src/state/proEntitlement.ts`):
    - **Pro Pack (Web-only)**: 1-Page PDF Summary + On-Device AI Labs & Voice + Unlimited Saved Scenarios (beyond `FREE_SCENARIO_LIMIT = 2`).
-   - **Free Forever**: Core ATO FY 2026–27 calculator, Calm Home, 60-second onboarding, up to 2 saved scenarios, Mortgage Rate Hike, 8-State Property Planner, and JSON/CSV backups.
+   - **Free Forever**: Core ATO FY 2026–27 calculator, Calm Home, 60-second onboarding, up to 2 saved scenarios, Offset Simulator, Scenario Comparison Matrix, Mortgage Rate Hike, 8-State Property Planner, Encrypted Partner Share Links, Local App Lock, and JSON/CSV backups.
    - **Android TWA**: 100% Free for `v2.0` (`isAndroidTwaContext()` hides Stripe everywhere). Local-first cross-device restore via `support@projecttandem.app` receipt link (`$0/mo` backend).
 
 ### Architecture & Post-Launch Graduation
