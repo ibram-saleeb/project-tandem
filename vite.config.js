@@ -13,6 +13,16 @@ function readPackageVersion() {
   }
 }
 
+function collectBuiltAssetUrls(distDir) {
+  const assetsDir = path.join(distDir, 'assets');
+  if (!fs.existsSync(assetsDir)) return [];
+  return fs
+    .readdirSync(assetsDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(?:js|css)$/i.test(entry.name))
+    .map((entry) => `/assets/${entry.name}`)
+    .sort();
+}
+
 function stampServiceWorkerPlugin() {
   let outDir = 'dist';
 
@@ -22,17 +32,48 @@ function stampServiceWorkerPlugin() {
       outDir = config.build?.outDir || 'dist';
     },
     closeBundle() {
-      const swPath = path.resolve(process.cwd(), outDir, 'sw.js');
+      const distDir = path.resolve(process.cwd(), outDir);
+      const swPath = path.join(distDir, 'sw.js');
       if (!fs.existsSync(swPath)) return;
       const appVersion = readPackageVersion();
       const buildHash = `${appVersion}-${Date.now().toString(36)}`;
-      const content = fs.readFileSync(swPath, 'utf8');
-      fs.writeFileSync(swPath, content.replace(/__BUILD_HASH__/g, buildHash), 'utf8');
+      let content = fs.readFileSync(swPath, 'utf8').replace(/__BUILD_HASH__/g, buildHash);
+
+      const builtAssets = collectBuiltAssetUrls(distDir);
+      if (builtAssets.length > 0) {
+        const assetList = ['/', '/index.html', '/manifest.json', '/favicon.svg', ...builtAssets];
+        const formattedArray = `const APP_SHELL_ASSETS = [\n${assetList
+          .map((assetPath) => `  '${assetPath}'`)
+          .join(',\n')}\n];`;
+        content = content.replace(/const APP_SHELL_ASSETS = \[[\s\S]*?\];/, formattedArray);
+      }
+
+      fs.writeFileSync(swPath, content, 'utf8');
     }
   };
 }
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), stampServiceWorkerPlugin()]
+  plugins: [react(), stampServiceWorkerPlugin()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 20
+            },
+            {
+              name: 'vendor-icons',
+              test: /node_modules[\\/]lucide-react[\\/]/,
+              priority: 15
+            }
+          ]
+        }
+      }
+    }
+  }
 });

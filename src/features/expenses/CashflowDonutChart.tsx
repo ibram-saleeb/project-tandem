@@ -111,7 +111,7 @@ export function CashflowDonutChart({
               outerRadius={82}
               paddingAngle={3}
               dataKey="value"
-              stroke="#FFFFFF"
+              stroke="var(--bg-card)"
               strokeWidth={2}
               onClick={handleSliceClick}
               cursor="pointer"

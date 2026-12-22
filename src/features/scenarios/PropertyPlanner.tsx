@@ -425,7 +425,7 @@ export function PropertyPlanner({
           <div className="property-fhg-copy">
             <ShieldCheck size={15} className="text-primary inline-icon" aria-hidden="true" />
             <span>
-              <strong>First Home Guarantee (LMI Waiver)</strong> — waives indicative LMI up to{' '}
+              <strong>First Home Guarantee (LMI Waiver):</strong> waives indicative LMI up to{' '}
               {FIRST_HOME_GUARANTEE_MAX_LVR_PERCENT}% LVR for eligible first home buyers.
             </span>
           </div>
@@ -515,7 +515,7 @@ export function PropertyPlanner({
       >
         {result.cashGap === 0 ? (
           <span>
-            Cash ready — {formatMoney(result.cashBufferRemaining)} settlement buffer remaining after
+            Cash ready: {formatMoney(result.cashBufferRemaining)} settlement buffer remaining after
             deposit, stamp duty &amp; fees.
           </span>
         ) : (

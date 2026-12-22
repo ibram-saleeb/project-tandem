@@ -70,8 +70,8 @@
 }
 
 .cat-filter-btn.active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
   color: #FFFFFF;
 }
 

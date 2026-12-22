@@ -33,6 +33,10 @@ const VALID_ASSETLINKS = JSON.stringify([
 ]);
 
 const VALID_SW = "const CACHE_NAME = 'tandem-cache-1.3.1-mx88v0v0';\nself.addEventListener('fetch', () => {});";
+const VALID_PRIVACY_HTML =
+  '<!DOCTYPE html><html><body><h1>Privacy Policy</h1><p>Not Personal Financial, Superannuation, Credit, or Tax Advice</p></body></html>';
+const VALID_TERMS_HTML =
+  '<!DOCTYPE html><html><body><h1>Terms of Service</h1><p>Australian Consumer Law</p><p>Not Personal Financial, Superannuation, Credit, or Tax Advice</p></body></html>';
 
 function makeResponse({ status = 200, body = '', headers = {} }) {
   const headerObj = new Headers(headers);
@@ -69,13 +73,21 @@ function createMockFetch(overrides = {}) {
       const cfg = { status: 200, body: VALID_SW, ...overrides.sw };
       return makeResponse(cfg);
     }
+    if (pathname === '/privacy.html') {
+      const cfg = { status: 200, body: VALID_PRIVACY_HTML, ...overrides.privacy };
+      return makeResponse(cfg);
+    }
+    if (pathname === '/terms.html') {
+      const cfg = { status: 200, body: VALID_TERMS_HTML, ...overrides.terms };
+      return makeResponse(cfg);
+    }
 
     return makeResponse({ status: 404, body: 'Not Found' });
   });
 }
 
 describe('scripts/smoke-check-edge — Cloudflare Edge Deployment Verification', () => {
-  it('passes happy path with strict CSP/HSTS/XFO/nosniff, valid manifest, assetlinks, and stamped sw.js', async () => {
+  it('passes happy path with strict CSP/HSTS/XFO/nosniff, valid manifest, assetlinks, stamped sw.js, and legal pages', async () => {
     const mockFetch = createMockFetch();
     const result = await verifyEdgeDeployment('https://project-tandem.pages.dev///', mockFetch, {
       timeoutMs: 5000,
@@ -89,9 +101,11 @@ describe('scripts/smoke-check-edge — Cloudflare Edge Deployment Verification',
       'GET / (200 + root + strict CSP & security headers)',
       'GET /manifest.json (valid PWA manifest)',
       'GET /.well-known/assetlinks.json (valid TWA package link)',
-      'GET /sw.js (stamped cache hash)'
+      'GET /sw.js (stamped cache hash)',
+      'GET /privacy.html (200 + zero scripts + non-advice notice)',
+      'GET /terms.html (200 + zero scripts + ACL & non-advice notice)'
     ]);
-    expect(mockFetch).toHaveBeenCalledTimes(4);
+    expect(mockFetch).toHaveBeenCalledTimes(6);
   });
 
   describe('security headers & HTML shell failure modes', () => {
@@ -363,6 +377,12 @@ describe('scripts/smoke-check-edge — Cloudflare Edge Deployment Verification',
         if (pathname === '/manifest.json') {
           return Promise.resolve(makeResponse({ status: 200, body: VALID_MANIFEST }));
         }
+        if (pathname === '/privacy.html') {
+          return Promise.resolve(makeResponse({ status: 200, body: VALID_PRIVACY_HTML }));
+        }
+        if (pathname === '/terms.html') {
+          return Promise.resolve(makeResponse({ status: 200, body: VALID_TERMS_HTML }));
+        }
         return Promise.resolve(makeResponse({ status: 200, body: VALID_ASSETLINKS }));
       });
 
@@ -394,6 +414,12 @@ describe('scripts/smoke-check-edge — Cloudflare Edge Deployment Verification',
         if (pathname === '/sw.js') {
           return makeResponse({ status: 200, body: VALID_SW });
         }
+        if (pathname === '/privacy.html') {
+          return makeResponse({ status: 200, body: VALID_PRIVACY_HTML });
+        }
+        if (pathname === '/terms.html') {
+          return makeResponse({ status: 200, body: VALID_TERMS_HTML });
+        }
         return makeResponse({ status: 404 });
       });
 
@@ -404,7 +430,7 @@ describe('scripts/smoke-check-edge — Cloudflare Edge Deployment Verification',
       expect(recovered.ok).toBe(true);
       expect(rootAttempts).toBe(3);
 
-      // Exhausted retries case: always fails root -> 1 initial + 2 retries = 3 calls
+      // Exhausted retries case: always fails root -> 1 initial + 2 retries = 3 attempts
       const alwaysFailFetch = vi.fn(async () => makeResponse({ status: 503, body: 'Unavailable' }));
       const failed = await verifyEdgeDeployment('https://project-tandem.pages.dev', alwaysFailFetch, {
         retries: 2,
@@ -412,8 +438,111 @@ describe('scripts/smoke-check-edge — Cloudflare Edge Deployment Verification',
       });
       expect(failed.ok).toBe(false);
       expect(failed.failures).toContain('GET / returned HTTP 503');
-      // 3 attempts * 4 endpoint fetches per attempt (root returned 503 so it still probes manifest, assetlinks, sw)
-      expect(alwaysFailFetch).toHaveBeenCalledTimes(12);
+      // 3 attempts * 6 endpoint fetches per attempt (root, manifest, assetlinks, sw, privacy, terms)
+      expect(alwaysFailFetch).toHaveBeenCalledTimes(18);
+    });
+  });
+
+  describe('legal page (/privacy.html & /terms.html) failure modes', () => {
+    it('fails when /privacy.html or /terms.html return HTTP 404', async () => {
+      const res = await verifyEdgeDeployment(
+        'https://project-tandem.pages.dev',
+        createMockFetch({
+          privacy: { status: 404, body: 'Not Found' },
+          terms: { status: 404, body: 'Not Found' }
+        })
+      );
+
+      expect(res.ok).toBe(false);
+      expect(res.failures).toContain('GET /privacy.html returned HTTP 404');
+      expect(res.failures).toContain('GET /terms.html returned HTTP 404');
+    });
+
+    it('fails when /privacy.html or /terms.html contain any <script> tag', async () => {
+      const res = await verifyEdgeDeployment(
+        'https://project-tandem.pages.dev',
+        createMockFetch({
+          privacy: {
+            body: `${VALID_PRIVACY_HTML}<script>console.log("x")</script>`
+          },
+          terms: {
+            body: `${VALID_TERMS_HTML}<SCRIPT src="/evil.js"></SCRIPT>`
+          }
+        })
+      );
+
+      expect(res.ok).toBe(false);
+      expect(res.failures).toContain('GET /privacy.html contains disallowed <script> tag');
+      expect(res.failures).toContain('GET /terms.html contains disallowed <script> tag');
+    });
+
+    it('fails when /privacy.html omits non-advice disclosure or /terms.html omits ACL or non-advice disclosure', async () => {
+      const resMissingPrivacyDisclosure = await verifyEdgeDeployment(
+        'https://project-tandem.pages.dev',
+        createMockFetch({
+          privacy: { body: '<!DOCTYPE html><html><body><h1>Privacy Policy</h1></body></html>' }
+        })
+      );
+      expect(resMissingPrivacyDisclosure.ok).toBe(false);
+      expect(resMissingPrivacyDisclosure.failures).toContain(
+        'GET /privacy.html missing non-advice disclosure'
+      );
+
+      const resMissingAcl = await verifyEdgeDeployment(
+        'https://project-tandem.pages.dev',
+        createMockFetch({
+          terms: {
+            body: '<!DOCTYPE html><html><body><p>Not Personal Financial, Superannuation, Credit, or Tax Advice</p></body></html>'
+          }
+        })
+      );
+      expect(resMissingAcl.ok).toBe(false);
+      expect(resMissingAcl.failures).toContain(
+        'GET /terms.html missing Australian Consumer Law or non-advice disclosure'
+      );
+
+      const resMissingTermsNonAdvice = await verifyEdgeDeployment(
+        'https://project-tandem.pages.dev',
+        createMockFetch({
+          terms: {
+            body: '<!DOCTYPE html><html><body><p>Australian Consumer Law applies.</p></body></html>'
+          }
+        })
+      );
+      expect(resMissingTermsNonAdvice.ok).toBe(false);
+      expect(resMissingTermsNonAdvice.failures).toContain(
+        'GET /terms.html missing Australian Consumer Law or non-advice disclosure'
+      );
+    });
+
+    it('reports request failure when /privacy.html or /terms.html reject or time out', async () => {
+      const failingLegalFetch = vi.fn(async (url) => {
+        const pathname = new URL(url).pathname;
+        if (pathname === '/privacy.html') {
+          throw new Error('ECONNRESET');
+        }
+        if (pathname === '/terms.html') {
+          throw Object.assign(new Error('Aborted'), { name: 'AbortError' });
+        }
+        if (pathname === '/') {
+          return makeResponse({ status: 200, body: VALID_ROOT_HTML, headers: STRICT_HEADERS });
+        }
+        if (pathname === '/manifest.json') {
+          return makeResponse({ status: 200, body: VALID_MANIFEST });
+        }
+        if (pathname === '/.well-known/assetlinks.json') {
+          return makeResponse({ status: 200, body: VALID_ASSETLINKS });
+        }
+        return makeResponse({ status: 200, body: VALID_SW });
+      });
+
+      const res = await verifyEdgeDeployment('https://project-tandem.pages.dev', failingLegalFetch, {
+        timeoutMs: 100,
+        retries: 0
+      });
+      expect(res.ok).toBe(false);
+      expect(res.failures).toContain('GET /privacy.html failed: ECONNRESET');
+      expect(res.failures).toContain('GET /terms.html failed: request timed out after 100ms');
     });
   });
 });

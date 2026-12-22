@@ -200,6 +200,51 @@ async function runSingleEdgeVerification(normalizedBase, fetchImpl, timeoutMs) {
     failures.push(`GET /sw.js failed: ${err?.message || String(err)}`);
   }
 
+  // 5. Privacy Policy (zero scripts + non-advice disclosure)
+  try {
+    const privacyRes = await fetchWithTimeout(
+      fetchImpl,
+      `${normalizedBase}/privacy.html`,
+      timeoutMs
+    );
+    if (!privacyRes.ok) {
+      failures.push(`GET /privacy.html returned HTTP ${privacyRes.status}`);
+    } else {
+      const privacyHtml = await privacyRes.text();
+      if (/<script\b/i.test(privacyHtml)) {
+        failures.push('GET /privacy.html contains disallowed <script> tag');
+      } else if (!privacyHtml.includes('Not Personal Financial, Superannuation, Credit, or Tax Advice')) {
+        failures.push('GET /privacy.html missing non-advice disclosure');
+      } else {
+        checks.push('GET /privacy.html (200 + zero scripts + non-advice notice)');
+      }
+    }
+  } catch (err) {
+    failures.push(`GET /privacy.html failed: ${err?.message || String(err)}`);
+  }
+
+  // 6. Terms of Service (zero scripts + ACL & non-advice disclosure)
+  try {
+    const termsRes = await fetchWithTimeout(fetchImpl, `${normalizedBase}/terms.html`, timeoutMs);
+    if (!termsRes.ok) {
+      failures.push(`GET /terms.html returned HTTP ${termsRes.status}`);
+    } else {
+      const termsHtml = await termsRes.text();
+      if (/<script\b/i.test(termsHtml)) {
+        failures.push('GET /terms.html contains disallowed <script> tag');
+      } else if (
+        !termsHtml.includes('Australian Consumer Law') ||
+        !termsHtml.includes('Not Personal Financial, Superannuation, Credit, or Tax Advice')
+      ) {
+        failures.push('GET /terms.html missing Australian Consumer Law or non-advice disclosure');
+      } else {
+        checks.push('GET /terms.html (200 + zero scripts + ACL & non-advice notice)');
+      }
+    }
+  } catch (err) {
+    failures.push(`GET /terms.html failed: ${err?.message || String(err)}`);
+  }
+
   return {
     ok: failures.length === 0,
     baseUrl: normalizedBase,

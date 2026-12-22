@@ -333,7 +333,7 @@ export function NlExpensePasteCard({ partners, onAddExpenses }: NlExpensePasteCa
       )}
 
       <p className="compliance-estimate-note" role="note">
-        Parsed 100% locally on your device — review items before adding to your household budget.
+        Parsed 100% locally on your device, review items before adding to your household budget.
       </p>
     </section>
   );

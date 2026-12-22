@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect, lazy, Suspense } from 'react';
 import { annualiseAmount, calculateHousehold } from './domain/calculator.ts';
 import { resolveFeatureFlags, setStoredFeatureFlag } from './config/featureFlags.ts';
 import {
@@ -13,6 +13,19 @@ import {
   readProEntitlement,
   type ProEntitlement
 } from './state/proEntitlement.ts';
+import {
+  applyThemeToDocument,
+  cycleThemePreference,
+  readThemePreference,
+  writeThemePreference,
+  type ThemePreference
+} from './state/theme.ts';
+import {
+  isStandaloneOrTwaDisplayMode,
+  resolveBackNavigationAction,
+  shouldArmBackGuard,
+  type BackNavigationSnapshot
+} from './state/backNavigation.ts';
 import { resolveActiveScenario, type ScenarioSnapshotInput } from './domain/scenarios.ts';
 import {
   buildCleanUrlWithoutShareHash,
@@ -28,6 +41,8 @@ import {
 import { DEFAULT_APP_STATE } from './state/defaults.ts';
 import { STORAGE_KEY, LEGACY_STORAGE_KEY } from './state/schema.ts';
 import type { ActiveTab, AppState, ClosedMonthRecord, ContextualInsight, Partner } from './domain/types.ts';
+import type { IncomeSubView } from './features/income/IncomeSection.tsx';
+import type { ScenarioToolTab } from './features/scenarios/ScenarioEngine.tsx';
 import { useHouseholdStore } from './state/useHouseholdStore.ts';
 import { formatMoney } from './utils/formatters.ts';
 
@@ -36,16 +51,36 @@ import { NavTabs } from './ui/NavTabs.tsx';
 import { CelebrationToast, type CelebrationToastData } from './ui/CelebrationToast.tsx';
 import { HeroDashboard } from './features/overview/HeroDashboard.tsx';
 import { OnboardingRevealModal } from './features/onboarding/OnboardingRevealModal.tsx';
-import { IncomeSection, type IncomeSubView } from './features/income/IncomeSection.tsx';
-import { ExpenseSection } from './features/expenses/ExpenseSection.tsx';
-import { ScenarioEngine, type ScenarioToolTab } from './features/scenarios/ScenarioEngine.tsx';
-import { AssumptionsModal } from './features/modals/AssumptionsModal.tsx';
-import { ExportModal } from './features/modals/ExportModal.tsx';
-import { PartnerShareImportModal } from './features/modals/PartnerShareImportModal.tsx';
-import { AppLockOverlay } from './features/modals/AppLockOverlay.tsx';
 import { HouseholdSummaryPrintSheet } from './features/modals/HouseholdSummaryPrintSheet.tsx';
-import FeedbackModal from './features/modals/FeedbackModal.tsx';
-import { AboutModal } from './features/modals/AboutModal.tsx';
+import { ExitConfirmModal } from './features/modals/ExitConfirmModal.tsx';
+
+const IncomeSection = lazy(() =>
+  import('./features/income/IncomeSection.tsx').then((m) => ({ default: m.IncomeSection }))
+);
+const ExpenseSection = lazy(() =>
+  import('./features/expenses/ExpenseSection.tsx').then((m) => ({ default: m.ExpenseSection }))
+);
+const ScenarioEngine = lazy(() =>
+  import('./features/scenarios/ScenarioEngine.tsx').then((m) => ({ default: m.ScenarioEngine }))
+);
+const AssumptionsModal = lazy(() =>
+  import('./features/modals/AssumptionsModal.tsx').then((m) => ({ default: m.AssumptionsModal }))
+);
+const ExportModal = lazy(() =>
+  import('./features/modals/ExportModal.tsx').then((m) => ({ default: m.ExportModal }))
+);
+const PartnerShareImportModal = lazy(() =>
+  import('./features/modals/PartnerShareImportModal.tsx').then((m) => ({
+    default: m.PartnerShareImportModal
+  }))
+);
+const AppLockOverlay = lazy(() =>
+  import('./features/modals/AppLockOverlay.tsx').then((m) => ({ default: m.AppLockOverlay }))
+);
+const FeedbackModal = lazy(() => import('./features/modals/FeedbackModal.tsx'));
+const AboutModal = lazy(() =>
+  import('./features/modals/AboutModal.tsx').then((m) => ({ default: m.AboutModal }))
+);
 
 export default function App() {
   const { state: appState, actions } = useHouseholdStore();
@@ -56,6 +91,15 @@ export default function App() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [isMobileToolsOpen, setIsMobileToolsOpen] = useState(false);
+  const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
+  const [themePreference, setThemePreference] = useState<ThemePreference>(() =>
+    readThemePreference()
+  );
+  const [isStandaloneOrTwa] = useState<boolean>(() => isStandaloneOrTwaDisplayMode());
+  const bypassBackGuardRef = useRef(false);
+  const exitRequestedRef = useRef(false);
+  const hasUserInteractedRef = useRef(false);
   const [pendingPartnerShareState, setPendingPartnerShareState] = useState<AppState | null>(null);
   const [pendingPassphraseShareHash, setPendingPassphraseShareHash] = useState<string | null>(null);
   const [isDecryptingPartnerShare, setIsDecryptingPartnerShare] = useState(false);
@@ -125,6 +169,33 @@ export default function App() {
     setLabsAiEnabled(updated.labsAi);
   }, []);
 
+  const handleChangeTheme = useCallback((nextPreference: ThemePreference) => {
+    writeThemePreference(nextPreference);
+    setThemePreference(nextPreference);
+    applyThemeToDocument(nextPreference);
+  }, []);
+
+  const handleCycleTheme = useCallback(() => {
+    const next = cycleThemePreference(themePreference);
+    writeThemePreference(next);
+    setThemePreference(next);
+    applyThemeToDocument(next);
+  }, [themePreference]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    applyThemeToDocument(themePreference);
+    if (themePreference !== 'system' || typeof window.matchMedia !== 'function') return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleMediaChange = () => {
+      applyThemeToDocument('system');
+    };
+    mediaQuery.addEventListener?.('change', handleMediaChange);
+    return () => {
+      mediaQuery.removeEventListener?.('change', handleMediaChange);
+    };
+  }, [themePreference]);
+
   const showCelebration = useCallback((title: string, detail?: string) => {
     toastCounterRef.current += 1;
     setCelebrationToast({ id: toastCounterRef.current, title, detail });
@@ -175,6 +246,8 @@ export default function App() {
     setIsExportModalOpen(false);
     setIsAssumptionsModalOpen(false);
     setIsFeedbackModalOpen(false);
+    setIsMobileToolsOpen(false);
+    setIsExitConfirmOpen(false);
     setIsAppLocked(false);
     setIsOnboardingOpen(true);
   }, [actions]);
@@ -462,13 +535,166 @@ export default function App() {
     ]
   );
 
+  const hasActivePartnerShareModal = Boolean(
+    pendingPartnerShareState || pendingPassphraseShareHash || partnerShareImportError
+  );
+  const isManualOnboardingOpen =
+    isOnboardingOpen &&
+    appState.onboardingCompleted &&
+    !isResolvingPartnerShare &&
+    !hasActivePartnerShareModal;
+
+  const backNavSnapshot: BackNavigationSnapshot = useMemo(
+    () => ({
+      isExitConfirmOpen,
+      isMobileToolsOpen,
+      isFeedbackModalOpen,
+      isAboutModalOpen,
+      isExportModalOpen,
+      isAssumptionsModalOpen,
+      hasActivePartnerShareModal,
+      isManualOnboardingOpen,
+      activeTab,
+      isStandaloneOrTwa
+    }),
+    [
+      isExitConfirmOpen,
+      isMobileToolsOpen,
+      isFeedbackModalOpen,
+      isAboutModalOpen,
+      isExportModalOpen,
+      isAssumptionsModalOpen,
+      hasActivePartnerShareModal,
+      isManualOnboardingOpen,
+      activeTab,
+      isStandaloneOrTwa
+    ]
+  );
+
+  const latestBackNavRef = useRef<BackNavigationSnapshot>(backNavSnapshot);
+  useEffect(() => {
+    latestBackNavRef.current = backNavSnapshot;
+  }, [backNavSnapshot]);
+
+  const armBackSentinelIfNeeded = useCallback((snapshot: BackNavigationSnapshot) => {
+    if (exitRequestedRef.current) return;
+    if (typeof window === 'undefined' || typeof window.history?.pushState !== 'function') return;
+    if (!shouldArmBackGuard(snapshot, hasUserInteractedRef.current)) return;
+    if (window.history.state?.tandemGuard === true) return;
+    try {
+      window.history.pushState({ tandemGuard: true }, '');
+    } catch {
+      // Ignore restricted history API errors
+    }
+  }, []);
+
+  useEffect(() => {
+    armBackSentinelIfNeeded(backNavSnapshot);
+  }, [backNavSnapshot, armBackSentinelIfNeeded]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleFirstInteraction = () => {
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+      hasUserInteractedRef.current = true;
+      armBackSentinelIfNeeded(latestBackNavRef.current);
+    };
+
+    const handlePopState = () => {
+      if (hasPartnerShareHash(window.location.hash)) return;
+      if (bypassBackGuardRef.current) {
+        bypassBackGuardRef.current = false;
+        return;
+      }
+
+      const currentSnapshot = latestBackNavRef.current;
+      const action = resolveBackNavigationAction(currentSnapshot);
+      if (action === 'allow_browser_back') {
+        return;
+      }
+
+      const nextSnapshot: BackNavigationSnapshot = { ...currentSnapshot };
+      switch (action) {
+        case 'close_exit_confirm':
+          setIsExitConfirmOpen(false);
+          nextSnapshot.isExitConfirmOpen = false;
+          break;
+        case 'close_mobile_tools':
+          setIsMobileToolsOpen(false);
+          nextSnapshot.isMobileToolsOpen = false;
+          break;
+        case 'close_feedback':
+          setIsFeedbackModalOpen(false);
+          nextSnapshot.isFeedbackModalOpen = false;
+          break;
+        case 'close_about':
+          setIsAboutModalOpen(false);
+          nextSnapshot.isAboutModalOpen = false;
+          break;
+        case 'close_export':
+          setIsExportModalOpen(false);
+          nextSnapshot.isExportModalOpen = false;
+          break;
+        case 'close_assumptions':
+          setIsAssumptionsModalOpen(false);
+          nextSnapshot.isAssumptionsModalOpen = false;
+          break;
+        case 'close_partner_share':
+          handleCancelPartnerShareImport();
+          nextSnapshot.hasActivePartnerShareModal = false;
+          break;
+        case 'close_onboarding':
+          setIsOnboardingOpen(false);
+          nextSnapshot.isManualOnboardingOpen = false;
+          break;
+        case 'return_to_overview':
+          setActiveTab('overview');
+          nextSnapshot.activeTab = 'overview';
+          break;
+        case 'open_exit_confirm':
+          setIsExitConfirmOpen(true);
+          nextSnapshot.isExitConfirmOpen = true;
+          break;
+      }
+
+      armBackSentinelIfNeeded(nextSnapshot);
+    };
+
+    window.addEventListener('pointerdown', handleFirstInteraction, { once: true, passive: true });
+    window.addEventListener('keydown', handleFirstInteraction, { once: true });
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [armBackSentinelIfNeeded, handleCancelPartnerShareImport]);
+
+  const handleStayInApp = useCallback(() => {
+    exitRequestedRef.current = false;
+    setIsExitConfirmOpen(false);
+  }, []);
+
+  const handleConfirmExitApp = useCallback(() => {
+    exitRequestedRef.current = true;
+    bypassBackGuardRef.current = true;
+    setIsExitConfirmOpen(false);
+    if (typeof window !== 'undefined' && typeof window.history?.back === 'function') {
+      window.history.back();
+    }
+  }, []);
+
   if (isAppLocked) {
     return (
-      <AppLockOverlay
-        isLocked={isAppLocked}
-        onUnlock={() => setIsAppLocked(false)}
-        onResetLocalData={handleResetAppLockAndData}
-      />
+      <Suspense fallback={null}>
+        <AppLockOverlay
+          isLocked={isAppLocked}
+          onUnlock={() => setIsAppLocked(false)}
+          onResetLocalData={handleResetAppLockAndData}
+        />
+      </Suspense>
     );
   }
 
@@ -484,6 +710,8 @@ export default function App() {
         onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
         onOpenFeedback={() => setIsFeedbackModalOpen(true)}
         onOpenAbout={() => setIsAboutModalOpen(true)}
+        themePreference={themePreference}
+        onCycleTheme={handleCycleTheme}
       />
 
       {/* Main App Content Area */}
@@ -510,54 +738,64 @@ export default function App() {
             onOpenAssumptions={() => setIsAssumptionsModalOpen(true)}
             onOpenFeedback={() => setIsFeedbackModalOpen(true)}
             onOpenAbout={() => setIsAboutModalOpen(true)}
+            themePreference={themePreference}
+            onCycleTheme={handleCycleTheme}
+            isToolsMenuOpen={isMobileToolsOpen}
+            onToolsMenuOpenChange={setIsMobileToolsOpen}
           />
         )}
 
         {/* Expenses / Spending Tab */}
         {activeTab === 'expenses' && (
-          <ExpenseSection
-            expenses={appState.expenses}
-            onUpdateExpenses={actions.updateExpenses}
-            partners={appState.partners}
-            labsAiEnabled={effectiveLabsAiEnabled}
-          />
+          <Suspense fallback={null}>
+            <ExpenseSection
+              expenses={appState.expenses}
+              onUpdateExpenses={actions.updateExpenses}
+              partners={appState.partners}
+              labsAiEnabled={effectiveLabsAiEnabled}
+            />
+          </Suspense>
         )}
 
         {/* Income Tab */}
         {activeTab === 'income' && (
-          <IncomeSection
-            partners={appState.partners}
-            onUpdatePartner={handleUpdatePartners}
-            calculatedData={calculatedData}
-            activeSubView={incomeSubView}
-            onSubViewChange={setIncomeSubView}
-          />
+          <Suspense fallback={null}>
+            <IncomeSection
+              partners={appState.partners}
+              onUpdatePartner={handleUpdatePartners}
+              calculatedData={calculatedData}
+              activeSubView={incomeSubView}
+              onSubViewChange={setIncomeSubView}
+            />
+          </Suspense>
         )}
 
         {/* What-If Scenario Tab */}
         {activeTab === 'scenario' && (
-          <ScenarioEngine
-            scenarioMode={appState.scenarioMode}
-            onToggleScenario={handleToggleScenario}
-            scenarioData={{
-              baseline: calculatedData.baseline,
-              scenario: calculatedData.scenario,
-              deltas: calculatedData.deltas,
-              multiScenarios: calculatedData.multiScenarios,
-              activeScenarioId: appState.activeScenarioId || calculatedData.activeScenarioId
-            }}
-            onUpdateScenario={actions.updateActiveScenario}
-            onAddScenario={handleAddScenario}
-            onDeleteScenario={actions.deleteScenario}
-            onSelectScenario={actions.selectScenario}
-            partners={appState.partners}
-            baselineExpenses={appState.expenses}
-            activeToolTab={scenarioToolTab}
-            onToolTabChange={setScenarioToolTab}
-            labsAiEnabled={effectiveLabsAiEnabled}
-            showWebProCheckout={showWebProCheckout}
-            proEntitlement={proEntitlement}
-          />
+          <Suspense fallback={null}>
+            <ScenarioEngine
+              scenarioMode={appState.scenarioMode}
+              onToggleScenario={handleToggleScenario}
+              scenarioData={{
+                baseline: calculatedData.baseline,
+                scenario: calculatedData.scenario,
+                deltas: calculatedData.deltas,
+                multiScenarios: calculatedData.multiScenarios,
+                activeScenarioId: appState.activeScenarioId || calculatedData.activeScenarioId
+              }}
+              onUpdateScenario={actions.updateActiveScenario}
+              onAddScenario={handleAddScenario}
+              onDeleteScenario={actions.deleteScenario}
+              onSelectScenario={actions.selectScenario}
+              partners={appState.partners}
+              baselineExpenses={appState.expenses}
+              activeToolTab={scenarioToolTab}
+              onToolTabChange={setScenarioToolTab}
+              labsAiEnabled={effectiveLabsAiEnabled}
+              showWebProCheckout={showWebProCheckout}
+              proEntitlement={proEntitlement}
+            />
+          </Suspense>
         )}
       </main>
 
@@ -582,48 +820,68 @@ export default function App() {
         onClose={() => setIsOnboardingOpen(false)}
       />
 
-      <ExportModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        appState={appState}
-        calculatedData={calculatedData}
-        onImportState={actions.importState}
-        showWebProCheckout={showWebProCheckout}
-        proEntitlement={proEntitlement}
-      />
+      <Suspense fallback={null}>
+        {isExportModalOpen && (
+          <ExportModal
+            isOpen={isExportModalOpen}
+            onClose={() => setIsExportModalOpen(false)}
+            appState={appState}
+            calculatedData={calculatedData}
+            onImportState={actions.importState}
+            showWebProCheckout={showWebProCheckout}
+            proEntitlement={proEntitlement}
+          />
+        )}
 
-      <PartnerShareImportModal
-        pendingState={pendingPartnerShareState}
-        requiresPassphrase={Boolean(pendingPassphraseShareHash)}
-        isDecrypting={isDecryptingPartnerShare}
-        errorMessage={partnerShareImportError}
-        onSubmitPassphrase={(pass) => void handleSubmitPartnerSharePassphrase(pass)}
-        onConfirm={handleConfirmPartnerShareImport}
-        onCancel={handleCancelPartnerShareImport}
-      />
+        {hasActivePartnerShareModal && (
+          <PartnerShareImportModal
+            pendingState={pendingPartnerShareState}
+            requiresPassphrase={Boolean(pendingPassphraseShareHash)}
+            isDecrypting={isDecryptingPartnerShare}
+            errorMessage={partnerShareImportError}
+            onSubmitPassphrase={(pass) => void handleSubmitPartnerSharePassphrase(pass)}
+            onConfirm={handleConfirmPartnerShareImport}
+            onCancel={handleCancelPartnerShareImport}
+          />
+        )}
 
-      <AssumptionsModal
-        isOpen={isAssumptionsModalOpen}
-        onClose={() => setIsAssumptionsModalOpen(false)}
-      />
+        {isAssumptionsModalOpen && (
+          <AssumptionsModal
+            isOpen={isAssumptionsModalOpen}
+            onClose={() => setIsAssumptionsModalOpen(false)}
+          />
+        )}
 
-      <FeedbackModal
-        isOpen={isFeedbackModalOpen}
-        onClose={() => setIsFeedbackModalOpen(false)}
-      />
+        {isFeedbackModalOpen && (
+          <FeedbackModal
+            isOpen={isFeedbackModalOpen}
+            onClose={() => setIsFeedbackModalOpen(false)}
+          />
+        )}
 
-      <AboutModal
-        isOpen={isAboutModalOpen}
-        onClose={() => setIsAboutModalOpen(false)}
-        onOpenFeedback={() => {
-          setIsAboutModalOpen(false);
-          setIsFeedbackModalOpen(true);
-        }}
-        labsAiEnabled={effectiveLabsAiEnabled}
-        onToggleLabsAi={handleToggleLabsAi}
-        showWebProCheckout={showWebProCheckout}
-        proEntitlement={proEntitlement}
-        onLockNow={() => setIsAppLocked(true)}
+        {isAboutModalOpen && (
+          <AboutModal
+            isOpen={isAboutModalOpen}
+            onClose={() => setIsAboutModalOpen(false)}
+            onOpenFeedback={() => {
+              setIsAboutModalOpen(false);
+              setIsFeedbackModalOpen(true);
+            }}
+            labsAiEnabled={effectiveLabsAiEnabled}
+            onToggleLabsAi={handleToggleLabsAi}
+            showWebProCheckout={showWebProCheckout}
+            proEntitlement={proEntitlement}
+            onLockNow={() => setIsAppLocked(true)}
+            themePreference={themePreference}
+            onChangeTheme={handleChangeTheme}
+          />
+        )}
+      </Suspense>
+
+      <ExitConfirmModal
+        isOpen={isExitConfirmOpen}
+        onStay={handleStayInApp}
+        onExit={handleConfirmExitApp}
       />
 
       {/* Dedicated 1-Page A4 Print / PDF Summary Sheet (hidden on screen) */}

@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
 import { ErrorBoundary } from './ui/ErrorBoundary.tsx';
+import { applyThemeToDocument, readThemePreference } from './state/theme.ts';
+
+applyThemeToDocument(readThemePreference());
 
 const fontsLink = document.getElementById('google-fonts-stylesheet');
 if (fontsLink instanceof HTMLLinkElement && fontsLink.media === 'print') {

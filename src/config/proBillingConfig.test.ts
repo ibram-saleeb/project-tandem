@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   canShowWebStripeCheckout,
+  DEFAULT_STRIPE_TEST_PAYMENT_LINK_URL,
   FREE_SCENARIO_LIMIT,
   hasProFeatureAccess,
   isAndroidTwaContext,
-  PRO_BILLING_CONFIG
+  isStripeTestPaymentLinkUrl,
+  isValidStripePaymentLinkUrl,
+  PRO_BILLING_CONFIG,
+  resolveProBillingConfig
 } from './proBillingConfig.ts';
 
 describe('proBillingConfig', () => {
@@ -178,6 +182,90 @@ describe('proBillingConfig', () => {
           scope: { referrer: 'https://projecttandem.app/' }
         })
       ).toBe(true);
+    });
+  });
+
+  describe('isValidStripePaymentLinkUrl', () => {
+    it.each([
+      'https://buy.stripe.com/test_4gM6oz57m1jfeAhcjqfw401',
+      'https://buy.stripe.com/9AbCdE123456',
+      'https://BUY.STRIPE.COM/live_Ab12-Cd_34',
+      'https://buy.stripe.com:443/abcdef',
+      '  https://buy.stripe.com/test_abcdef?prefilled_email=a%40b.com  ',
+      'https://buy.stripe.com/123456'
+    ])('accepts valid Stripe Payment Link %j', (url) => {
+      expect(isValidStripePaymentLinkUrl(url)).toBe(true);
+    });
+
+    it.each([
+      'http://buy.stripe.com/9AbCdE123456',
+      'https://evil.com/9AbCdE123456',
+      'https://buy.stripe.com.evil.com/9AbCdE123456',
+      'https://evil-buy.stripe.com/9AbCdE123456',
+      'https://stripe.com/9AbCdE123456',
+      'https://user:pass@buy.stripe.com/9AbCdE123456',
+      'https://user@buy.stripe.com/9AbCdE123456',
+      'https://buy.stripe.com:8443/9AbCdE123456',
+      'https://buy.stripe.com/abc12',
+      'https://buy.stripe.com/test_12345',
+      'https://buy.stripe.com/9AbCdE123456/',
+      'https://buy.stripe.com/extra/9AbCdE123456',
+      'javascript:alert(1)',
+      '',
+      '   ',
+      null,
+      undefined,
+      12345,
+      { href: 'https://buy.stripe.com/9AbCdE123456' }
+    ])('rejects invalid Stripe Payment Link %j', (url) => {
+      expect(isValidStripePaymentLinkUrl(url)).toBe(false);
+    });
+  });
+
+  describe('isStripeTestPaymentLinkUrl', () => {
+    it('identifies /test_* URLs case-insensitively and fails safe on invalid URLs', () => {
+      expect(isStripeTestPaymentLinkUrl(DEFAULT_STRIPE_TEST_PAYMENT_LINK_URL)).toBe(true);
+      expect(isStripeTestPaymentLinkUrl('https://buy.stripe.com/TEST_abcdef')).toBe(true);
+      expect(isStripeTestPaymentLinkUrl('  https://buy.stripe.com/test_123456  ')).toBe(true);
+      expect(isStripeTestPaymentLinkUrl('not-a-url')).toBe(true);
+      expect(isStripeTestPaymentLinkUrl('')).toBe(true);
+    });
+
+    it('returns false for valid live Stripe Payment Links', () => {
+      expect(isStripeTestPaymentLinkUrl('https://buy.stripe.com/9AbCdE123456')).toBe(false);
+      expect(isStripeTestPaymentLinkUrl('https://buy.stripe.com/live_9AbCdE123456')).toBe(false);
+    });
+  });
+
+  describe('resolveProBillingConfig', () => {
+    it('flips isTestMode to false when provided a valid live Stripe Payment Link URL', () => {
+      const liveUrl = 'https://buy.stripe.com/liveProd987654';
+      const resolved = resolveProBillingConfig(`  ${liveUrl}  `);
+      expect(Object.isFrozen(resolved)).toBe(true);
+      expect(Object.isFrozen(resolved.includedHighlights)).toBe(true);
+      expect(resolved.stripePaymentLinkUrl).toBe(liveUrl);
+      expect(resolved.isTestMode).toBe(false);
+    });
+
+    it('keeps isTestMode true for valid test override URLs', () => {
+      const customTestUrl = 'https://buy.stripe.com/test_custom987654';
+      const resolved = resolveProBillingConfig(customTestUrl);
+      expect(resolved.stripePaymentLinkUrl).toBe(customTestUrl);
+      expect(resolved.isTestMode).toBe(true);
+    });
+
+    it.each([
+      '',
+      '   ',
+      'http://buy.stripe.com/liveProd987654',
+      'https://evil.example/liveProd987654',
+      'https://buy.stripe.com:8443/liveProd987654',
+      'https://user:pass@buy.stripe.com/liveProd987654',
+      'https://buy.stripe.com/short'
+    ])('falls back safely to default test link when override is invalid: %j', (overrideUrl) => {
+      const resolved = resolveProBillingConfig(overrideUrl);
+      expect(resolved.stripePaymentLinkUrl).toBe(DEFAULT_STRIPE_TEST_PAYMENT_LINK_URL);
+      expect(resolved.isTestMode).toBe(true);
     });
   });
 });

@@ -177,7 +177,7 @@ export function NlScenarioBar({
           <span className="nl-labs-badge">Labs · On-Device</span>
         </div>
         <p className="nl-card-subtitle">
-          Type a plain-English change to translate it into calculator inputs — all math runs through
+          Type a plain-English change to translate it into calculator inputs. All math runs through
           Tandem&apos;s deterministic ATO engine.
         </p>
       </div>
@@ -308,7 +308,7 @@ export function NlScenarioBar({
       )}
 
       <p className="compliance-estimate-note" role="note">
-        Calculator input helper only — runs 100% locally on your device, not financial or tax advice.
+        Calculator input helper only. Runs 100% locally on your device, not financial or tax advice.
       </p>
     </section>
   );

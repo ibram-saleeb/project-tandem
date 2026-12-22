@@ -1,59 +1,63 @@
 # Google Play Store Listing Package
 
-This document contains all mandatory metadata, copy, graphics checklist, and questionnaire responses required to submit **Project Tandem** to the Google Play Console.
+This document contains all mandatory metadata, copy, graphics checklist, and ASO-audited store text required for **Project Tandem** in the Google Play Console.
 
 ---
 
 ## 1. Store Metadata
 
-* **App Name**: `Project Tandem — Cashflow` (25 chars / max 30)
-* **Short Description**: `True post-tax cashflow & what-if scenario calculator for dual-income couples.` (77 chars / max 80)
+* **App Name**: `Project Tandem: Budget Calc` (27 chars / max 30)
+* **Short Description**: `Plan couple cashflow with a post-tax budget calculator and what-if scenarios.` (77 chars / max 80)
 * **Application Category**: `Finance`
 * **Tags**: `Budgeting`, `Personal Finance`, `Tax Calculator`, `Household Planning`
+* **Target ASO Primary Keyword**: `budget calculator` (secondary: `couples budget app`, `household budget planner`, `Australia tax calculator`)
 
 ---
 
 ## 2. Full Description (Copy-paste into Play Console)
 
 ```text
-Shared Financial Clarity. Less Money Stress. 100% Local-First.
+Plan your shared life with a private budget calculator built for Australian dual-income couples. Project Tandem helps you stay organized, reduce money stress, and see your real post-tax cashflow each month without bank logins or online accounts.
 
-Project Tandem is a modern household financial clarity application designed for dual-income couples and property buyers to calculate their true usable spendable position and run live "what-if" stress-test scenarios.
+Why Couples Choose Project Tandem
+Traditional budgeting apps only look backward at receipts or require bank credentials. Project Tandem is a couples budget app, household budget planner, and post-tax budget calculator focused on forward clarity. Enter both salaries once, list regular expenses, and watch your spendable surplus update live so you save time, avoid budget shocks, and plan ahead with confidence.
 
-Why Project Tandem?
-Traditional budgeting apps look backward at line-item transactions or force you to link bank accounts. Project Tandem treats your dual-income household like a business — calculating your exact post-tax net surplus and letting you stress-test major life changes side-by-side.
+Australian Tax Engine (FY 2026-27)
+Use an up-to-date Australia tax calculator tuned for resident households:
+- Computes FY 2026-27 income tax brackets, including the 15% second tax bracket, per partner.
+- Models the 2.0% Medicare levy and marginal HECS/HELP repayments ($69,528+ thresholds) on taxable income.
+- Tracks 12% employer Super Guarantee outside spendable cashflow.
+- Illustrates pre-tax salary sacrifice against the $32,500 concessional cap with tax-saving and 5-year estimates.
 
-Key Features:
+Calm Monthly Household Budget Planner
+- Complete the 60-second setup to reveal your freedom number, or explore the sample household.
+- Adjust your savings goal with a live slider across fixed costs, flexible bills, savings, and buffer.
+- Group housing, utilities, groceries, childcare, and lifestyle bills by weekly, fortnightly, monthly, or annual cycle.
+- Close out completed months to track progress together and build steady money habits.
 
-🇦🇺 ATO Tax Calculation Engine (FY 2026–27)
-- Accurately computes resident income tax across FY 2026–27 brackets (including the 15% second bracket).
-- Deducts 2.0% Medicare levy and marginal compulsory HECS/HELP repayments ($69,528+ thresholds).
-- Tracks 12% employer Super Guarantee separately and models pre-tax salary sacrifice against the $32,500 concessional cap.
+What-If Scenarios, Offset, and Property Tools
+Make informed financial decisions before big life transitions:
+- Model salary raises, part-time work, career breaks, or parental leave for either partner with live post-tax impacts.
+- Run a 100% mortgage offset and extra repayment simulation showing interest saved, loan time shaved, Year-1 savings, and equivalent pre-tax return.
+- Estimate purchases across all 8 Australian states and territories (NSW, VIC, QLD, WA, SA, TAS, ACT, NT), including FY 2026-27 stamp duty, First Home Buyer concessions, deposit readiness, LMI or waiver, and APRA +3% checks.
+- Test mortgage rate hikes from +0.25% to +3.00% against your post-tax monthly surplus.
+- Compare saved what-if scenarios side-by-side against your normal month with dollar deltas.
 
-📊 Calm Home Cash Flow Dashboard & Super Estimator
-- 60-second first-run setup to reveal your monthly freedom number (or skip & explore demo).
-- Breathable 3-layer Calm Home with plain-language summary, interactive savings slider, and 2x2 KPI tiles.
-- Super Salary Sacrifice Estimator illustrating take-home difference, estimated tax difference, cap headroom, and 5-year illustrative projection.
+Local-First Privacy, Partner Share, and Themes
+Protect your privacy while staying comfortable on every screen:
+- Runs 100% locally with zero servers, zero accounts, zero bank logins, and zero trackers.
+- Pick Light, Dark, or System default themes for comfortable day or night reading.
+- Share snapshots via 1-tap AES-256-GCM encrypted links, or add a 2-factor passphrase. Shared data stays inside the link fragment and never reaches a server.
+- Lock shared devices with an optional local PIN and device biometrics.
+- Navigate cleanly on Android with Back support for dialogs and tabs, plus an exit prompt.
 
-🔀 Live "What-If" Scenario, Offset, Property & Mortgage Stress-Testing
-- Test salary changes, career breaks, or parental leave for either partner.
-- Model 100% mortgage offset accounts and extra monthly repayments to see exact interest saved, years shaved off your loan, and equivalent pre-tax savings return.
-- Plan home purchases across all 8 Australian states & territories (FY 2026–27 stamp duty, FHB concessions, deposit readiness, indicative LMI / First Home Guarantee waiver, and APRA +3% serviceability buffer).
-- Model mortgage interest rate hikes (+0.25% to +3.00%) with instant monthly/annual shock metrics.
-- Compare saved scenarios side-by-side against your normal month with real-time delta (Δ) impacts.
+Data Portability and Offline Use
+- Export CSV summary reports from your household budget calculator for spreadsheets and tax-time record keeping.
+- Save and restore full local JSON backups anytime to keep control of your data.
+- Works offline once loaded, with clear typography for phones and tablets.
 
-🔒 100% Local-First Privacy, Encrypted Partner Share & App Lock
-- All calculations execute 100% locally on your device — zero backend servers, zero accounts, zero bank logins, and zero third-party tracking.
-- Share household snapshots with your partner via 1-tap AES-256-GCM encrypted links (or optional 2-factor passphrase) without creating an account.
-- Protect your numbers on shared devices with an optional local PIN and device biometrics (Fingerprint / Face unlock).
-
-📁 Data Export & Portability
-- Export professional CSV financial summary reports.
-- Full JSON backup and restore capabilities for total data ownership.
-
-Built for Australian dual-earner households, couples planning property purchases, and families evaluating life trade-offs.
-
-Disclaimer: All tax, superannuation, stamp duty, and mortgage figures are illustrative mathematical estimates for general information only and do not constitute personal financial, superannuation, credit, or tax advice. Consider consulting a licensed financial adviser or registered tax agent.
+General Information Disclaimer
+All tax, super, stamp duty, offset, and mortgage figures from this budget calculator are illustrative estimates for general information only and do not constitute personal financial, superannuation, credit, or tax advice. Consider consulting a licensed adviser or registered tax agent.
 ```
 
 ---
@@ -82,18 +86,25 @@ Disclaimer: All tax, superannuation, stamp duty, and mortgage figures are illust
 
 | Asset | Specs | Status |
 | :--- | :--- | :--- |
-| **App Icon** | 512 x 512 px PNG (32-bit, Deep Forest Ink bookcloth) | ✅ Ready at `public/store-assets/app-icon-512x512.png` (`public/icons/icon-512x512.png` & `icon-192x192.png`, v1.10.3 refreshed) |
-| **Feature Graphic** | 1024 x 500 px PNG (Play Store) + 1200 x 630 px PNG (Web Open Graph) | ✅ Ready at `public/store-assets/feature-graphic-1024x500.png` and `public/og-card.png` |
-| **Phone Screenshots** | 6 screenshots (`1082 x 2402` px PNG, Pixel 10 Pro / `412×915 @ 2.625x`) | ✅ Ready at `public/store-assets/screenshot-1-overview.png` through `screenshot-6-onboarding.png` (Overview, Income, Spending, Scenarios, Property Planner, 60-Second Onboarding — v1.10.3 Editorial Warm Paper refreshed) |
+| **App Icon** | 512 x 512 px PNG (32-bit, Deep Forest Ink bookcloth) | Ready at `public/store-assets/app-icon-512x512.png` (`public/icons/icon-512x512.png` & `icon-192x192.png`) |
+| **Feature Graphic** | 1024 x 500 px PNG (Play Store) + 1200 x 630 px PNG (Web Open Graph) | Ready at `public/store-assets/feature-graphic-1024x500.png` and `public/og-card.png` |
+| **Phone Screenshots** | 6 screenshots (`1082 x 2402` px PNG, Pixel 10 Pro / `412×915 @ 2.625x`) | Ready at `public/store-assets/screenshot-1-overview.png` through `screenshot-6-onboarding.png` |
 
 ---
 
-## 6. Release Notes / What's New Template (`≤ 500 chars`)
+## 6. Release Notes / What's New Template (`<= 500 chars`)
 
 ```text
-• Added 100% Offset & Redraw Simulator with exact interest saved, time shaved off your loan, and equivalent pre-tax return.
-• Added Side-by-Side Scenario Comparison Matrix across your normal month and saved What-Ifs.
-• Added 1-tap & 2-factor AES-256-GCM encrypted Partner Share links (zero servers).
-• Added optional Local App Lock (4–6 digit PIN & device biometrics).
-• Added Android 15/16 edge-to-edge safe-area polish and Terms of Service.
+- Added Light, Dark, and System theme options in Settings and the Tools menu for comfortable day or night viewing.
+- Improved Android Back navigation to close dialogs and return to Overview before showing an exit confirmation prompt.
+- Added 100% Offset & Redraw Simulator, Side-by-Side Scenario Matrix, and encrypted Partner Share links.
+- Added optional local PIN and biometric App Lock plus cleaned punctuation across screens for readability.
 ```
+
+---
+
+## 7. Google Play Store Localization & Growth Advisory Notes
+
+* **Statutory Scope**: Project Tandem models Australian FY 2026-27 ATO tax, Medicare, HECS/HELP, Super Guarantee, and 8-state stamp duty rules, so **Australia (`en-AU`)** is the primary store locale.
+* **English Variant Listings**: Optionally add `en-GB` / `en-US` Play Console metadata variants strictly clarifying `"for Australian dual-income couples"` for expats and prospective movers, without implying non-AU tax rules.
+* **Post-Launch Optimization**: Monitor Play Console Search Conversion Rate (target `>= 25%`), run native Play Console Store Listing Experiments on the first 3 screenshots and short description, and ship small maintenance updates every 6 to 8 weeks.

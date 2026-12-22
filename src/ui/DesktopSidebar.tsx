@@ -1,5 +1,6 @@
 import { APP_VERSION } from '../config/version.ts';
 import type { ActiveTab, Partner } from '../domain/types.ts';
+import { formatThemePreferenceLabel, type ThemePreference } from '../state/theme.ts';
 
 export interface DesktopSidebarProps {
   activeTab: ActiveTab;
@@ -10,6 +11,8 @@ export interface DesktopSidebarProps {
   onOpenAssumptions: () => void;
   onOpenFeedback: () => void;
   onOpenAbout: () => void;
+  themePreference?: ThemePreference;
+  onCycleTheme?: () => void;
 }
 
 export function DesktopSidebar({
@@ -20,7 +23,9 @@ export function DesktopSidebar({
   onOpenExport,
   onOpenAssumptions,
   onOpenFeedback,
-  onOpenAbout
+  onOpenAbout,
+  themePreference = 'system',
+  onCycleTheme
 }: DesktopSidebarProps) {
   const p1Name = partners?.[0]?.name || 'Alex';
   const p2Name = partners?.[1]?.name || 'Sam';
@@ -72,7 +77,7 @@ export function DesktopSidebar({
           type="button"
           className="sidebar-status-btn"
           onClick={onOpenAbout}
-          title="Free & 100% local-first — view privacy, share & roadmap"
+          title="Free & 100% local-first. View privacy, share & roadmap."
         >
           <span className="sidebar-status-label">Free · 100% Local-First</span>
           <span className="sidebar-status-track">
@@ -94,6 +99,16 @@ export function DesktopSidebar({
           <button type="button" className="sidebar-meta-btn" onClick={onOpenFeedback}>
             Feedback &amp; Ideas
           </button>
+          {onCycleTheme && (
+            <button
+              type="button"
+              className="sidebar-meta-btn"
+              onClick={onCycleTheme}
+              aria-label={`${formatThemePreferenceLabel(themePreference)} (click to switch appearance)`}
+            >
+              {formatThemePreferenceLabel(themePreference)}
+            </button>
+          )}
           <a
             href="/privacy.html"
             target="_blank"

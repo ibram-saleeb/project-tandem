@@ -266,7 +266,7 @@ function ExportModalContent({
             </div>
             <p className="export-card-desc">
               Clean A4 household snapshot of take-home pay, ATO tax &amp; super, expense breakdown,
-              and active What-If scenario — ideal for money dates or mortgage broker meetings.
+              and active What-If scenario. Ideal for money dates or mortgage broker meetings.
             </p>
             {isPdfPrintUnlocked ? (
               <button type="button" className="btn btn-secondary btn-block" onClick={handlePrintPdf}>

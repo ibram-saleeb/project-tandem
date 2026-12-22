@@ -18,6 +18,7 @@ import {
   hasProFeatureAccess
 } from '../../config/proBillingConfig.ts';
 import type { ProEntitlement } from '../../state/proEntitlement.ts';
+import type { ThemePreference } from '../../state/theme.ts';
 import {
   APP_LOCK_STORAGE_KEY,
   disableAppLockWithPin,
@@ -40,6 +41,8 @@ export interface AboutModalProps {
   showWebProCheckout?: boolean;
   proEntitlement?: ProEntitlement;
   onLockNow?: () => void;
+  themePreference?: ThemePreference;
+  onChangeTheme?: (preference: ThemePreference) => void;
 }
 
 const APP_URL = 'https://projecttandem.app';
@@ -60,7 +63,9 @@ function AboutModalContent({
   onToggleLabsAi,
   showWebProCheckout = false,
   proEntitlement,
-  onLockNow
+  onLockNow,
+  themePreference = 'system',
+  onChangeTheme
 }: AboutModalProps) {
   const [isCopied, setIsCopied] = useState(false);
   const [aiAvailability, setAiAvailability] = useState<LocalAiAvailability>('unavailable');
@@ -280,7 +285,7 @@ function AboutModalContent({
             Project Tandem
           </h2>
           <p className="about-subtitle">
-            Shared household financial clarity for Australian couples — free forever, with zero
+            Shared household financial clarity for Australian couples. Free forever, with zero
             accounts, zero bank logins, and zero tracking.
           </p>
         </div>
@@ -460,6 +465,32 @@ function AboutModalContent({
             </div>
           )}
 
+          {onChangeTheme && (
+            <div className="about-labs-card" role="region" aria-label="Appearance theme settings">
+              <div className="about-labs-row">
+                <div>
+                  <strong className="about-feature-title">Appearance</strong>
+                  <p className="about-feature-desc">
+                    Match your device theme or pick Light or Dark mode.
+                  </p>
+                </div>
+                <div className="theme-segmented-control" role="group" aria-label="Theme mode">
+                  {(['system', 'light', 'dark'] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      className={`theme-segment-btn ${themePreference === option ? 'active' : ''}`}
+                      aria-pressed={themePreference === option}
+                      onClick={() => onChangeTheme(option)}
+                    >
+                      {option === 'system' ? 'System' : option === 'light' ? 'Light' : 'Dark'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="about-labs-card" role="region" aria-label="Local App Lock settings">
             <div className="about-labs-title-row">
               <Lock size={15} className="text-primary" aria-hidden="true" />
@@ -580,7 +611,7 @@ function AboutModalContent({
           <div className="about-safety-note">
             <ShieldCheck size={18} className="text-emerald" aria-hidden="true" />
             <span>
-              All salaries, expenses, and scenarios stay 100% on your device — never uploaded to a
+              All salaries, expenses, and scenarios stay 100% on your device, never uploaded to a
               server.
             </span>
           </div>

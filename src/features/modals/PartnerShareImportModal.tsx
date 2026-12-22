@@ -94,7 +94,7 @@ function PartnerShareImportModalContent({
               </h3>
               <p className="modal-subtitle">
                 {hasValidPendingState
-                  ? 'Decrypted locally on your device — review before replacing your numbers.'
+                  ? 'Decrypted locally on your device. Review before replacing your numbers.'
                   : isPassphrasePrompt
                     ? 'This 2-factor partner snapshot is protected with a shared passphrase.'
                     : 'This encrypted partner snapshot could not be loaded.'}

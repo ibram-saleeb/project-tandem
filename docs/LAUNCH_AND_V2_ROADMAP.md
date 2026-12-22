@@ -34,17 +34,43 @@ Verified on `390×844` touch viewport: auto-opened 60-Second Onboarding Reveal, 
 - **TestersCommunity**: `25 / 25` active testers (**Day 12 of 16**, `70%` complete; 16–25 daily active installed devices).
 - **IP & Brand Hygiene**: IP Australia trademark check confirmed `0` conflicts for **"Project Tandem"** across all classes (always use `"Project Tandem"` publicly; avoid standalone `"Tandem"`).
 
-#### Ready-to-Paste Google Play Production Access Questionnaire Answers (`≤ 300 chars` per field)
-1. **Tester recruitment & engagement:**
-   > `Recruited 25 active testers via TestersCommunity Google Group. Maintained 12+ opted-in testers continuously for 14+ days (16–25 daily active devices) testing onboarding, FY 2026–27 ATO calculations, What-If scenarios, and mobile responsiveness.`
-2. **Feedback & iteration during closed testing:**
-   > `Shipped v1.10.6 (11) during closed testing adding Android 15/16 edge-to-edge WindowCompat & CSS safe-area insets, Terms of Service & Privacy links, Offset & Redraw Simulator, Side-by-Side Scenario Matrix, Encrypted Partner Share links, and Local App Lock.`
-3. **Production readiness & quality verification:**
-   > `Verified 0 crashes and 0 ANRs in Android Vitals, 464 Vitest unit + 93 Playwright E2E automated tests, 100% local-first zero-backend privacy (zero personal data collected), and clear general-information non-advice notices across all calculators.`
+#### Ready-to-Paste Google Play Production Access Questionnaire Answers (All 10 Questions, `<= 300 chars` each)
+1. **How did you recruit users for your closed test?**
+   > `We recruited 25 testers via TestersCommunity Google Group alongside Australian dual-income couples and prospective property buyers from our target audience, maintaining 12+ opted-in testers continuously across the 14-day closed testing period.`
+2. **How easy was it to recruit testers for your app?**
+   > `Easy` *(radio option)*
+3. **Describe the engagement you received from testers during your closed test:**
+   > `Testers actively tested onboarding, FY 2026-27 ATO calculations, What-If scenarios, Dark Mode, and Android navigation across 16-25 daily active devices. We received structured usability, ASO, and compatibility reports with zero crashes or ANRs.`
+4. **Provide a summary of the feedback that you received from testers. Include how you collected the feedback.**
+   > `Feedback was collected via TestersCommunity reports, direct messages, and our in-app feedback form. Testers recommended expanding the Play description, adding Dark Mode/theme options, fixing Android Back navigation with an exit prompt, and smoothing em-dash copy.`
+5. **Who is the intended audience for your app?**
+   > `Australian dual-income couples, families, and property buyers who want a private, local-first household budget calculator to understand post-tax cashflow, super estimates, mortgage offsets, and what-if life scenarios without bank logins.`
+6. **Describe how your app provides value to the users.**
+   > `Project Tandem calculates true post-tax monthly surplus using FY 2026-27 ATO rules, models 8-state stamp duty and offset savings, and enables encrypted local-only partner sharing, helping couples make informed decisions while keeping 100% of their data private.`
+7. **How many installs do you expect your app to have in your first year?**
+   > `10k - 100k` *(radio option; adjust conservatively if preferred)*
+8. **What changes did you make to your app based on what you learned during your closed test?**
+   > `We shipped System/Light/Dark themes, Android Back navigation for dialogs and tabs, an exit confirmation prompt on TWA root, cleaner punctuation copy, code-split offline bundles, and an expanded ASO-compliant Play Store listing, plus edge-to-edge safe-area polish.`
+9. **How did you decide that your app is ready for production?**
+   > `Android Vitals showed 0 crashes and 0 ANRs across 12+ continuous tester days. We verified full automated coverage (Vitest unit + Playwright E2E + edge smoke checks), local-first privacy with zero data collection, and clear general-information disclaimers.`
+10. **What did you do differently this time?**
+    > `We ran a structured 14-day multi-device closed test, audited our Play listing via ASO scoring, and resolved every UX finding (themes, Android Back behavior, exit prompt, typography) through automated code review, QA, FinOps, and edge checks before release.`
 
-### Step 4 — Two-Step `v2.0.0` Rollout & Web Public Launch (~Dec 26, 2026)
+#### Day-14 Google Play Production Promotion Checklist
+- [ ] Confirm Play Console shows `"12 testers have currently been opted in for 14 days continuously"` (~Dec 24, 2026).
+- [ ] Paste the updated `App Name` (`Project Tandem: Budget Calc`), `Short Description`, `Full Description`, and `What's New` from [`docs/PLAY_STORE_LISTING.md`](./PLAY_STORE_LISTING.md) into Main Store Listing.
+- [ ] Verify Privacy Policy (`https://projecttandem.app/privacy.html`), Terms of Service (`https://projecttandem.app/terms.html`), and `support@projecttandem.app`.
+- [ ] Upload the latest refreshed Play Store phone screenshots (`public/store-assets/screenshot-1-overview.png` to `screenshot-6-onboarding.png`) if updated after UI changes.
+- [ ] Submit the 10 Production Access answers above and promote `v1.10.6 (11)` (or next signed `vX.Y.Z` `.aab`) after Google Play approval.
+
+### Step 4 — Two-Step `v2.0.0` Rollout, Stripe Live Setup & Web Public Launch (~Dec 26, 2026)
 1. **Wait for Play Store Production Approval**: Keep `DEFAULT_FEATURE_FLAGS.proCheckout = false` and `labsAi = false` during Closed Testing so Play Store reviewers and testers see a 100% free, zero-checkout experience.
-2. **Stripe Live Mode Swap**: Complete Stripe business/bank KYC and swap `stripePaymentLinkUrl` + `isTestMode: false` in `src/config/proBillingConfig.ts`.
+2. **Stripe Live Payment Link Setup (5 Steps)**:
+   1. Complete Stripe business, ABN/sole-trader, and bank payout verification in **Live mode** (`dashboard.stripe.com`).
+   2. Create a one-time Product: **`Project Tandem — Lifetime Pro`**, price **`A$19.99 AUD`** (one-time payment, GST posture verified with your accountant).
+   3. Create a **Payment Link** for that product and set **After payment -> Redirect to your website**: `https://projecttandem.app/?pro=activated` (enable customer receipt emails).
+   4. Configure the public `https://buy.stripe.com/...` URL either as build-time env var `VITE_STRIPE_PAYMENT_LINK_URL` in Cloudflare Pages / GitHub Actions OR by updating `DEFAULT_STRIPE_TEST_PAYMENT_LINK_URL` in `src/config/proBillingConfig.ts`. (`resolveProBillingConfig()` validates `https://buy.stripe.com/...` and flips `isTestMode: false` automatically, removing the `"Stripe Test Mode"` badge.)
+   5. Smoke-test checkout at `https://projecttandem.app/?labs=pro`, confirm redirect strips `?pro=activated` and unlocks Pro locally, and verify `PRO-04` keeps Android TWA 100% free.
 3. **Flip `v2.0.0` Live via Instant OTA**: Enable `labsAi: true` and `proCheckout: true` (Web-only — Android TWA remains **100% free** for `v2.0` via `isAndroidTwaContext()` to stay strictly Google Play Billing compliant), tag `v2.0.0`, and verify live edge smoke checks.
 4. **Community Launch**: Launch publicly on Product Hunt, Show HN, `r/AusFinance`, and `r/AusProperty` using [`docs/LAUNCH_COPY.md`](./LAUNCH_COPY.md) and the `1200×630` editorial `public/og-card.png`.
 

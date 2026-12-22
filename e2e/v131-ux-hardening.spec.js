@@ -178,6 +178,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
 
     // Now remove all baseline expenses so scenario expenses and net cashflow become exact $0
     await page.locator('.sidebar-nav-item:has-text("Expenses")').click();
+    await expect(page.locator('.expense-card-item').first()).toBeVisible();
     const deleteExpenseBtns = page.locator('.expense-card-item button[title="Delete item"]');
     while ((await deleteExpenseBtns.count()) > 0) {
       await deleteExpenseBtns.first().click();
@@ -247,6 +248,7 @@ test.describe('Project Tandem v1.3.1 UX Hardening Suite', () => {
     await skipOnboardingIfOpen(page);
 
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
+    await expect(page.locator('.saved-scenario-pill').first()).toBeVisible();
     const initialCount = await page.locator('.saved-scenario-pill').count();
 
     await page.locator('button:has-text("Save scenario")').click();

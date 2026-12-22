@@ -83,17 +83,17 @@ export function PartnerTaxBarChart({ calculatedData }: PartnerTaxBarChartProps) 
       <div style={{ width: '100%', height: 260 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 15, right: 15, left: -10, bottom: 5 }}>
-            <CartesianGrid stroke="rgba(20, 25, 22, 0.08)" strokeDasharray="3 3" vertical={false} />
+            <CartesianGrid stroke="var(--border-color)" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="name"
-              stroke="#57615B"
-              tick={{ fill: '#57615B', fontSize: 12 }}
-              axisLine={{ stroke: 'rgba(20, 25, 22, 0.14)' }}
+              stroke="var(--text-secondary)"
+              tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
+              axisLine={{ stroke: 'var(--border-input)' }}
               tickLine={false}
             />
             <YAxis
-              stroke="#57615B"
-              tick={{ fill: '#57615B', fontSize: 11 }}
+              stroke="var(--text-secondary)"
+              tick={{ fill: 'var(--text-secondary)', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v) =>
@@ -101,8 +101,8 @@ export function PartnerTaxBarChart({ calculatedData }: PartnerTaxBarChartProps) 
               }
             />
             <Tooltip content={<CustomBarTooltip />} />
-            <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px', color: '#2E3732' }} />
-            <Bar dataKey="Spendable Take-Home" stackId="a" fill="#165B46" radius={[0, 0, 0, 0]} />
+            <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px', color: 'var(--text-slate)' }} />
+            <Bar dataKey="Spendable Take-Home" stackId="a" fill="var(--primary)" radius={[0, 0, 0, 0]} />
             <Bar dataKey="ATO Tax & Medicare" stackId="a" fill="#C2653A" radius={[0, 0, 0, 0]} />
             <Bar dataKey="Super Guarantee" stackId="a" fill="#7AA698" radius={[4, 4, 0, 0]} />
           </BarChart>

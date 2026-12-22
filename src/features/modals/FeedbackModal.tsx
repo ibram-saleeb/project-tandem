@@ -225,7 +225,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                       aria-pressed={star === usefulness}
                       onClick={() => setUsefulness(star)}
                       style={{
-                        color: star <= usefulness ? 'var(--amber)' : 'rgba(20, 25, 22, 0.25)'
+                        color: star <= usefulness ? 'var(--amber)' : 'var(--text-dim)'
                       }}
                     >
                       <Star

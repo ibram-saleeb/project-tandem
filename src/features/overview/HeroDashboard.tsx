@@ -12,9 +12,11 @@ import {
   Home,
   SlidersHorizontal,
   ChevronDown,
-  Wand2
+  Wand2,
+  SunMoon
 } from 'lucide-react';
 import { GENERAL_INFO_DISCLAIMER } from '../../config/atoTaxConfig.ts';
+import { formatThemePreferenceLabel, type ThemePreference } from '../../state/theme.ts';
 import { formatMoney } from '../../utils/formatters.ts';
 import { summariseExpensesByType } from '../../domain/categories.ts';
 import {
@@ -55,6 +57,10 @@ export interface HeroDashboardProps {
   onOpenAssumptions?: () => void;
   onOpenFeedback?: () => void;
   onOpenAbout?: () => void;
+  themePreference?: ThemePreference;
+  onCycleTheme?: () => void;
+  isToolsMenuOpen?: boolean;
+  onToolsMenuOpenChange?: (open: boolean) => void;
 }
 
 export function HeroDashboard({
@@ -76,10 +82,25 @@ export function HeroDashboard({
   onOpenExport,
   onOpenAssumptions,
   onOpenFeedback,
-  onOpenAbout
+  onOpenAbout,
+  themePreference = 'system',
+  onCycleTheme,
+  isToolsMenuOpen,
+  onToolsMenuOpenChange
 }: HeroDashboardProps) {
   const [isMonthClosed, setIsMonthClosed] = useState(false);
-  const [isToolsOpen, setIsToolsOpen] = useState(false);
+  const [internalToolsOpen, setInternalToolsOpen] = useState(false);
+  const isToolsOpen = isToolsMenuOpen !== undefined ? isToolsMenuOpen : internalToolsOpen;
+  const setIsToolsOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const resolved = typeof next === 'function' ? next(isToolsOpen) : next;
+      if (isToolsMenuOpen === undefined) {
+        setInternalToolsOpen(resolved);
+      }
+      onToolsMenuOpenChange?.(resolved);
+    },
+    [isToolsMenuOpen, isToolsOpen, onToolsMenuOpenChange]
+  );
   const [isIntelligenceOpen, setIsIntelligenceOpen] = useState(false);
   const toolsMenuRef = useRef<HTMLDivElement | null>(null);
   const toolsBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -110,7 +131,7 @@ export function HeroDashboard({
       document.removeEventListener('pointerdown', handleOutsideClick);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isToolsOpen]);
+  }, [isToolsOpen, setIsToolsOpen]);
 
   useEffect(() => {
     if (!isMonthClosed) return;
@@ -323,6 +344,19 @@ export function HeroDashboard({
                   <MessageSquarePlus size={15} />
                   <span>Feedback &amp; Ideas</span>
                 </button>
+                {onCycleTheme && (
+                  <button
+                    type="button"
+                    className="mobile-tools-item"
+                    role="menuitem"
+                    onClick={() => {
+                      onCycleTheme();
+                    }}
+                  >
+                    <SunMoon size={15} />
+                    <span>{formatThemePreferenceLabel(themePreference)}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   className="mobile-tools-item"

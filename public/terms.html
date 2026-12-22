@@ -27,6 +27,24 @@
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-main: #111614;
+        --bg-card: #1A211E;
+        --bg-card-subtle: #151B18;
+        --primary: #38B48B;
+        --primary-hover: #4CC89F;
+        --primary-light: rgba(56, 180, 139, 0.14);
+        --amber: #E29268;
+        --amber-soft: rgba(226, 146, 104, 0.14);
+        --text-main: #F2F0EA;
+        --text-slate: #D6D9D4;
+        --text-secondary: #A5B0AA;
+        --border-color: rgba(242, 240, 234, 0.12);
+        --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.4);
+      }
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;

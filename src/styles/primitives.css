@@ -29,12 +29,12 @@
   gap: 8px;
 }
 
-/* Crisp Warm-Paper Chart Tooltip */
+/* Crisp Warm-Paper / Dark-Obsidian Chart Tooltip */
 .custom-chart-tooltip {
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--bg-tooltip);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(20, 25, 22, 0.12);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   box-shadow: var(--shadow-elevated);
@@ -95,36 +95,36 @@
 }
 
 .btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
   color: #FFFFFF;
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .btn-secondary {
   background: var(--bg-sidebar);
-  border-color: rgba(20, 25, 22, 0.12);
+  border-color: var(--border-color);
   color: var(--text-main);
 }
 
 .btn-secondary:hover {
-  background: #E5E0D6;
-  border-color: rgba(20, 25, 22, 0.2);
+  background: var(--bg-card-hover);
+  border-color: var(--border-input);
 }
 
 .btn-outline {
   background: var(--bg-card);
-  border-color: rgba(20, 25, 22, 0.18);
+  border-color: var(--border-input);
   color: var(--text-main);
 }
 
 .btn-outline:hover {
   background: var(--bg-card-hover);
-  border-color: rgba(20, 25, 22, 0.28);
+  border-color: var(--text-muted);
 }
 
 .btn-ghost {
@@ -133,7 +133,7 @@
 }
 
 .btn-ghost:hover {
-  background: rgba(20, 25, 22, 0.05);
+  background: var(--bg-card-hover);
   color: var(--text-main);
 }
 
@@ -243,7 +243,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   background: var(--bg-card);
-  border: 1px solid rgba(20, 25, 22, 0.12);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 24px;
   box-shadow: 0 24px 56px rgba(20, 25, 22, 0.18), 0 4px 12px rgba(20, 25, 22, 0.08);
@@ -1236,7 +1236,7 @@
   align-items: center;
   padding: 2px 9px;
   border-radius: 999px;
-  background: var(--primary);
+  background: var(--btn-primary-bg);
   color: #ffffff;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1304,8 +1304,8 @@
 }
 
 .about-labs-toggle.active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
 }
 
 .about-labs-toggle:focus-visible {
@@ -1587,6 +1587,19 @@
     margin: 14mm;
   }
 
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg-main: #ffffff;
+    --bg-card: #ffffff;
+    --text-main: #151A17;
+    --text-slate: #2E3732;
+    --text-secondary: #57615B;
+    --text-muted: #636D67;
+    --primary: #165B46;
+    --border-color: rgba(20, 25, 22, 0.12);
+  }
+
   body {
     background: #ffffff !important;
     color: #141916 !important;
@@ -1597,6 +1610,7 @@
   .mobile-bottom-nav,
   .main-content-layout,
   .modal-overlay,
+  .modal-backdrop,
   .celebration-toast-wrap,
   .celebration-toast {
     display: none !important;
@@ -1613,6 +1627,83 @@
   .print-only-report {
     display: block !important;
     width: 100%;
-    color: #141916;
+    background: #ffffff !important;
+    color: #141916 !important;
   }
+}
+
+/* ==========================================================================
+   Theme Switcher & Android/PWA Exit Confirmation Modal
+   ========================================================================== */
+
+.theme-segmented-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-track);
+  flex-shrink: 0;
+}
+
+.theme-segment-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.theme-segment-btn:hover {
+  color: var(--text-main);
+}
+
+.theme-segment-btn.active {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+.theme-segment-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.exit-confirm-modal {
+  max-width: 380px;
+  width: 100%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.exit-confirm-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.exit-confirm-desc {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.exit-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  flex-wrap: wrap;
 }

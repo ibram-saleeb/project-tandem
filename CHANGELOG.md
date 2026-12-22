@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
 
-### Changed & Updated
+### Added & Changed
+- **Editorial Dark Mode (`System` | `Light` | `Dark`) & Theme Sync (`src/state/theme.ts`, `src/styles/*.css`, `AboutModal.tsx`, `DesktopSidebar.tsx`, `HeroDashboard.tsx`, `public/privacy.html`, `public/terms.html`, `twa-manifest.json`)**:
+  - Added WCAG AA Editorial Forest-Obsidian Dark Mode tokens across `tokens.css`, `layout.css`, `expenses.css`, `overview.css`, `primitives.css` (plus dark-mode `@media print` light reset), `CashflowDonutChart.tsx`, `PartnerTaxBarChart.tsx`, and `FeedbackModal.tsx`.
+  - Wired synchronous pre-mount theme application in `src/main.tsx` (zero inline `<script>` tags), `<meta name="theme-color">` syncing (`#111614` / `#F6F4EF`), OS `prefers-color-scheme` tracking, an **Appearance** segmented control in `AboutModal`, and 1-tap theme cycle controls in `DesktopSidebar` and the mobile Tools menu.
+- **Single-Sentinel Android/Browser Back Navigation & Prose Cleanup (`src/state/backNavigation.ts`, `src/features/modals/ExitConfirmModal.tsx`, `src/App.tsx`)**:
+  - Added single-sentinel `popstate` handling closing dialogs/tools menu and returning non-overview tabs to **Month** before prompting **`Leave Project Tandem?`** on Android TWA / standalone PWA root (with `Tab`/`Shift+Tab` focus wrap, focus restore, and clean double-back / `"Exit app"` termination without sentinel re-arm).
+  - Cleaned conversational body prose em-dashes across `AboutModal.tsx`, `DesktopSidebar.tsx`, `ExportModal.tsx`, `PartnerShareImportModal.tsx`, `NlScenarioBar.tsx`, `NlExpensePasteCard.tsx`, and `PropertyPlanner.tsx`.
+- **Vite 8 Bundle Splitting & Offline SW Asset Precaching (`vite.config.js`, `src/App.tsx`)**:
+  - Configured Rolldown `codeSplitting` (`vendor-react`, `vendor-icons`), lazy-loaded non-initial tabs and secondary modals via `React.lazy` + `<Suspense>`, and updated `stampServiceWorkerPlugin()` to inject all **22/22** built `/assets/*.{js,css}` files into `dist/sw.js` `APP_SHELL_ASSETS` — cutting the entry JS chunk from `505.68 kB` (`144.21 kB` gzip) down to **`101.27 kB`** (`27.79 kB` gzip) with zero `>500 kB` chunk warnings.
+- **Stripe Live Env Plumbing & Validation (`src/vite-env.d.ts`, `src/config/proBillingConfig.ts`)**:
+  - Added `VITE_STRIPE_PAYMENT_LINK_URL` build-time override support with strict HTTPS `buy.stripe.com` URL validation (no creds, default port only, `>= 6` chars after optional `test_`), automatic `isTestMode` derivation, and safe test-link fallback while keeping `DEFAULT_FEATURE_FLAGS` default-off during Closed Testing.
+- **Play Store ASO Upgrade, 10-Question Production Access Form & 6-Endpoint Edge Smoke (`docs/PLAY_STORE_LISTING.md`, `docs/LAUNCH_AND_V2_ROADMAP.md`, `scripts/smoke-check-edge.js`)**:
+  - Actioned all 3 TestersCommunity reports (`Title` 27/30, `Short` 77/80, `Full` 3,604 chars, `"budget calculator"` 4x, `"tax"` 2.78%, `What's New` 445/500, 0 emojis / `!` / em-dashes / Stripe mentions; refreshed Play Store & PWA screenshots; documented all 10 Play Production Access Q&A `<= 263` chars each + 5-step Stripe Live guide + Day-14 checklist).
+  - Extended `scripts/smoke-check-edge.js` to verify `/privacy.html` and `/terms.html` (HTTP 200, zero `<script>`, ACL/non-advice notices) — **545/545** Vitest + **98/98** Playwright passing.
 - **Launch & Store Documentation Refresh (`docs/LAUNCH_AND_V2_ROADMAP.md`, `docs/LAUNCH_COPY.md`, `docs/PLAY_STORE_LISTING.md`)**:
   - Updated `LAUNCH_AND_V2_ROADMAP.md` for `v1.10.6 (11)` Closed Testing Alpha (Day 11/14), separated always-on free `v2.0` features from flagged Pro/AI Labs, and added `≤300`-char Google Play Production Access questionnaire answers.
   - Updated `LAUNCH_COPY.md` (`r/AusFinance`, `r/AusProperty`, Product Hunt / Show HN) to highlight the Offset Simulator, Scenario Comparison Matrix, Encrypted Partner Share Links, Local App Lock, and On-Device NL/Voice + 1-Page PDF Summary, and refreshed `PLAY_STORE_LISTING.md` with a `<500`-char `What's New` release notes template.
