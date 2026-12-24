@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
 
+### Added & Changed (Phase A — Design System & Read-Only UI Audit)
+- **Design System & Product Context (`DESIGN.md`, `PRODUCT.md`, `.oxlintrc.json`)**: Added canonical Editorial Warm Paper / Forest-Obsidian `DESIGN.md` (`@google/design.md` lint `errors: 0`) and `PRODUCT.md`, plus updated `.oxlintrc.json` config.
+- **Design & Review Skills (`.agents/skills/impeccable/`, `.agents/skills/hallmark/`, `.agents/skills/agent-1-cto/SKILL.md`, `.agents/skills/agent-2-reviewer/SKILL.md`)**: Installed Impeccable and Hallmark skills and wired them into Agent 1 (CTO) and Agent 2 (Reviewer) workflows.
+- **Read-Only UI & Accessibility Audit (`docs/UI_DESIGN_AUDIT.md`)**: Documented validation baseline (`oxlint` `0` warnings/`0` errors on 135 files, `0` `transition: all` rules, `6` `prefers-reduced-motion` blocks) and prioritized Phase B findings: **50** `<input>`/`<select>` controls missing `id`/`name`, **164** hardcoded CSS color literals outside `src/styles/tokens.css`, `overflow-x: hidden` + `max-width: 100vw` vs. `overflow-x: clip`, global reduced-motion coverage (`fadeIn`, `.ring-bar`), `sloplint.mjs` findings on `public/privacy.html` & `public/terms.html`, and **11** remaining config/domain em-dash string literals (`0` modifications to `src/` or `public/`).
+
 ## [1.10.8] - 2026-12-24
 
 ### Fixed

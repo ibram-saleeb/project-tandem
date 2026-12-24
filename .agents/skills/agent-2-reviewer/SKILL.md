@@ -27,7 +27,8 @@ When invoked by Agent 1 (Orchestrator) in a fresh subagent context:
 1. **Inspect Diffs Critically**:
    - Run `git diff` (and `git show <commit>` for recently committed changes under audit) and inspect modified files in `src/`, `e2e/`, and `.github/`.
    - Verify that ATO and stamp duty constants are isolated in `src/config/atoTaxConfig.ts` / `src/config/stampDutyConfig.ts` and not hardcoded into calculation or UI functions.
-   - Audit React hooks/timers (cleanup on unmount), accessibility (`aria-*`, keyboard `Escape`/focus), error boundaries, CSS responsiveness, and CI/CD safety.
+   - Audit React hooks/timers (cleanup on unmount), accessibility (`aria-*`, keyboard `Escape`/focus, form field `id`/`name`), error boundaries, CSS responsiveness, and CI/CD safety.
+   - For UI, CSS, or legal HTML changes, audit against root `DESIGN.md`, `.agents/skills/impeccable/SKILL.md` anti-slop/a11y rules, and `.agents/skills/hallmark/SKILL.md` Floor gates (token-only colors/fonts, `:focus-visible`, `prefers-reduced-motion`, no `transition: all`). Run `node .agents/skills/hallmark/scripts/sloplint.mjs <file>` on standalone HTML pages (`public/privacy.html`, `public/terms.html`), and `npx -y -p "@google/design.md" designmd lint DESIGN.md` whenever `DESIGN.md` is modified.
 
 2. **Improve & Clean Up**:
    - Apply clear, local code quality and hygiene improvements directly when safe, or record numbered blocking/non-blocking architectural findings for Agent 1.
