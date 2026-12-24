@@ -14,6 +14,9 @@ export const FREE_SCENARIO_LIMIT = 2;
 export const DEFAULT_STRIPE_TEST_PAYMENT_LINK_URL =
   'https://buy.stripe.com/test_4gM6oz57m1jfeAhcjqfw401';
 
+export const DEFAULT_STRIPE_PAYMENT_LINK_URL =
+  'https://buy.stripe.com/3cI00icDL3ZIdeB4Pt3sI02';
+
 const STRIPE_PAYMENT_LINK_PATH_RE = /^\/(?:test_|(?!test_))[A-Za-z0-9_-]{6,}$/i;
 
 /**
@@ -50,7 +53,7 @@ export function isStripeTestPaymentLinkUrl(url: string): boolean {
 /**
  * Resolves immutable Lifetime Pro billing configuration, accepting an explicit override
  * or build-time `VITE_STRIPE_PAYMENT_LINK_URL` when valid, and falling back safely to
- * the Stripe test link otherwise. `isTestMode` is derived automatically from the resolved URL.
+ * the live Stripe Payment Link otherwise. `isTestMode` is derived automatically from the resolved URL.
  */
 export function resolveProBillingConfig(envOverrideUrl?: string): Readonly<ProBillingConfig> {
   const rawEnvUrl =
@@ -62,7 +65,7 @@ export function resolveProBillingConfig(envOverrideUrl?: string): Readonly<ProBi
   const candidate = String(rawEnvUrl).trim();
   const resolvedUrl = isValidStripePaymentLinkUrl(candidate)
     ? candidate
-    : DEFAULT_STRIPE_TEST_PAYMENT_LINK_URL;
+    : DEFAULT_STRIPE_PAYMENT_LINK_URL;
 
   return Object.freeze({
     productName: 'Project Tandem — Lifetime Pro',

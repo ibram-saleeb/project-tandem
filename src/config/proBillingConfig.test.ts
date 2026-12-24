@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canShowWebStripeCheckout,
+  DEFAULT_STRIPE_PAYMENT_LINK_URL,
   DEFAULT_STRIPE_TEST_PAYMENT_LINK_URL,
   FREE_SCENARIO_LIMIT,
   hasProFeatureAccess,
@@ -21,9 +22,9 @@ describe('proBillingConfig', () => {
       expect(PRO_BILLING_CONFIG.currency).toBe('AUD');
       expect(PRO_BILLING_CONFIG.amountAud).toBe(19.99);
       expect(PRO_BILLING_CONFIG.stripePaymentLinkUrl).toBe(
-        'https://buy.stripe.com/test_4gM6oz57m1jfeAhcjqfw401'
+        DEFAULT_STRIPE_PAYMENT_LINK_URL
       );
-      expect(PRO_BILLING_CONFIG.isTestMode).toBe(true);
+      expect(PRO_BILLING_CONFIG.isTestMode).toBe(false);
       expect(PRO_BILLING_CONFIG.supportEmail).toBe('support@projecttandem.app');
       expect(PRO_BILLING_CONFIG.includedHighlights.length).toBeGreaterThanOrEqual(4);
       expect(FREE_SCENARIO_LIMIT).toBe(2);
@@ -187,6 +188,7 @@ describe('proBillingConfig', () => {
 
   describe('isValidStripePaymentLinkUrl', () => {
     it.each([
+      DEFAULT_STRIPE_PAYMENT_LINK_URL,
       'https://buy.stripe.com/test_4gM6oz57m1jfeAhcjqfw401',
       'https://buy.stripe.com/9AbCdE123456',
       'https://BUY.STRIPE.COM/live_Ab12-Cd_34',
@@ -232,6 +234,7 @@ describe('proBillingConfig', () => {
     });
 
     it('returns false for valid live Stripe Payment Links', () => {
+      expect(isStripeTestPaymentLinkUrl(DEFAULT_STRIPE_PAYMENT_LINK_URL)).toBe(false);
       expect(isStripeTestPaymentLinkUrl('https://buy.stripe.com/9AbCdE123456')).toBe(false);
       expect(isStripeTestPaymentLinkUrl('https://buy.stripe.com/live_9AbCdE123456')).toBe(false);
     });
@@ -262,10 +265,10 @@ describe('proBillingConfig', () => {
       'https://buy.stripe.com:8443/liveProd987654',
       'https://user:pass@buy.stripe.com/liveProd987654',
       'https://buy.stripe.com/short'
-    ])('falls back safely to default test link when override is invalid: %j', (overrideUrl) => {
+    ])('falls back safely to default live link when override is invalid: %j', (overrideUrl) => {
       const resolved = resolveProBillingConfig(overrideUrl);
-      expect(resolved.stripePaymentLinkUrl).toBe(DEFAULT_STRIPE_TEST_PAYMENT_LINK_URL);
-      expect(resolved.isTestMode).toBe(true);
+      expect(resolved.stripePaymentLinkUrl).toBe(DEFAULT_STRIPE_PAYMENT_LINK_URL);
+      expect(resolved.isTestMode).toBe(false);
     });
   });
 });

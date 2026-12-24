@@ -1,10 +1,10 @@
 # Project Tandem — Launch Plan & v2.0 Roadmap
 
-**Live Android TWA Release**: `v1.10.6` (`appVersionCode: 11`, Target SDK 36, Closed Testing — Alpha, 100% rollout across 178 countries)  
-**Latest `main` Staging Commit**: `e3ea661` (`v2.0` always-on free capabilities live + Pro/AI Labs staged behind default-off flags; Vite `8.4.4`, TypeScript `7.1.2`, Playwright `1.66.0`, **464/464** Vitest + **93/93** Playwright)  
+**Live Android TWA Release**: `v1.10.6` (`appVersionCode: 11`, Target SDK 36, Closed Testing — Alpha, 100% rollout across 178 countries) · `v1.10.7` (`appVersionCode: 12`) signed `.aab` cut for Production rollout  
+**Latest `main` Staging Commit**: `v1.10.7` (`v2.0` always-on free capabilities live + Pro/AI Labs staged behind default-off flags with Live Stripe Payment Link wired; Vite `8.4.4`, TypeScript `7.1.2`, Playwright `1.66.0`, **545/545** Vitest + **98/98** Playwright)  
 **Live Production URL**: https://projecttandem.app (primary custom domain; Cloudflare Pages fallback `project-tandem.pages.dev`)  
 **Legal & Support**: https://projecttandem.app/privacy.html · https://projecttandem.app/terms.html · `support@projecttandem.app`  
-**Last Updated**: 2026-12-21
+**Last Updated**: 2026-12-24
 
 ---
 
@@ -28,10 +28,10 @@ Verified on `390×844` touch viewport: auto-opened 60-Second Onboarding Reveal, 
 ### Step 2 — Custom Domain Bound (`projecttandem.app`) — DONE
 - Registered `projecttandem.app` on Cloudflare Registrar and bound to Cloudflare Pages (`project-tandem`), with canonical URLs, `twa-manifest.json` (`appVersionCode: 10`), `privacy.html`, and launch docs updated.
 
-### Step 3 — Google Play Store Closed Testing (Android TWA) — LIVE & IN PROGRESS (Day 11 of 14)
-- **Active Release**: `v1.10.6 (11)` live on **Closed Testing — Alpha** (`100%` rollout across 178 countries, `19,816` supported devices, Target SDK 36) following initial `v1.10.5 (10)` release — **0 policy issues** and **0 crashes / 0 ANRs**.
-- **14-Day Continuous Progress**: **"12 testers have currently been opted in for 11 days continuously"** (3 days remaining → **Projected Production Unlock: Dec 24, 2026**).
-- **TestersCommunity**: `25 / 25` active testers (**Day 12 of 16**, `70%` complete; 16–25 daily active installed devices).
+### Step 3 — Google Play Store Closed Testing & Production Access — APPLICATION SUBMITTED (Dec 24, 2026)
+- **Active Release**: `v1.10.6 (11)` live on **Closed Testing — Alpha** (`100%` rollout across 178 countries, `19,816` supported devices, Target SDK 36) — **0 policy issues** and **0 crashes / 0 ANRs**.
+- **14-Day Continuous Progress**: All 3 Closed Testing gates completed on Dec 24, 2026 (`12+ testers opted in for 14 days continuously`).
+- **Production Access & Store Listing**: Production Access application submitted Dec 24, 2026 (`In review`, typically up to 7 days). Main Store Listing updated with ASO metadata from [`docs/PLAY_STORE_LISTING.md`](./PLAY_STORE_LISTING.md) and sent for review (`In review`).
 - **IP & Brand Hygiene**: IP Australia trademark check confirmed `0` conflicts for **"Project Tandem"** across all classes (always use `"Project Tandem"` publicly; avoid standalone `"Tandem"`).
 
 #### Ready-to-Paste Google Play Production Access Questionnaire Answers (All 10 Questions, `<= 300 chars` each)
@@ -57,20 +57,19 @@ Verified on `390×844` touch viewport: auto-opened 60-Second Onboarding Reveal, 
     > `We ran a structured 14-day multi-device closed test, audited our Play listing via ASO scoring, and resolved every UX finding (themes, Android Back behavior, exit prompt, typography) through automated code review, QA, FinOps, and edge checks before release.`
 
 #### Day-14 Google Play Production Promotion Checklist
-- [ ] Confirm Play Console shows `"12 testers have currently been opted in for 14 days continuously"` (~Dec 24, 2026).
-- [ ] Paste the updated `App Name` (`Project Tandem: Budget Calc`), `Short Description`, `Full Description`, and `What's New` from [`docs/PLAY_STORE_LISTING.md`](./PLAY_STORE_LISTING.md) into Main Store Listing.
-- [ ] Verify Privacy Policy (`https://projecttandem.app/privacy.html`), Terms of Service (`https://projecttandem.app/terms.html`), and `support@projecttandem.app`.
-- [ ] Upload the latest refreshed Play Store phone screenshots (`public/store-assets/screenshot-1-overview.png` to `screenshot-6-onboarding.png`) if updated after UI changes.
-- [ ] Submit the 10 Production Access answers above and promote `v1.10.6 (11)` (or next signed `vX.Y.Z` `.aab`) after Google Play approval.
+- [x] Confirm Play Console shows `"12 testers have currently been opted in for 14 days continuously"` (Completed Dec 24, 2026).
+- [x] Paste the updated `App Name` (`Project Tandem: Budget Calc`), `Short Description`, and `Full Description` from [`docs/PLAY_STORE_LISTING.md`](./PLAY_STORE_LISTING.md) into Main Store Listing and submit for review.
+- [x] Verify Privacy Policy (`https://projecttandem.app/privacy.html`), Terms of Service (`https://projecttandem.app/terms.html`), and `support@projecttandem.app`.
+- [x] Submit the Production Access application in Google Play Console (`In review`).
+- [ ] Once Google Play approves Production Access, upload `v1.10.7 (12)` (or `v2.0.0`) signed `.aab` to Production and roll out to 100%.
 
 ### Step 4 — Two-Step `v2.0.0` Rollout, Stripe Live Setup & Web Public Launch (~Dec 26, 2026)
-1. **Wait for Play Store Production Approval**: Keep `DEFAULT_FEATURE_FLAGS.proCheckout = false` and `labsAi = false` during Closed Testing so Play Store reviewers and testers see a 100% free, zero-checkout experience.
-2. **Stripe Live Payment Link Setup (5 Steps)**:
-   1. Complete Stripe business, ABN/sole-trader, and bank payout verification in **Live mode** (`dashboard.stripe.com`).
-   2. Create a one-time Product: **`Project Tandem — Lifetime Pro`**, price **`A$19.99 AUD`** (one-time payment, GST posture verified with your accountant).
-   3. Create a **Payment Link** for that product and set **After payment -> Redirect to your website**: `https://projecttandem.app/?pro=activated` (enable customer receipt emails).
-   4. Configure the public `https://buy.stripe.com/...` URL either as build-time env var `VITE_STRIPE_PAYMENT_LINK_URL` in Cloudflare Pages / GitHub Actions OR by updating `DEFAULT_STRIPE_TEST_PAYMENT_LINK_URL` in `src/config/proBillingConfig.ts`. (`resolveProBillingConfig()` validates `https://buy.stripe.com/...` and flips `isTestMode: false` automatically, removing the `"Stripe Test Mode"` badge.)
-   5. Smoke-test checkout at `https://projecttandem.app/?labs=pro`, confirm redirect strips `?pro=activated` and unlocks Pro locally, and verify `PRO-04` keeps Android TWA 100% free.
+1. **Wait for Play Store Production Approval**: Keep `DEFAULT_FEATURE_FLAGS.proCheckout = false` and `labsAi = false` during Production review so Google Play reviewers see a 100% free, zero-checkout experience.
+2. **Stripe Live Payment Link Setup — DONE (Dec 24, 2026)**:
+   - Account: `K.E.S.T.R.E.L. OS` (`acct_1Up4zsCpubcDhjEg`, Individual/Sole Trader Australia, Live mode).
+   - Product: **`Project Tandem — Lifetime Pro`** (`prod_VrqR5QYFfSiKIp`, **`A$19.99 AUD` one-time**).
+   - Live Payment Link: `https://buy.stripe.com/3cI00icDL3ZIdeB4Pt3sI02` (`plink_1Uq6m3CpubcDhjEgvC2P1Sp1`), redirecting after payment to `https://projecttandem.app/?pro=activated`.
+   - Wired as `DEFAULT_STRIPE_PAYMENT_LINK_URL` in `src/config/proBillingConfig.ts` (`isTestMode: false`) with `VITE_STRIPE_PAYMENT_LINK_URL` env pass-through in `.github/workflows/ci-cd-pipeline.yml`. Testable now at `https://projecttandem.app/?labs=pro`.
 3. **Flip `v2.0.0` Live via Instant OTA**: Enable `labsAi: true` and `proCheckout: true` (Web-only — Android TWA remains **100% free** for `v2.0` via `isAndroidTwaContext()` to stay strictly Google Play Billing compliant), tag `v2.0.0`, and verify live edge smoke checks.
 4. **Community Launch**: Launch publicly on Product Hunt, Show HN, `r/AusFinance`, and `r/AusProperty` using [`docs/LAUNCH_COPY.md`](./LAUNCH_COPY.md) and the `1200×630` editorial `public/og-card.png`.
 

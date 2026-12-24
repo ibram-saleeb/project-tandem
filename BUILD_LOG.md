@@ -2,6 +2,21 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #061] - 2026-12-24 (v1.10.7 Live Stripe Payment Link, CI Env Pass-Through & Day-14 Play Production Prep)
+- **Branch/Trigger:** `main` + SemVer tag `v1.10.7` (`appVersionCode: 12`)
+- **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Wired Live Stripe Payment Link (`https://buy.stripe.com/3cI00icDL3ZIdeB4Pt3sI02`, `A$19.99 AUD` one-time, redirecting to `https://projecttandem.app/?pro=activated`) as `DEFAULT_STRIPE_PAYMENT_LINK_URL` in `src/config/proBillingConfig.ts` (`isTestMode: false`), keeping `DEFAULT_FEATURE_FLAGS` (`labsAi: false`, `proCheckout: false`) off during Play Production review.
+  - Added `VITE_STRIPE_PAYMENT_LINK_URL` env pass-through to all 3 web build steps in `.github/workflows/ci-cd-pipeline.yml`.
+  - Updated `src/config/proBillingConfig.test.ts` and `e2e/v201-pro-checkout.spec.js` for the Live Stripe Payment Link (`isTestMode: false`).
+  - Bumped `package.json`, `package-lock.json`, `src/config/version.ts`, and `twa-manifest.json` to `1.10.7` (`appVersionCode: 12`) and recorded Day-14 Play Console Production submission in `docs/LAUNCH_AND_V2_ROADMAP.md` & `CHANGELOG.md`.
+- **5-Agent Sign-Off Summary:**
+  - **Agent 2 (`inherit`)**: `APPROVED` — verified Live Stripe URL validation (`isTestMode: false`), default-off `DEFAULT_FEATURE_FLAGS`, CI env pass-through, `1.10.7`/`12` version sync, gitignored keystore safety, and `oxlint` `0` warnings/errors (`135` files).
+  - **Agent 3 (`inherit`)**: `QA APPROVED` — `33` Vitest files / `546` unit tests passed, `98/98` Playwright E2E specs passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0` external runtime calls in `src/` (`$0.00/mo` runtime spend), `90.7%` cache hit, `$0.5928 USD` session spend, updated `docs/FINOPS_LEDGER.md`.
+  - **Agent 5 (`flash`)**: `SHIPPED & VERIFIED` — pre-ship governance check, Conventional Commit + annotated tag `v1.10.7`, GitHub Actions `main` + `v1.10.7` `.aab` build verification, and live `projecttandem.app` edge smoke checks.
+
 ## [Build Run #060] - 2026-12-22 (Editorial Dark Mode, Android Back Navigation, Vite 8 Bundle Splitting, Stripe Live Env Plumbing & Play ASO/Production Prep)
 - **Branch/Trigger:** `main` (Autonomous OTA Update — no `v*` tag cut)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { skipOnboardingIfOpen } from './helpers/onboarding.js';
 
-const STRIPE_TEST_PAYMENT_LINK = 'https://buy.stripe.com/test_4gM6oz57m1jfeAhcjqfw401';
+const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/3cI00icDL3ZIdeB4Pt3sI02';
 
 async function openAboutModal(page) {
   await page.locator('button.sidebar-status-btn').click();
@@ -35,7 +35,7 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
     await expect(
       aboutDialog.locator('[role="region"][aria-label="Lifetime Pro web upgrade"]')
     ).toHaveCount(0);
-    await expect(aboutDialog.locator(`a[href="${STRIPE_TEST_PAYMENT_LINK}"]`)).toHaveCount(0);
+    await expect(aboutDialog.locator(`a[href="${STRIPE_PAYMENT_LINK}"]`)).toHaveCount(0);
     await expect(
       aboutDialog.locator('button[role="switch"][aria-label="Enable Natural-Language Input Helper (Labs)"]')
     ).toBeVisible();
@@ -45,7 +45,7 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
     // ExportModal keeps 1-Page PDF print unlocked when proCheckout flag is off
     const exportDialog = await openExportModal(page);
     await expect(exportDialog.locator('button:has-text("Print / Save as PDF")')).toBeVisible();
-    await expect(exportDialog.locator(`a[href="${STRIPE_TEST_PAYMENT_LINK}"]`)).toHaveCount(0);
+    await expect(exportDialog.locator(`a[href="${STRIPE_PAYMENT_LINK}"]`)).toHaveCount(0);
 
     expect(pageErrors).toEqual([]);
   });
@@ -69,14 +69,14 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
     );
     await expect(proCard).toBeVisible();
     await expect(proCard.locator('.about-pro-price-pill')).toHaveText('A$19.99 one-time');
-    await expect(proCard.locator('.nl-labs-badge')).toHaveText('Stripe Test Mode');
+    await expect(proCard.locator('.nl-labs-badge')).toHaveCount(0);
     await expect(proCard.locator('.about-pro-active-note')).toContainText(
       'support@projecttandem.app'
     );
 
     const ctaLink = proCard.locator('a.about-pro-cta');
     await expect(ctaLink).toBeVisible();
-    await expect(ctaLink).toHaveAttribute('href', STRIPE_TEST_PAYMENT_LINK);
+    await expect(ctaLink).toHaveAttribute('href', STRIPE_PAYMENT_LINK);
     await expect(ctaLink).toHaveAttribute('target', '_blank');
     await expect(ctaLink).toHaveAttribute('rel', 'noopener noreferrer');
 
@@ -88,7 +88,7 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
     ).toHaveCount(0);
     const labsUnlockLink = labsCard.locator('a.about-pro-cta');
     await expect(labsUnlockLink).toHaveText('Unlock');
-    await expect(labsUnlockLink).toHaveAttribute('href', STRIPE_TEST_PAYMENT_LINK);
+    await expect(labsUnlockLink).toHaveAttribute('href', STRIPE_PAYMENT_LINK);
     await expect(labsUnlockLink).toHaveAttribute('target', '_blank');
     await expect(labsUnlockLink).toHaveAttribute('rel', 'noopener noreferrer');
 
@@ -107,7 +107,7 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
       'a:has-text("Unlock 1-Page PDF Summary (A$19.99 one-time)")'
     );
     await expect(pdfUnlockLink).toBeVisible();
-    await expect(pdfUnlockLink).toHaveAttribute('href', STRIPE_TEST_PAYMENT_LINK);
+    await expect(pdfUnlockLink).toHaveAttribute('href', STRIPE_PAYMENT_LINK);
     await expect(pdfUnlockLink).toHaveAttribute('target', '_blank');
     await expect(pdfUnlockLink).toHaveAttribute('rel', 'noopener noreferrer');
 
@@ -121,7 +121,7 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
       'a.scenario-save-btn:has-text("Unlock Unlimited Scenarios (A$19.99 one-time)")'
     );
     await expect(limitUnlockLink).toBeVisible();
-    await expect(limitUnlockLink).toHaveAttribute('href', STRIPE_TEST_PAYMENT_LINK);
+    await expect(limitUnlockLink).toHaveAttribute('href', STRIPE_PAYMENT_LINK);
     await expect(page.locator('button.scenario-save-btn')).toHaveCount(0);
 
     // Delete 1 scenario -> drops to 1 saved scenario -> Save scenario becomes available
@@ -208,7 +208,7 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
     const printCard = exportDialog.locator('.export-print-card');
     await expect(printCard.locator('.about-pro-price-pill')).toHaveText('Lifetime Pro');
     await expect(printCard.locator('button:has-text("Print / Save as PDF")')).toBeVisible();
-    await expect(exportDialog.locator(`a[href="${STRIPE_TEST_PAYMENT_LINK}"]`)).toHaveCount(0);
+    await expect(exportDialog.locator(`a[href="${STRIPE_PAYMENT_LINK}"]`)).toHaveCount(0);
     await exportDialog.locator('button[aria-label="Close modal"]').click();
     await expect(exportDialog).toHaveCount(0);
 
@@ -223,7 +223,7 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
     await page.locator('.scenario-save-form input.scenario-save-input').fill('Third Pro Scenario');
     await page.locator('.scenario-save-form button:has-text("Confirm")').click();
     await expect(page.locator('.saved-scenario-pill')).toHaveCount(3);
-    await expect(page.locator(`a[href="${STRIPE_TEST_PAYMENT_LINK}"]`)).toHaveCount(0);
+    await expect(page.locator(`a[href="${STRIPE_PAYMENT_LINK}"]`)).toHaveCount(0);
 
     // Reload preserves Unlocked state (URL still has ?labs=pro)
     await page.reload();
@@ -270,7 +270,7 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
     await expect(
       aboutDialog.locator('[role="region"][aria-label="Lifetime Pro web upgrade"]')
     ).toHaveCount(0);
-    await expect(aboutDialog.locator(`a[href="${STRIPE_TEST_PAYMENT_LINK}"]`)).toHaveCount(0);
+    await expect(aboutDialog.locator(`a[href="${STRIPE_PAYMENT_LINK}"]`)).toHaveCount(0);
     const labsSwitch = aboutDialog.locator(
       'button[role="switch"][aria-label="Enable Natural-Language Input Helper (Labs)"]'
     );
@@ -283,19 +283,19 @@ test.describe('Project Tandem v2.0.1 — Feature-Flagged Web-Only Lifetime Pro C
     // ExportModal: Print / Save as PDF unlocked, zero Stripe links
     const exportDialog = await openExportModal(page);
     await expect(exportDialog.locator('button:has-text("Print / Save as PDF")')).toBeVisible();
-    await expect(exportDialog.locator(`a[href="${STRIPE_TEST_PAYMENT_LINK}"]`)).toHaveCount(0);
+    await expect(exportDialog.locator(`a[href="${STRIPE_PAYMENT_LINK}"]`)).toHaveCount(0);
     await exportDialog.locator('button[aria-label="Close modal"]').click();
     await expect(exportDialog).toHaveCount(0);
 
     // ScenarioEngine: Can save 3rd+ scenarios with zero Stripe links and NlScenarioBar unlocked
     await page.locator('.sidebar-nav-item:has-text("What-if")').click();
     await expect(page.locator('.nl-scenario-card')).toBeVisible();
-    await expect(page.locator(`a[href="${STRIPE_TEST_PAYMENT_LINK}"]`)).toHaveCount(0);
+    await expect(page.locator(`a[href="${STRIPE_PAYMENT_LINK}"]`)).toHaveCount(0);
     await page.locator('button.scenario-save-btn:has-text("Save scenario")').click();
     await page.locator('.scenario-save-form input.scenario-save-input').fill('TWA Third Scenario');
     await page.locator('.scenario-save-form button:has-text("Confirm")').click();
     await expect(page.locator('.saved-scenario-pill')).toHaveCount(3);
-    await expect(page.locator(`a[href="${STRIPE_TEST_PAYMENT_LINK}"]`)).toHaveCount(0);
+    await expect(page.locator(`a[href="${STRIPE_PAYMENT_LINK}"]`)).toHaveCount(0);
 
     expect(pageErrors).toEqual([]);
   });

@@ -63,6 +63,8 @@ jobs:
         run: npm run test:unit
 
       - name: Run Production Web Build
+        env:
+          VITE_STRIPE_PAYMENT_LINK_URL: ${{ vars.VITE_STRIPE_PAYMENT_LINK_URL }}
         run: npm run build
 
       - name: Install Playwright Chromium
@@ -117,6 +119,8 @@ jobs:
 
       - name: Build Production Web Bundle
         if: steps.check_cf_token.outputs.has_token == 'true'
+        env:
+          VITE_STRIPE_PAYMENT_LINK_URL: ${{ vars.VITE_STRIPE_PAYMENT_LINK_URL }}
         run: npm run build
 
       - name: Sanitize Preview Branch Name
@@ -175,6 +179,8 @@ jobs:
 
       - name: Build Production Web Bundle
         if: steps.check_cf_token.outputs.has_token == 'true'
+        env:
+          VITE_STRIPE_PAYMENT_LINK_URL: ${{ vars.VITE_STRIPE_PAYMENT_LINK_URL }}
         run: npm run build
 
       - name: Deploy to Cloudflare Pages
