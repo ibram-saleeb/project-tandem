@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
 
+## [1.10.8] - 2026-12-24
+
+### Fixed
+- **Dependency Security Fix (`package-lock.json`)**: Updated `es-toolkit` to `>=1.53.1` via `npm audit fix` to resolve `GHSA-mc5p-3gj7-h877` (`0` vulnerabilities) and cut `v1.10.8` (`appVersionCode: 13`) for the signed Android TWA `.aab` and Cloudflare Pages OTA deployment.
+
 ## [1.10.7] - 2026-12-24
 
 ### Added & Changed
@@ -50,18 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Agent 5 Shipper Subagent & 5-Agent Convention (`.agents/skills/agent-5-shipper/SKILL.md`, `.agents/AGENTS.md`, `.agents/rules/agent-roles.md`)**:
   - Upgraded the workspace operational convention to a **5-Agent Framework**, adding **Agent 5 (`agent-5-shipper`)** as an isolated fresh-context release & deployment engineer responsible for pre-ship keystore/governance verification, Conventional Commits & SemVer tags, GitHub Actions CI/CD monitoring, signed `.aab` artifact retrieval, and live Cloudflare Edge smoke checks.
 
-## [Unreleased] — v2.0.0 Staging (Live on `main` Behind Feature Flags)
-
-## [1.10.7] - 2026-12-24
-
-### Added & Changed
-- **Live Stripe Lifetime Pro Payment Link & CI Env Pass-Through (`src/config/proBillingConfig.ts`, `.github/workflows/ci-cd-pipeline.yml`)**:
-  - Wired the Live Stripe Payment Link (`https://buy.stripe.com/3cI00icDL3ZIdeB4Pt3sI02` for `Project Tandem — Lifetime Pro`, A$19.99 AUD one-time, redirecting to `https://projecttandem.app/?pro=activated`) as `DEFAULT_STRIPE_PAYMENT_LINK_URL` (`isTestMode: false`) while keeping `DEFAULT_FEATURE_FLAGS` (`labsAi: false`, `proCheckout: false`) off during Google Play Production review.
-  - Added `VITE_STRIPE_PAYMENT_LINK_URL` build-time env pass-through across the web build jobs in `.github/workflows/ci-cd-pipeline.yml`.
-- **Day-14 Google Play Production Submission & `v1.10.7 (12)` TWA Release (`package.json`, `package-lock.json`, `src/config/version.ts`, `twa-manifest.json`, `docs/LAUNCH_AND_V2_ROADMAP.md`)**:
-  - Submitted Google Play Production Access application and updated Main Store Listing (`Project Tandem: Budget Calc`) for review; bumped release metadata to `1.10.7` (`appVersionCode: 12`) to package dark system/navigation bar colors (`#111614`) into a fresh signed `.aab`.
-
-### Previous Staging Updates
+## [Unreleased] — Earlier v2.0.0 Staging (Live on `main` Behind Feature Flags)
 
 ### Added
 - **Local-First App Lock (PIN & Biometrics) & 2-Factor Partner Share (`src/services/appLock.ts`, `src/features/modals/AppLockOverlay.tsx`, `src/services/partnerShare.ts`)**:

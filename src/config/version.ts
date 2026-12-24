@@ -3,6 +3,6 @@
  * Strict Semantic Versioning (SemVer: MAJOR.MINOR.PATCH)
  */
 export const APP_NAME = 'Project Tandem';
-export const APP_VERSION = '1.10.7';
+export const APP_VERSION = '1.10.8';
 export const APP_BUILD_DATE = '2026-12-24';
-export const APP_RELEASE_NAME = 'Project Tandem v1.10.7';
+export const APP_RELEASE_NAME = 'Project Tandem v1.10.8';

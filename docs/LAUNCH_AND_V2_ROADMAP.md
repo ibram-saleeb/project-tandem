@@ -1,7 +1,7 @@
 # Project Tandem — Launch Plan & v2.0 Roadmap
 
-**Live Android TWA Release**: `v1.10.6` (`appVersionCode: 11`, Target SDK 36, Closed Testing — Alpha, 100% rollout across 178 countries) · `v1.10.7` (`appVersionCode: 12`) signed `.aab` cut for Production rollout  
-**Latest `main` Staging Commit**: `v1.10.7` (`v2.0` always-on free capabilities live + Pro/AI Labs staged behind default-off flags with Live Stripe Payment Link wired; Vite `8.4.4`, TypeScript `7.1.2`, Playwright `1.66.0`, **545/545** Vitest + **98/98** Playwright)  
+**Live Android TWA Release**: `v1.10.6` (`appVersionCode: 11`, Target SDK 36, Closed Testing — Alpha, 100% rollout across 178 countries) · `v1.10.8` (`appVersionCode: 13`) signed `.aab` cut for Production rollout  
+**Latest `main` Staging Commit**: `v1.10.8` (`v2.0` always-on free capabilities live + Pro/AI Labs staged behind default-off flags with Live Stripe Payment Link wired; Vite `8.4.4`, TypeScript `7.1.2`, Playwright `1.66.0`, **546/546** Vitest + **98/98** Playwright)  
 **Live Production URL**: https://projecttandem.app (primary custom domain; Cloudflare Pages fallback `project-tandem.pages.dev`)  
 **Legal & Support**: https://projecttandem.app/privacy.html · https://projecttandem.app/terms.html · `support@projecttandem.app`  
 **Last Updated**: 2026-12-24
@@ -61,7 +61,7 @@ Verified on `390×844` touch viewport: auto-opened 60-Second Onboarding Reveal, 
 - [x] Paste the updated `App Name` (`Project Tandem: Budget Calc`), `Short Description`, and `Full Description` from [`docs/PLAY_STORE_LISTING.md`](./PLAY_STORE_LISTING.md) into Main Store Listing and submit for review.
 - [x] Verify Privacy Policy (`https://projecttandem.app/privacy.html`), Terms of Service (`https://projecttandem.app/terms.html`), and `support@projecttandem.app`.
 - [x] Submit the Production Access application in Google Play Console (`In review`).
-- [ ] Once Google Play approves Production Access, upload `v1.10.7 (12)` (or `v2.0.0`) signed `.aab` to Production and roll out to 100%.
+- [ ] Once Google Play approves Production Access, upload `v1.10.8 (13)` (or `v2.0.0`) signed `.aab` to Production and roll out to 100%.
 
 ### Step 4 — Two-Step `v2.0.0` Rollout, Stripe Live Setup & Web Public Launch (~Dec 26, 2026)
 1. **Wait for Play Store Production Approval**: Keep `DEFAULT_FEATURE_FLAGS.proCheckout = false` and `labsAi = false` during Production review so Google Play reviewers see a 100% free, zero-checkout experience.

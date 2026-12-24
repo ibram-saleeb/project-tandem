@@ -2,6 +2,19 @@
 
 This file records automated build metrics, lint results, bundle size audits, and milestone release validations for **Tandem** (Project Tandem).
 
+## [Build Run #062] - 2026-12-24 (v1.10.8 `es-toolkit` Security Fix & Signed TWA `.aab` Release)
+- **Branch/Trigger:** `main` + SemVer tag `v1.10.8` (`appVersionCode: 13`)
+- **Checks Executed:** `npm audit --omit=dev --audit-level=high`, `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`
+- **Status:** **PASSED**
+- **Changes Summary:**
+  - Resolved `GHSA-mc5p-3gj7-h877` (`es-toolkit < 1.53.1`) via `npm audit fix` (`0` vulnerabilities) after `v1.10.7` CI flagged the newly published advisory.
+  - Bumped `package.json`, `package-lock.json`, `src/config/version.ts`, and `twa-manifest.json` to `1.10.8` (`appVersionCode: 13`).
+- **5-Agent Sign-Off Summary:**
+  - **Agent 2 (`flash`)**: `APPROVED` — verified `es-toolkit` 1.54.0 (`0` vulnerabilities), `1.10.8`/`13` version sync, deduplicated `CHANGELOG.md` headers, and `oxlint` `0` warnings/errors (`135` files).
+  - **Agent 3 (`flash`)**: `QA APPROVED` — `33` Vitest files / `546` unit tests passed, `98/98` Playwright E2E specs passed, `npm run check:governance` passed.
+  - **Agent 4 (`flash`)**: `FINOPS APPROVED` — `0` external runtime calls in `src/` (`$0.00/mo` runtime spend), `89.9%` cache hit, updated `docs/FINOPS_LEDGER.md`.
+  - **Agent 5 (`flash`)**: `SHIPPED & VERIFIED` — pre-ship governance check, Conventional Commit + annotated tag `v1.10.8`, GitHub Actions `main` + `v1.10.8` `.aab` build verification, and live `projecttandem.app` edge smoke checks.
+
 ## [Build Run #061] - 2026-12-24 (v1.10.7 Live Stripe Payment Link, CI Env Pass-Through & Day-14 Play Production Prep)
 - **Branch/Trigger:** `main` + SemVer tag `v1.10.7` (`appVersionCode: 12`)
 - **Checks Executed:** `npm run typecheck`, `npm run lint`, `npx vite build`, `npm test`, `npm run check:governance`, `npm run smoke:edge -- --url https://projecttandem.app --retries 3`, `npm run finops:report`

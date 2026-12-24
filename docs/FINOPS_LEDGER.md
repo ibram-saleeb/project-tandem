@@ -4,6 +4,40 @@
 
 ---
 
+## [2026-12-24] v1.10.8 es-toolkit Security Fix & Signed TWA Release
+
+- **Generated At**: `2026-12-24T08:04:46.785Z`
+- **Session Tokens**: 10,964,018 total (1,101,364 input / 82,156 output / 9,780,498 cached · **89.9% cache hit**)
+- **Estimated LLM Cost**: **$0.8292 USD** (~$1.2853 AUD)
+- **External Runtime APIs (`src/`)**: 0 calls
+- **CI / Hosting Posture**: 20 recent CI runs (~60.7 runner min) · Cloudflare Pages Free Tier (500 builds/mo)
+
+### Cost by Model
+| Model | Tier | Steps | Input | Output | Cached | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| `gemini-4-carbon-medium` | inherit | 24 | 122,649 | 26,531 | 1,710,827 | $0.1544 |
+| `gemini-4-hydrogen-medium` | inherit | 140 | 774,060 | 38,754 | 7,136,419 | $0.5432 |
+| `gemini-4-hydrogen-tiered-high` | inherit | 42 | 204,655 | 16,871 | 933,252 | $0.1316 |
+
+### Breakdown by Agent
+| Agent / Role | Requested Tier | Steps | Est. Cost (USD) |
+| :--- | :--- | ---: | ---: |
+| Main Orchestrator / Builder (Agent 1) | main | 57 | $0.4322 |
+| Stripe Live Checkout Setup (browser) | inherit | 35 | $0.0769 |
+| Play Console Release Manager (browser) | inherit | 55 | $0.1373 |
+| Code Reviewer & Hygiene Engineer (agent-2-reviewer) | inherit | 7 | $0.0235 |
+| QA and Test Automation Engineer (agent-3-tester) | inherit | 10 | $0.0278 |
+| FinOps Engineer (agent-4-finops) | flash | 5 | $0.0152 |
+| Shipper and Release Engineer (agent-5-shipper) | flash | 12 | $0.0305 |
+| Code Reviewer v1.10.8 (agent-2-reviewer) | flash | 13 | $0.0534 |
+| QA Engineer v1.10.8 (agent-3-tester) | flash | 10 | $0.0252 |
+| FinOps Engineer v1.10.8 (agent-4-finops) | flash | 2 | $0.0072 |
+
+### FinOps Recommendations
+- Zero external runtime API calls detected in src/ — $0.00/mo runtime API spend maintained.
+- Model tier routing and cache efficiency are within FinOps guardrails.
+
+---
 ## [2026-12-24] v1.10.7 Live Stripe Plumbing & Day-14 Play Prep
 
 - **Generated At**: `2026-12-24T07:57:00.264Z`
